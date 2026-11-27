@@ -1,0 +1,16 @@
+{
+  "description": "Strict Monospace Allowlist for Paper Work (Rule T3). Only technical keycaps, regex patterns, diagnostics, and documentation code blocks are permitted.",
+  "allowedFiles": {
+    "src/components/editor/ShortcutsHelpModal.tsx": "Keyboard shortcut keycaps (<kbd> elements for hotkeys)",
+    "src/components/editor/SmartRedactModal.tsx": "Regex pattern display and custom regex pattern inputs",
+    "src/components/editor/TextEditModal.tsx": "Regex find-and-replace input and token matching",
+    "src/components/common/DebugOverlay.tsx": "Technical diagnostics values, FPS counter, memory MB, and pointer ring-buffer logs",
+    "src/components/common/PerfDebugOverlay.tsx": "Real-time gesture latency, frame timings, and task durations",
+    "src/pages/SecurityModelPage.tsx": "Security headers code blocks, CSP definitions, and terminal verification commands",
+    "src/pages/ThirdPartyLicensesPage.tsx": "License text blocks, dependency versions, and SHA256 checksums",
+    "src/pages/AboutPage.tsx": "Architecture diagrams and zero-telemetry technical code blocks",
+    "src/pages/TypeSpecimenPage.tsx": "Displaying monospace token specimen and keycap examples",
+    "src/pages/DiagnosticsPage.tsx": "Diagnostics report output, hardware concurrency numbers, and logs",
+    "src/components/mascot/ClipMenu.tsx": "Desktop hardware keyboard keycaps (<kbd> elements only)"
+  }
+}

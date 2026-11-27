@@ -1,0 +1,17 @@
+[
+  {
+    "selector": "input[type='file']",
+    "rule": "unreachable-control",
+    "reason": "Hidden file input element triggered programmatically by styled upload buttons."
+  },
+  {
+    "selector": ".sr-only",
+    "rule": "size-sanity",
+    "reason": "Screen reader only helper elements intentionally sized 1px x 1px."
+  },
+  {
+    "selector": "[data-allow-touch-small]",
+    "rule": "touch-target-size",
+    "reason": "Documented inline helper tag intentionally compact."
+  }
+]

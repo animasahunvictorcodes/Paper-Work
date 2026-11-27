@@ -1,0 +1,10 @@
+{
+  "cpuThrottle": "6x",
+  "firstPageVisibleMs": 376,
+  "p50FrameTime": "16.7",
+  "p95FrameTime": "16.8",
+  "fps": 60,
+  "droppedFramePct": "2.6%",
+  "jsHeapUsedMb": "0.0 MB",
+  "meetsTargets": true
+}
