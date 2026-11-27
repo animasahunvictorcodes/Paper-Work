@@ -1,0 +1,546 @@
+{
+  "auditLogs": {
+    "console": [
+      {
+        "stateId": "audit_phone-android_light",
+        "type": "warning",
+        "text": "Service Worker registration blocked by Playwright",
+        "location": ""
+      },
+      {
+        "stateId": "audit_phone-android_light",
+        "type": "warning",
+        "text": "Service Worker registration blocked by Playwright",
+        "location": ""
+      },
+      {
+        "stateId": "audit_phone-android_light",
+        "type": "warning",
+        "text": "Service Worker registration blocked by Playwright",
+        "location": ""
+      },
+      {
+        "stateId": "audit_phone-android_light",
+        "type": "warning",
+        "text": "Service Worker registration blocked by Playwright",
+        "location": ""
+      },
+      {
+        "stateId": "audit_phone-android_light",
+        "type": "warning",
+        "text": "Service Worker registration blocked by Playwright",
+        "location": ""
+      },
+      {
+        "stateId": "audit_phone-android_light",
+        "type": "warning",
+        "text": "Service Worker registration blocked by Playwright",
+        "location": ""
+      },
+      {
+        "stateId": "audit_phone-android_light",
+        "type": "warning",
+        "text": "Service Worker registration blocked by Playwright",
+        "location": ""
+      },
+      {
+        "stateId": "audit_phone-android_light",
+        "type": "warning",
+        "text": "Service Worker registration blocked by Playwright",
+        "location": ""
+      },
+      {
+        "stateId": "audit_phone-android_light",
+        "type": "warning",
+        "text": "Service Worker registration blocked by Playwright",
+        "location": ""
+      },
+      {
+        "stateId": "audit_phone-iphone_light",
+        "type": "error",
+        "text": "Viewport argument key \"interactive-widget\" not recognized and ignored.",
+        "location": "http://localhost:4173/?review=1"
+      },
+      {
+        "stateId": "audit_phone-iphone_light",
+        "type": "warning",
+        "text": "Service Worker registration blocked by Playwright",
+        "location": "web-inspector://bootstrap.js"
+      },
+      {
+        "stateId": "audit_phone-iphone_light",
+        "type": "error",
+        "text": "Viewport argument key \"interactive-widget\" not recognized and ignored.",
+        "location": "http://localhost:4173/merge-pdf?review=1"
+      },
+      {
+        "stateId": "audit_phone-iphone_light",
+        "type": "warning",
+        "text": "Service Worker registration blocked by Playwright",
+        "location": "web-inspector://bootstrap.js"
+      },
+      {
+        "stateId": "audit_phone-iphone_light",
+        "type": "error",
+        "text": "Viewport argument key \"interactive-widget\" not recognized and ignored.",
+        "location": "http://localhost:4173/about?review=1"
+      },
+      {
+        "stateId": "audit_phone-iphone_light",
+        "type": "warning",
+        "text": "Service Worker registration blocked by Playwright",
+        "location": "web-inspector://bootstrap.js"
+      },
+      {
+        "stateId": "audit_phone-iphone_light",
+        "type": "error",
+        "text": "Viewport argument key \"interactive-widget\" not recognized and ignored.",
+        "location": "http://localhost:4173/404?review=1"
+      },
+      {
+        "stateId": "audit_phone-iphone_light",
+        "type": "warning",
+        "text": "Service Worker registration blocked by Playwright",
+        "location": "web-inspector://bootstrap.js"
+      },
+      {
+        "stateId": "audit_phone-iphone_light",
+        "type": "error",
+        "text": "Viewport argument key \"interactive-widget\" not recognized and ignored.",
+        "location": "http://localhost:4173/diagnostics?review=1"
+      },
+      {
+        "stateId": "audit_phone-iphone_light",
+        "type": "warning",
+        "text": "Service Worker registration blocked by Playwright",
+        "location": "web-inspector://bootstrap.js"
+      },
+      {
+        "stateId": "audit_phone-iphone_light",
+        "type": "error",
+        "text": "Viewport argument key \"interactive-widget\" not recognized and ignored.",
+        "location": "http://localhost:4173/clip-lab?debug=1&review=1"
+      },
+      {
+        "stateId": "audit_phone-iphone_light",
+        "type": "warning",
+        "text": "Service Worker registration blocked by Playwright",
+        "location": "web-inspector://bootstrap.js"
+      },
+      {
+        "stateId": "audit_phone-iphone_light",
+        "type": "error",
+        "text": "Viewport argument key \"interactive-widget\" not recognized and ignored.",
+        "location": "http://localhost:4173/editor?review=1"
+      },
+      {
+        "stateId": "audit_phone-iphone_light",
+        "type": "warning",
+        "text": "Service Worker registration blocked by Playwright",
+        "location": "web-inspector://bootstrap.js"
+      },
+      {
+        "stateId": "audit_phone-iphone_light",
+        "type": "warning",
+        "text": "The resource http://localhost:4173/fonts/inter-latin.woff2 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it wasn't preloaded for nothing.",
+        "location": ""
+      },
+      {
+        "stateId": "audit_phone-iphone_light",
+        "type": "warning",
+        "text": "The resource http://localhost:4173/fonts/bricolage-grotesque-latin.woff2 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it wasn't preloaded for nothing.",
+        "location": ""
+      },
+      {
+        "stateId": "audit_phone-iphone_light",
+        "type": "warning",
+        "text": "The resource http://localhost:4173/assets/index-Dg7yfuiT.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it wasn't preloaded for nothing.",
+        "location": ""
+      },
+      {
+        "stateId": "audit_phone-iphone_light",
+        "type": "error",
+        "text": "Viewport argument key \"interactive-widget\" not recognized and ignored.",
+        "location": "http://localhost:4173/editor?review=1"
+      },
+      {
+        "stateId": "audit_phone-iphone_light",
+        "type": "warning",
+        "text": "Service Worker registration blocked by Playwright",
+        "location": "web-inspector://bootstrap.js"
+      },
+      {
+        "stateId": "audit_phone-iphone_light",
+        "type": "warning",
+        "text": "The resource http://localhost:4173/fonts/inter-latin.woff2 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it wasn't preloaded for nothing.",
+        "location": ""
+      },
+      {
+        "stateId": "audit_phone-iphone_light",
+        "type": "warning",
+        "text": "The resource http://localhost:4173/fonts/bricolage-grotesque-latin.woff2 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it wasn't preloaded for nothing.",
+        "location": ""
+      },
+      {
+        "stateId": "audit_phone-iphone_light",
+        "type": "warning",
+        "text": "The resource http://localhost:4173/assets/index-Dg7yfuiT.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it wasn't preloaded for nothing.",
+        "location": ""
+      },
+      {
+        "stateId": "audit_phone-iphone_light",
+        "type": "error",
+        "text": "Viewport argument key \"interactive-widget\" not recognized and ignored.",
+        "location": "http://localhost:4173/editor?review=1"
+      },
+      {
+        "stateId": "audit_phone-iphone_light",
+        "type": "warning",
+        "text": "Service Worker registration blocked by Playwright",
+        "location": "web-inspector://bootstrap.js"
+      },
+      {
+        "stateId": "audit_phone-iphone_light",
+        "type": "warning",
+        "text": "The resource http://localhost:4173/fonts/inter-latin.woff2 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it wasn't preloaded for nothing.",
+        "location": ""
+      },
+      {
+        "stateId": "audit_phone-iphone_light",
+        "type": "warning",
+        "text": "The resource http://localhost:4173/fonts/bricolage-grotesque-latin.woff2 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it wasn't preloaded for nothing.",
+        "location": ""
+      },
+      {
+        "stateId": "audit_phone-iphone_light",
+        "type": "warning",
+        "text": "The resource http://localhost:4173/assets/index-Dg7yfuiT.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it wasn't preloaded for nothing.",
+        "location": ""
+      },
+      {
+        "stateId": "audit_desktop-m_light",
+        "type": "warning",
+        "text": "Service Worker registration blocked by Playwright",
+        "location": ""
+      },
+      {
+        "stateId": "audit_desktop-m_light",
+        "type": "warning",
+        "text": "Service Worker registration blocked by Playwright",
+        "location": ""
+      },
+      {
+        "stateId": "audit_desktop-m_light",
+        "type": "warning",
+        "text": "Service Worker registration blocked by Playwright",
+        "location": ""
+      },
+      {
+        "stateId": "audit_desktop-m_light",
+        "type": "warning",
+        "text": "Service Worker registration blocked by Playwright",
+        "location": ""
+      },
+      {
+        "stateId": "audit_desktop-m_light",
+        "type": "warning",
+        "text": "Service Worker registration blocked by Playwright",
+        "location": ""
+      },
+      {
+        "stateId": "audit_desktop-m_light",
+        "type": "warning",
+        "text": "Service Worker registration blocked by Playwright",
+        "location": ""
+      },
+      {
+        "stateId": "audit_desktop-m_light",
+        "type": "warning",
+        "text": "Service Worker registration blocked by Playwright",
+        "location": ""
+      },
+      {
+        "stateId": "audit_desktop-m_light",
+        "type": "warning",
+        "text": "Service Worker registration blocked by Playwright",
+        "location": ""
+      },
+      {
+        "stateId": "audit_phone-android_dark",
+        "type": "warning",
+        "text": "Service Worker registration blocked by Playwright",
+        "location": ""
+      },
+      {
+        "stateId": "audit_phone-android_dark",
+        "type": "warning",
+        "text": "Service Worker registration blocked by Playwright",
+        "location": ""
+      },
+      {
+        "stateId": "audit_phone-android_dark",
+        "type": "warning",
+        "text": "Service Worker registration blocked by Playwright",
+        "location": ""
+      },
+      {
+        "stateId": "audit_phone-android_dark",
+        "type": "warning",
+        "text": "Service Worker registration blocked by Playwright",
+        "location": ""
+      },
+      {
+        "stateId": "audit_phone-android_dark",
+        "type": "warning",
+        "text": "Service Worker registration blocked by Playwright",
+        "location": ""
+      },
+      {
+        "stateId": "audit_phone-android_dark",
+        "type": "warning",
+        "text": "Service Worker registration blocked by Playwright",
+        "location": ""
+      },
+      {
+        "stateId": "audit_phone-android_dark",
+        "type": "warning",
+        "text": "Service Worker registration blocked by Playwright",
+        "location": ""
+      },
+      {
+        "stateId": "audit_phone-android_dark",
+        "type": "warning",
+        "text": "Service Worker registration blocked by Playwright",
+        "location": ""
+      },
+      {
+        "stateId": "audit_phone-android_dark",
+        "type": "warning",
+        "text": "Service Worker registration blocked by Playwright",
+        "location": ""
+      },
+      {
+        "stateId": "audit_phone-iphone_dark",
+        "type": "error",
+        "text": "Viewport argument key \"interactive-widget\" not recognized and ignored.",
+        "location": "http://localhost:4173/?review=1"
+      },
+      {
+        "stateId": "audit_phone-iphone_dark",
+        "type": "warning",
+        "text": "Service Worker registration blocked by Playwright",
+        "location": "web-inspector://bootstrap.js"
+      },
+      {
+        "stateId": "audit_phone-iphone_dark",
+        "type": "warning",
+        "text": "The resource http://localhost:4173/fonts/inter-latin.woff2 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it wasn't preloaded for nothing.",
+        "location": ""
+      },
+      {
+        "stateId": "audit_phone-iphone_dark",
+        "type": "warning",
+        "text": "The resource http://localhost:4173/fonts/bricolage-grotesque-latin.woff2 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it wasn't preloaded for nothing.",
+        "location": ""
+      },
+      {
+        "stateId": "audit_phone-iphone_dark",
+        "type": "error",
+        "text": "Viewport argument key \"interactive-widget\" not recognized and ignored.",
+        "location": "http://localhost:4173/merge-pdf?review=1"
+      },
+      {
+        "stateId": "audit_phone-iphone_dark",
+        "type": "warning",
+        "text": "Service Worker registration blocked by Playwright",
+        "location": "web-inspector://bootstrap.js"
+      },
+      {
+        "stateId": "audit_phone-iphone_dark",
+        "type": "error",
+        "text": "Viewport argument key \"interactive-widget\" not recognized and ignored.",
+        "location": "http://localhost:4173/about?review=1"
+      },
+      {
+        "stateId": "audit_phone-iphone_dark",
+        "type": "warning",
+        "text": "Service Worker registration blocked by Playwright",
+        "location": "web-inspector://bootstrap.js"
+      },
+      {
+        "stateId": "audit_phone-iphone_dark",
+        "type": "error",
+        "text": "Viewport argument key \"interactive-widget\" not recognized and ignored.",
+        "location": "http://localhost:4173/404?review=1"
+      },
+      {
+        "stateId": "audit_phone-iphone_dark",
+        "type": "warning",
+        "text": "Service Worker registration blocked by Playwright",
+        "location": "web-inspector://bootstrap.js"
+      },
+      {
+        "stateId": "audit_phone-iphone_dark",
+        "type": "error",
+        "text": "Viewport argument key \"interactive-widget\" not recognized and ignored.",
+        "location": "http://localhost:4173/diagnostics?review=1"
+      },
+      {
+        "stateId": "audit_phone-iphone_dark",
+        "type": "warning",
+        "text": "Service Worker registration blocked by Playwright",
+        "location": "web-inspector://bootstrap.js"
+      },
+      {
+        "stateId": "audit_phone-iphone_dark",
+        "type": "error",
+        "text": "Viewport argument key \"interactive-widget\" not recognized and ignored.",
+        "location": "http://localhost:4173/clip-lab?debug=1&review=1"
+      },
+      {
+        "stateId": "audit_phone-iphone_dark",
+        "type": "warning",
+        "text": "Service Worker registration blocked by Playwright",
+        "location": "web-inspector://bootstrap.js"
+      },
+      {
+        "stateId": "audit_phone-iphone_dark",
+        "type": "error",
+        "text": "Viewport argument key \"interactive-widget\" not recognized and ignored.",
+        "location": "http://localhost:4173/editor?review=1"
+      },
+      {
+        "stateId": "audit_phone-iphone_dark",
+        "type": "warning",
+        "text": "Service Worker registration blocked by Playwright",
+        "location": "web-inspector://bootstrap.js"
+      },
+      {
+        "stateId": "audit_phone-iphone_dark",
+        "type": "warning",
+        "text": "The resource http://localhost:4173/fonts/inter-latin.woff2 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it wasn't preloaded for nothing.",
+        "location": ""
+      },
+      {
+        "stateId": "audit_phone-iphone_dark",
+        "type": "warning",
+        "text": "The resource http://localhost:4173/fonts/bricolage-grotesque-latin.woff2 was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it wasn't preloaded for nothing.",
+        "location": ""
+      },
+      {
+        "stateId": "audit_phone-iphone_dark",
+        "type": "warning",
+        "text": "The resource http://localhost:4173/assets/index-Dg7yfuiT.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it wasn't preloaded for nothing.",
+        "location": ""
+      },
+      {
+        "stateId": "audit_phone-iphone_dark",
+        "type": "error",
+        "text": "Viewport argument key \"interactive-widget\" not recognized and ignored.",
+        "location": "http://localhost:4173/editor?review=1"
+      },
+      {
+        "stateId": "audit_phone-iphone_dark",
+        "type": "warning",
+        "text": "Service Worker registration blocked by Playwright",
+        "location": "web-inspector://bootstrap.js"
+      },
+      {
+        "stateId": "audit_phone-iphone_dark",
+        "type": "warning",
+        "text": "The resource http://localhost:4173/assets/index-Dg7yfuiT.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it wasn't preloaded for nothing.",
+        "location": ""
+      },
+      {
+        "stateId": "audit_phone-iphone_dark",
+        "type": "error",
+        "text": "Viewport argument key \"interactive-widget\" not recognized and ignored.",
+        "location": "http://localhost:4173/editor?review=1"
+      },
+      {
+        "stateId": "audit_phone-iphone_dark",
+        "type": "warning",
+        "text": "Service Worker registration blocked by Playwright",
+        "location": "web-inspector://bootstrap.js"
+      },
+      {
+        "stateId": "audit_phone-iphone_dark",
+        "type": "warning",
+        "text": "The resource http://localhost:4173/assets/index-Dg7yfuiT.js was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it wasn't preloaded for nothing.",
+        "location": ""
+      },
+      {
+        "stateId": "audit_desktop-m_dark",
+        "type": "warning",
+        "text": "Service Worker registration blocked by Playwright",
+        "location": ""
+      },
+      {
+        "stateId": "audit_desktop-m_dark",
+        "type": "warning",
+        "text": "Service Worker registration blocked by Playwright",
+        "location": ""
+      },
+      {
+        "stateId": "audit_desktop-m_dark",
+        "type": "warning",
+        "text": "Service Worker registration blocked by Playwright",
+        "location": ""
+      },
+      {
+        "stateId": "audit_desktop-m_dark",
+        "type": "warning",
+        "text": "Service Worker registration blocked by Playwright",
+        "location": ""
+      },
+      {
+        "stateId": "audit_desktop-m_dark",
+        "type": "warning",
+        "text": "Service Worker registration blocked by Playwright",
+        "location": ""
+      },
+      {
+        "stateId": "audit_desktop-m_dark",
+        "type": "warning",
+        "text": "Service Worker registration blocked by Playwright",
+        "location": ""
+      },
+      {
+        "stateId": "audit_desktop-m_dark",
+        "type": "warning",
+        "text": "Service Worker registration blocked by Playwright",
+        "location": ""
+      },
+      {
+        "stateId": "audit_desktop-m_dark",
+        "type": "warning",
+        "text": "Service Worker registration blocked by Playwright",
+        "location": ""
+      },
+      {
+        "stateId": "a8_standard",
+        "type": "warning",
+        "text": "Service Worker registration blocked by Playwright",
+        "location": ""
+      },
+      {
+        "stateId": "a8_lite",
+        "type": "warning",
+        "text": "Service Worker registration blocked by Playwright",
+        "location": ""
+      }
+    ],
+    "pageErrors": [],
+    "network": [],
+    "failedRequests": [],
+    "cspViolations": []
+  },
+  "captureLogsSummary": {
+    "consoleCount": 1009,
+    "pageErrorCount": 0,
+    "nonGetOrThirdPartyCount": 0,
+    "thirdPartyCount": 0,
+    "failedRequestCount": 0,
+    "cspViolationCount": 0
+  }
+}

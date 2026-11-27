@@ -1,0 +1,5909 @@
+[
+  {
+    "stateId": "marketing_home",
+    "device": "phone-android",
+    "engine": "chromium",
+    "route": "/",
+    "theme": "light",
+    "textScale": 100,
+    "iconDuplicates": [
+      {
+        "group": "#section-hero",
+        "labels": [
+          "(unlabeled)",
+          "Redact PDF"
+        ],
+        "geomHash": "path:M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5"
+      },
+      {
+        "group": "#section-hero",
+        "labels": [
+          "Sign & Fill",
+          "(unlabeled)"
+        ],
+        "geomHash": "path:M15.707 21.293a1 1 0 0 1-1.414 0l-1.586-1.586a1 1 0 0 1"
+      },
+      {
+        "group": "#section-tools",
+        "labels": [
+          "Merge PDF\n\nCombine multiple PDFs into on",
+          "Split PDF\n\nExtract individual pages or s",
+          "Edit PDF\n\nUpdate text, fix typos, and mo",
+          "Rotate PDF\n\nFix upside-down and sideways",
+          "Crop PDF\n\nTrim margins, borders, and unw",
+          "Organize PDF\n\nReorder, rotate, duplicate",
+          "Sign PDF\n\nAdd signatures and fill out fo",
+          "Redact PDF\n\nPermanently black out sensit",
+          "Watermark PDF\n\nStamp \"CONFIDENTIAL\", \"DR",
+          "Add Page Numbers\n\nNumber pages with cust",
+          "Unlock PDF\n\nRemove password restrictions",
+          "All tools in one workspace\n\nOpen editor ",
+          "Compress PDF\n\nShrink file size without s",
+          "Image to PDF\n\nTurn JPG, PNG, and WebP ph",
+          "PDF to Image\n\nExtract pages as high-reso"
+        ],
+        "geomHash": "path:M5 12h14|path:m12 5 7 7-7 7"
+      },
+      {
+        "group": "#section-faq",
+        "labels": [
+          "Is Paper Work really free?",
+          "Do you upload my PDF files anywhere?",
+          "Does it work offline?",
+          "What is the file size limit?",
+          "Does it work on phones and tablets?"
+        ],
+        "geomHash": "path:m6 9 6 6 6-6"
+      }
+    ],
+    "iconMismatches": [
+      {
+        "group": "body.bg-paper-50.dark:bg-paper-950 > div > div.flex.flex-col > header.sticky.top-0",
+        "sizes": [
+          "32x38",
+          "16x16",
+          "20x20"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      },
+      {
+        "group": "#section-hero",
+        "sizes": [
+          "20x20",
+          "16x16",
+          "14x14",
+          "12x12",
+          "24x24"
+        ],
+        "strokeWidths": [
+          "2"
+        ]
+      },
+      {
+        "group": "body.bg-paper-50.dark:bg-paper-950 > div > div.flex.flex-col > footer.w-full.bg-paper-100",
+        "sizes": [
+          "24x28",
+          "16x16",
+          "14x14"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      }
+    ],
+    "groupCount": 9
+  },
+  {
+    "stateId": "marketing_merge_pdf",
+    "device": "phone-android",
+    "engine": "chromium",
+    "route": "/merge-pdf",
+    "theme": "light",
+    "textScale": 100,
+    "iconDuplicates": [],
+    "iconMismatches": [
+      {
+        "group": "body.bg-paper-50.dark:bg-paper-950 > div > div.flex.flex-col > header.sticky.top-0",
+        "sizes": [
+          "32x38",
+          "16x16",
+          "20x20"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      },
+      {
+        "group": "div.flex.flex-col > main.flex-1.flex > div.flex.flex-col > section.py-16.md:py-20",
+        "sizes": [
+          "24x24",
+          "14x14",
+          "16x16"
+        ],
+        "strokeWidths": [
+          "2"
+        ]
+      },
+      {
+        "group": "body.bg-paper-50.dark:bg-paper-950 > div > div.flex.flex-col > footer.w-full.bg-paper-100",
+        "sizes": [
+          "24x28",
+          "16x16",
+          "14x14"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      }
+    ],
+    "groupCount": 5
+  },
+  {
+    "stateId": "marketing_about",
+    "device": "phone-android",
+    "engine": "chromium",
+    "route": "/about",
+    "theme": "light",
+    "textScale": 100,
+    "iconDuplicates": [],
+    "iconMismatches": [
+      {
+        "group": "body.bg-paper-50.dark:bg-paper-950 > div > div.flex.flex-col > header.sticky.top-0",
+        "sizes": [
+          "32x38",
+          "16x16",
+          "20x20"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      },
+      {
+        "group": "body.bg-paper-50.dark:bg-paper-950 > div > div.flex.flex-col > footer.w-full.bg-paper-100",
+        "sizes": [
+          "24x28",
+          "16x16",
+          "14x14"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      }
+    ],
+    "groupCount": 3
+  },
+  {
+    "stateId": "marketing_404",
+    "device": "phone-android",
+    "engine": "chromium",
+    "route": "/404",
+    "theme": "light",
+    "textScale": 100,
+    "iconDuplicates": [],
+    "iconMismatches": [
+      {
+        "group": "body.bg-paper-50.dark:bg-paper-950 > div > div.flex.flex-col > header.sticky.top-0",
+        "sizes": [
+          "32x38",
+          "16x16",
+          "20x20"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      },
+      {
+        "group": "body.bg-paper-50.dark:bg-paper-950 > div > div.flex.flex-col > footer.w-full.bg-paper-100",
+        "sizes": [
+          "24x28",
+          "16x16",
+          "14x14"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      }
+    ],
+    "groupCount": 3
+  },
+  {
+    "stateId": "diagnostics",
+    "device": "phone-android",
+    "engine": "chromium",
+    "route": "/diagnostics",
+    "theme": "light",
+    "textScale": 100,
+    "iconDuplicates": [
+      {
+        "group": "main.flex-1.flex > div.min-h-screen.bg-paper-50 > div.max-w-4xl.mx-auto > section.space-y-4",
+        "labels": [
+          "(unlabeled)",
+          "Simulate 1 PDF",
+          "Simulate 2 PDFs (Merge)",
+          "Simulate Image (Convert)"
+        ],
+        "geomHash": "circle:18|circle:6|circle:18|line:8.59|line:15.41"
+      }
+    ],
+    "iconMismatches": [
+      {
+        "group": "body.bg-paper-50.dark:bg-paper-950 > div > div.flex.flex-col > header.sticky.top-0",
+        "sizes": [
+          "32x38",
+          "16x16",
+          "20x20"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      },
+      {
+        "group": "main.flex-1.flex > div.min-h-screen.bg-paper-50 > div.max-w-4xl.mx-auto > section.space-y-4",
+        "sizes": [
+          "16x16",
+          "9x16",
+          "12x16",
+          "14x14"
+        ],
+        "strokeWidths": [
+          "2"
+        ]
+      },
+      {
+        "group": "body.bg-paper-50.dark:bg-paper-950 > div > div.flex.flex-col > footer.w-full.bg-paper-100",
+        "sizes": [
+          "24x28",
+          "16x16",
+          "14x14"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      }
+    ],
+    "groupCount": 4
+  },
+  {
+    "stateId": "clip_lab",
+    "device": "phone-android",
+    "engine": "chromium",
+    "route": "/clip-lab?debug=1",
+    "theme": "light",
+    "textScale": 100,
+    "iconDuplicates": [],
+    "iconMismatches": [
+      {
+        "group": "body.bg-paper-50.dark:bg-paper-950 > div > div.flex.flex-col > header.sticky.top-0",
+        "sizes": [
+          "32x38",
+          "16x16",
+          "20x20"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      },
+      {
+        "group": "body.bg-paper-50.dark:bg-paper-950 > div > div.flex.flex-col > footer.w-full.bg-paper-100",
+        "sizes": [
+          "24x28",
+          "16x16",
+          "14x14"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      }
+    ],
+    "groupCount": 3
+  },
+  {
+    "stateId": "editor_empty",
+    "device": "phone-android",
+    "engine": "chromium",
+    "route": "/editor",
+    "theme": "light",
+    "textScale": 100,
+    "iconDuplicates": [],
+    "iconMismatches": [
+      {
+        "group": "div.flex.flex-col > main.flex-1.flex > div.flex-1.flex > header.h-12.border-b",
+        "sizes": [
+          "24x28",
+          "16x16",
+          "14x14"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      }
+    ],
+    "groupCount": 2
+  },
+  {
+    "stateId": "editor_sample_pages",
+    "device": "phone-android",
+    "engine": "chromium",
+    "route": "/editor",
+    "theme": "light",
+    "textScale": 100,
+    "iconDuplicates": [],
+    "iconMismatches": [
+      {
+        "group": "main.flex-1.flex > div.flex-1.flex > div.h-[100dvh].max-h-[100dvh][data=phone-shell] > header.h-12.w-full",
+        "sizes": [
+          "24x28",
+          "14x14",
+          "16x16"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      }
+    ],
+    "groupCount": 3
+  },
+  {
+    "stateId": "editor_export",
+    "device": "phone-android",
+    "engine": "chromium",
+    "route": "/editor",
+    "theme": "light",
+    "textScale": 100,
+    "iconDuplicates": [
+      {
+        "group": "div.flex.flex-col > main.flex-1.flex > div.flex-1.flex > div.fixed.inset-0",
+        "labels": [
+          "(unlabeled)",
+          "Export"
+        ],
+        "geomHash": "path:M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2"
+      }
+    ],
+    "iconMismatches": [
+      {
+        "group": "main.flex-1.flex > div.flex-1.flex > div.h-[100dvh].max-h-[100dvh][data=phone-shell] > header.h-12.w-full",
+        "sizes": [
+          "24x28",
+          "14x14",
+          "16x16"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      }
+    ],
+    "groupCount": 4
+  },
+  {
+    "stateId": "editor_quick_actions",
+    "device": "phone-android",
+    "engine": "chromium",
+    "route": "/editor",
+    "theme": "light",
+    "textScale": 100,
+    "iconDuplicates": [
+      {
+        "group": "main.flex-1.flex > div.flex-1.flex > div.h-[100dvh].max-h-[100dvh][data=phone-shell] > div.fixed.inset-0",
+        "labels": [
+          "Switch to Sign",
+          "Place signature"
+        ],
+        "geomHash": "path:M12 20h9|path:M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368"
+      },
+      {
+        "group": "div.flex.flex-col > main.flex-1.flex > div.flex-1.flex > div.fixed.inset-0",
+        "labels": [
+          "(unlabeled)",
+          "Export"
+        ],
+        "geomHash": "path:M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2"
+      }
+    ],
+    "iconMismatches": [
+      {
+        "group": "main.flex-1.flex > div.flex-1.flex > div.h-[100dvh].max-h-[100dvh][data=phone-shell] > header.h-12.w-full",
+        "sizes": [
+          "24x28",
+          "14x14",
+          "16x16"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      },
+      {
+        "group": "main.flex-1.flex > div.flex-1.flex > div.h-[100dvh].max-h-[100dvh][data=phone-shell] > div.fixed.inset-0",
+        "sizes": [
+          "20x20",
+          "14x14",
+          "16x16"
+        ],
+        "strokeWidths": [
+          "2"
+        ]
+      }
+    ],
+    "groupCount": 5
+  },
+  {
+    "stateId": "editor_all_tools",
+    "device": "phone-android",
+    "engine": "chromium",
+    "route": "/editor",
+    "theme": "light",
+    "textScale": 100,
+    "iconDuplicates": [
+      {
+        "group": "main.flex-1.flex > div.flex-1.flex > div.h-[100dvh].max-h-[100dvh][data=phone-shell] > div.fixed.inset-0",
+        "labels": [
+          "Switch to Sign",
+          "Place signature"
+        ],
+        "geomHash": "path:M12 20h9|path:M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368"
+      },
+      {
+        "group": "div.flex.flex-col > main.flex-1.flex > div.flex-1.flex > div.fixed.inset-0",
+        "labels": [
+          "(unlabeled)",
+          "Export"
+        ],
+        "geomHash": "path:M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2"
+      },
+      {
+        "group": "div.flex.flex-col > main.flex-1.flex > div.flex-1.flex > div.fixed.inset-0",
+        "labels": [
+          "Close export dialog",
+          "Close sheet"
+        ],
+        "geomHash": "path:M18 6 6 18|path:m6 6 12 12"
+      },
+      {
+        "group": "div.flex.flex-col > main.flex-1.flex > div.flex-1.flex > div.fixed.inset-0",
+        "labels": [
+          "Smart Redact (Patterns)\n\nBatch-detect em",
+          "Clean Document (Sanitize)\n\nStrip hidden "
+        ],
+        "geomHash": "path:M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5"
+      }
+    ],
+    "iconMismatches": [
+      {
+        "group": "main.flex-1.flex > div.flex-1.flex > div.h-[100dvh].max-h-[100dvh][data=phone-shell] > header.h-12.w-full",
+        "sizes": [
+          "24x28",
+          "14x14",
+          "16x16"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      },
+      {
+        "group": "main.flex-1.flex > div.flex-1.flex > div.h-[100dvh].max-h-[100dvh][data=phone-shell] > div.fixed.inset-0",
+        "sizes": [
+          "20x20",
+          "14x14",
+          "16x16"
+        ],
+        "strokeWidths": [
+          "2"
+        ]
+      }
+    ],
+    "groupCount": 5
+  },
+  {
+    "stateId": "error_corrupt",
+    "device": "phone-android",
+    "engine": "chromium",
+    "route": "/editor",
+    "theme": "light",
+    "textScale": 100,
+    "iconDuplicates": [
+      {
+        "group": "main.flex-1.flex > div.flex-1.flex > div.h-[100dvh].max-h-[100dvh][data=phone-shell] > div.fixed.inset-0",
+        "labels": [
+          "Switch to Sign",
+          "Place signature"
+        ],
+        "geomHash": "path:M12 20h9|path:M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368"
+      },
+      {
+        "group": "div.flex.flex-col > main.flex-1.flex > div.flex-1.flex > div.fixed.inset-0",
+        "labels": [
+          "(unlabeled)",
+          "Export"
+        ],
+        "geomHash": "path:M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2"
+      }
+    ],
+    "iconMismatches": [
+      {
+        "group": "main.flex-1.flex > div.flex-1.flex > div.h-[100dvh].max-h-[100dvh][data=phone-shell] > header.h-12.w-full",
+        "sizes": [
+          "24x28",
+          "14x14",
+          "16x16"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      },
+      {
+        "group": "main.flex-1.flex > div.flex-1.flex > div.h-[100dvh].max-h-[100dvh][data=phone-shell] > div.fixed.inset-0",
+        "sizes": [
+          "20x20",
+          "14x14",
+          "16x16"
+        ],
+        "strokeWidths": [
+          "2"
+        ]
+      }
+    ],
+    "groupCount": 5
+  },
+  {
+    "stateId": "editor_large_1332",
+    "device": "phone-android",
+    "engine": "chromium",
+    "route": "/editor",
+    "theme": "light",
+    "textScale": 100,
+    "iconDuplicates": [],
+    "iconMismatches": [
+      {
+        "group": "main.flex-1.flex > div.flex-1.flex > div.h-[100dvh].max-h-[100dvh][data=phone-shell] > header.h-12.w-full",
+        "sizes": [
+          "24x28",
+          "14x14",
+          "16x16"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      }
+    ],
+    "groupCount": 3
+  },
+  {
+    "stateId": "phone_changes_105",
+    "device": "phone-android",
+    "engine": "chromium",
+    "route": "/editor",
+    "theme": "light",
+    "textScale": 100,
+    "iconDuplicates": [],
+    "iconMismatches": [
+      {
+        "group": "main.flex-1.flex > div.flex-1.flex > div.h-[100dvh].max-h-[100dvh][data=phone-shell] > header.h-12.w-full",
+        "sizes": [
+          "24x28",
+          "14x14",
+          "16x16"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      }
+    ],
+    "groupCount": 3
+  },
+  {
+    "stateId": "phone_sheet_annotate",
+    "device": "phone-android",
+    "engine": "chromium",
+    "route": "/editor",
+    "theme": "light",
+    "textScale": 100,
+    "iconDuplicates": [],
+    "iconMismatches": [
+      {
+        "group": "main.flex-1.flex > div.flex-1.flex > div.h-[100dvh].max-h-[100dvh][data=phone-shell] > header.h-12.w-full",
+        "sizes": [
+          "24x28",
+          "14x14",
+          "16x16"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      },
+      {
+        "group": "html > body.bg-paper-50.dark:bg-paper-950",
+        "sizes": [
+          "14x14",
+          "16x16",
+          "20x20"
+        ],
+        "strokeWidths": [
+          "2"
+        ]
+      }
+    ],
+    "groupCount": 4
+  },
+  {
+    "stateId": "phone_sheet_sign",
+    "device": "phone-android",
+    "engine": "chromium",
+    "route": "/editor",
+    "theme": "light",
+    "textScale": 100,
+    "iconDuplicates": [
+      {
+        "group": "html > body.bg-paper-50.dark:bg-paper-950",
+        "labels": [
+          "Options",
+          "(unlabeled)"
+        ],
+        "geomHash": "line:4|line:4|line:12|line:12|line:20|line:20|line:2|line:10"
+      }
+    ],
+    "iconMismatches": [
+      {
+        "group": "main.flex-1.flex > div.flex-1.flex > div.h-[100dvh].max-h-[100dvh][data=phone-shell] > header.h-12.w-full",
+        "sizes": [
+          "24x28",
+          "14x14",
+          "16x16"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      },
+      {
+        "group": "html > body.bg-paper-50.dark:bg-paper-950",
+        "sizes": [
+          "14x14",
+          "16x16",
+          "20x20",
+          "12x16"
+        ],
+        "strokeWidths": [
+          "2"
+        ]
+      }
+    ],
+    "groupCount": 3
+  },
+  {
+    "stateId": "phone_tool_redact",
+    "device": "phone-android",
+    "engine": "chromium",
+    "route": "/editor",
+    "theme": "light",
+    "textScale": 100,
+    "iconDuplicates": [],
+    "iconMismatches": [
+      {
+        "group": "main.flex-1.flex > div.flex-1.flex > div.h-[100dvh].max-h-[100dvh][data=phone-shell] > header.h-12.w-full",
+        "sizes": [
+          "24x28",
+          "14x14",
+          "16x16"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      }
+    ],
+    "groupCount": 3
+  },
+  {
+    "stateId": "phone_sheet_more",
+    "device": "phone-android",
+    "engine": "chromium",
+    "route": "/editor",
+    "theme": "light",
+    "textScale": 100,
+    "iconDuplicates": [],
+    "iconMismatches": [
+      {
+        "group": "main.flex-1.flex > div.flex-1.flex > div.h-[100dvh].max-h-[100dvh][data=phone-shell] > header.h-12.w-full",
+        "sizes": [
+          "24x28",
+          "14x14",
+          "16x16"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      },
+      {
+        "group": "main.flex-1.flex > div.flex-1.flex > div.h-[100dvh].max-h-[100dvh][data=phone-shell] > div.fixed.inset-0",
+        "sizes": [
+          "20x20",
+          "22x26"
+        ],
+        "strokeWidths": [
+          "2",
+          "1px"
+        ]
+      }
+    ],
+    "groupCount": 4
+  },
+  {
+    "stateId": "phone_settings",
+    "device": "phone-android",
+    "engine": "chromium",
+    "route": "/editor",
+    "theme": "light",
+    "textScale": 100,
+    "iconDuplicates": [],
+    "iconMismatches": [
+      {
+        "group": "main.flex-1.flex > div.flex-1.flex > div.h-[100dvh].max-h-[100dvh][data=phone-shell] > header.h-12.w-full",
+        "sizes": [
+          "24x28",
+          "14x14",
+          "16x16"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      },
+      {
+        "group": "main.flex-1.flex > div.flex-1.flex > div.h-[100dvh].max-h-[100dvh][data=phone-shell] > div.fixed.inset-0",
+        "sizes": [
+          "20x20",
+          "14x14",
+          "8x14",
+          "16x16",
+          "10x14",
+          "18x21"
+        ],
+        "strokeWidths": [
+          "2",
+          "1px"
+        ]
+      }
+    ],
+    "groupCount": 4
+  },
+  {
+    "stateId": "marketing_home",
+    "device": "phone-iphone",
+    "engine": "webkit",
+    "route": "/",
+    "theme": "light",
+    "textScale": 100,
+    "iconDuplicates": [
+      {
+        "group": "#section-hero",
+        "labels": [
+          "(unlabeled)",
+          "Redact PDF"
+        ],
+        "geomHash": "path:M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5"
+      },
+      {
+        "group": "#section-hero",
+        "labels": [
+          "Sign & Fill",
+          "(unlabeled)"
+        ],
+        "geomHash": "path:M15.707 21.293a1 1 0 0 1-1.414 0l-1.586-1.586a1 1 0 0 1"
+      },
+      {
+        "group": "#section-tools",
+        "labels": [
+          "Merge PDF\n\nCombine multiple PDFs into on",
+          "Split PDF\n\nExtract individual pages or s",
+          "Edit PDF\n\nUpdate text, fix typos, and mo",
+          "Rotate PDF\n\nFix upside-down and sideways",
+          "Crop PDF\n\nTrim margins, borders, and unw",
+          "Organize PDF\n\nReorder, rotate, duplicate",
+          "Sign PDF\n\nAdd signatures and fill out fo",
+          "Redact PDF\n\nPermanently black out sensit",
+          "Watermark PDF\n\nStamp \"CONFIDENTIAL\", \"DR",
+          "Add Page Numbers\n\nNumber pages with cust",
+          "Unlock PDF\n\nRemove password restrictions",
+          "All tools in one workspace\n\nOpen editor ",
+          "Compress PDF\n\nShrink file size without s",
+          "Image to PDF\n\nTurn JPG, PNG, and WebP ph",
+          "PDF to Image\n\nExtract pages as high-reso"
+        ],
+        "geomHash": "path:M5 12h14|path:m12 5 7 7-7 7"
+      },
+      {
+        "group": "#section-faq",
+        "labels": [
+          "Is Paper Work really free?",
+          "Do you upload my PDF files anywhere?",
+          "Does it work offline?",
+          "What is the file size limit?",
+          "Does it work on phones and tablets?"
+        ],
+        "geomHash": "path:m6 9 6 6 6-6"
+      }
+    ],
+    "iconMismatches": [
+      {
+        "group": "body.bg-paper-50.dark:bg-paper-950 > div > div.flex.flex-col > header.sticky.top-0",
+        "sizes": [
+          "32x38",
+          "16x16",
+          "20x20"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      },
+      {
+        "group": "#section-hero",
+        "sizes": [
+          "20x20",
+          "16x16",
+          "14x14",
+          "12x12",
+          "24x24"
+        ],
+        "strokeWidths": [
+          "2"
+        ]
+      },
+      {
+        "group": "body.bg-paper-50.dark:bg-paper-950 > div > div.flex.flex-col > footer.w-full.bg-paper-100",
+        "sizes": [
+          "24x28",
+          "16x16",
+          "14x14"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      }
+    ],
+    "groupCount": 9
+  },
+  {
+    "stateId": "marketing_merge_pdf",
+    "device": "phone-iphone",
+    "engine": "webkit",
+    "route": "/merge-pdf",
+    "theme": "light",
+    "textScale": 100,
+    "iconDuplicates": [],
+    "iconMismatches": [
+      {
+        "group": "body.bg-paper-50.dark:bg-paper-950 > div > div.flex.flex-col > header.sticky.top-0",
+        "sizes": [
+          "32x38",
+          "16x16",
+          "20x20"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      },
+      {
+        "group": "div.flex.flex-col > main.flex-1.flex > div.flex.flex-col > section.py-16.md:py-20",
+        "sizes": [
+          "24x24",
+          "14x14",
+          "16x16"
+        ],
+        "strokeWidths": [
+          "2"
+        ]
+      },
+      {
+        "group": "body.bg-paper-50.dark:bg-paper-950 > div > div.flex.flex-col > footer.w-full.bg-paper-100",
+        "sizes": [
+          "24x28",
+          "16x16",
+          "14x14"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      }
+    ],
+    "groupCount": 5
+  },
+  {
+    "stateId": "marketing_about",
+    "device": "phone-iphone",
+    "engine": "webkit",
+    "route": "/about",
+    "theme": "light",
+    "textScale": 100,
+    "iconDuplicates": [],
+    "iconMismatches": [
+      {
+        "group": "body.bg-paper-50.dark:bg-paper-950 > div > div.flex.flex-col > header.sticky.top-0",
+        "sizes": [
+          "32x38",
+          "16x16",
+          "20x20"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      },
+      {
+        "group": "body.bg-paper-50.dark:bg-paper-950 > div > div.flex.flex-col > footer.w-full.bg-paper-100",
+        "sizes": [
+          "24x28",
+          "16x16",
+          "14x14"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      }
+    ],
+    "groupCount": 3
+  },
+  {
+    "stateId": "marketing_404",
+    "device": "phone-iphone",
+    "engine": "webkit",
+    "route": "/404",
+    "theme": "light",
+    "textScale": 100,
+    "iconDuplicates": [],
+    "iconMismatches": [
+      {
+        "group": "body.bg-paper-50.dark:bg-paper-950 > div > div.flex.flex-col > header.sticky.top-0",
+        "sizes": [
+          "32x38",
+          "16x16",
+          "20x20"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      },
+      {
+        "group": "body.bg-paper-50.dark:bg-paper-950 > div > div.flex.flex-col > footer.w-full.bg-paper-100",
+        "sizes": [
+          "24x28",
+          "16x16",
+          "14x14"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      }
+    ],
+    "groupCount": 3
+  },
+  {
+    "stateId": "diagnostics",
+    "device": "phone-iphone",
+    "engine": "webkit",
+    "route": "/diagnostics",
+    "theme": "light",
+    "textScale": 100,
+    "iconDuplicates": [
+      {
+        "group": "main.flex-1.flex > div.min-h-screen.bg-paper-50 > div.max-w-4xl.mx-auto > section.space-y-4",
+        "labels": [
+          "(unlabeled)",
+          "Simulate 1 PDF",
+          "Simulate 2 PDFs (Merge)",
+          "Simulate Image (Convert)"
+        ],
+        "geomHash": "circle:18|circle:6|circle:18|line:8.59|line:15.41"
+      }
+    ],
+    "iconMismatches": [
+      {
+        "group": "body.bg-paper-50.dark:bg-paper-950 > div > div.flex.flex-col > header.sticky.top-0",
+        "sizes": [
+          "32x38",
+          "16x16",
+          "20x20"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      },
+      {
+        "group": "main.flex-1.flex > div.min-h-screen.bg-paper-50 > div.max-w-4xl.mx-auto > section.space-y-4",
+        "sizes": [
+          "16x16",
+          "10x16",
+          "13x16",
+          "14x14"
+        ],
+        "strokeWidths": [
+          "2"
+        ]
+      },
+      {
+        "group": "body.bg-paper-50.dark:bg-paper-950 > div > div.flex.flex-col > footer.w-full.bg-paper-100",
+        "sizes": [
+          "24x28",
+          "16x16",
+          "14x14"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      }
+    ],
+    "groupCount": 4
+  },
+  {
+    "stateId": "clip_lab",
+    "device": "phone-iphone",
+    "engine": "webkit",
+    "route": "/clip-lab?debug=1",
+    "theme": "light",
+    "textScale": 100,
+    "iconDuplicates": [],
+    "iconMismatches": [
+      {
+        "group": "body.bg-paper-50.dark:bg-paper-950 > div > div.flex.flex-col > header.sticky.top-0",
+        "sizes": [
+          "32x38",
+          "16x16",
+          "20x20"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      },
+      {
+        "group": "body.bg-paper-50.dark:bg-paper-950 > div > div.flex.flex-col > footer.w-full.bg-paper-100",
+        "sizes": [
+          "24x28",
+          "16x16",
+          "14x14"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      }
+    ],
+    "groupCount": 3
+  },
+  {
+    "stateId": "editor_empty",
+    "device": "phone-iphone",
+    "engine": "webkit",
+    "route": "/editor",
+    "theme": "light",
+    "textScale": 100,
+    "iconDuplicates": [],
+    "iconMismatches": [
+      {
+        "group": "div.flex.flex-col > main.flex-1.flex > div.flex-1.flex > header.h-12.border-b",
+        "sizes": [
+          "24x28",
+          "16x16",
+          "14x14"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      }
+    ],
+    "groupCount": 2
+  },
+  {
+    "stateId": "editor_sample_pages",
+    "device": "phone-iphone",
+    "engine": "webkit",
+    "route": "/editor",
+    "theme": "light",
+    "textScale": 100,
+    "iconDuplicates": [],
+    "iconMismatches": [
+      {
+        "group": "main.flex-1.flex > div.flex-1.flex > div.h-[100dvh].max-h-[100dvh][data=phone-shell] > header.h-12.w-full",
+        "sizes": [
+          "24x28",
+          "14x14",
+          "16x16"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      }
+    ],
+    "groupCount": 3
+  },
+  {
+    "stateId": "editor_export",
+    "device": "phone-iphone",
+    "engine": "webkit",
+    "route": "/editor",
+    "theme": "light",
+    "textScale": 100,
+    "iconDuplicates": [
+      {
+        "group": "div.flex.flex-col > main.flex-1.flex > div.flex-1.flex > div.fixed.inset-0",
+        "labels": [
+          "(unlabeled)",
+          "Export"
+        ],
+        "geomHash": "path:M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2"
+      }
+    ],
+    "iconMismatches": [
+      {
+        "group": "main.flex-1.flex > div.flex-1.flex > div.h-[100dvh].max-h-[100dvh][data=phone-shell] > header.h-12.w-full",
+        "sizes": [
+          "24x28",
+          "14x14",
+          "16x16"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      }
+    ],
+    "groupCount": 4
+  },
+  {
+    "stateId": "editor_quick_actions",
+    "device": "phone-iphone",
+    "engine": "webkit",
+    "route": "/editor",
+    "theme": "light",
+    "textScale": 100,
+    "iconDuplicates": [
+      {
+        "group": "main.flex-1.flex > div.flex-1.flex > div.h-[100dvh].max-h-[100dvh][data=phone-shell] > div.fixed.inset-0",
+        "labels": [
+          "Switch to Sign",
+          "Place signature"
+        ],
+        "geomHash": "path:M12 20h9|path:M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368"
+      },
+      {
+        "group": "div.flex.flex-col > main.flex-1.flex > div.flex-1.flex > div.fixed.inset-0",
+        "labels": [
+          "(unlabeled)",
+          "Export"
+        ],
+        "geomHash": "path:M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2"
+      }
+    ],
+    "iconMismatches": [
+      {
+        "group": "main.flex-1.flex > div.flex-1.flex > div.h-[100dvh].max-h-[100dvh][data=phone-shell] > header.h-12.w-full",
+        "sizes": [
+          "24x28",
+          "14x14",
+          "16x16"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      },
+      {
+        "group": "main.flex-1.flex > div.flex-1.flex > div.h-[100dvh].max-h-[100dvh][data=phone-shell] > div.fixed.inset-0",
+        "sizes": [
+          "20x20",
+          "14x14",
+          "16x16"
+        ],
+        "strokeWidths": [
+          "2"
+        ]
+      }
+    ],
+    "groupCount": 5
+  },
+  {
+    "stateId": "editor_all_tools",
+    "device": "phone-iphone",
+    "engine": "webkit",
+    "route": "/editor",
+    "theme": "light",
+    "textScale": 100,
+    "iconDuplicates": [
+      {
+        "group": "div.flex.flex-col > main.flex-1.flex > div.flex-1.flex > div.fixed.inset-0",
+        "labels": [
+          "(unlabeled)",
+          "Export"
+        ],
+        "geomHash": "path:M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2"
+      },
+      {
+        "group": "div.flex.flex-col > main.flex-1.flex > div.flex-1.flex > div.fixed.inset-0",
+        "labels": [
+          "Close export dialog",
+          "Close sheet"
+        ],
+        "geomHash": "path:M18 6 6 18|path:m6 6 12 12"
+      },
+      {
+        "group": "div.flex.flex-col > main.flex-1.flex > div.flex-1.flex > div.fixed.inset-0",
+        "labels": [
+          "Smart Redact (Patterns)\n\nBatch-detect em",
+          "Clean Document (Sanitize)\n\nStrip hidden "
+        ],
+        "geomHash": "path:M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5"
+      }
+    ],
+    "iconMismatches": [
+      {
+        "group": "main.flex-1.flex > div.flex-1.flex > div.h-[100dvh].max-h-[100dvh][data=phone-shell] > header.h-12.w-full",
+        "sizes": [
+          "24x28",
+          "14x14",
+          "16x16"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      }
+    ],
+    "groupCount": 4
+  },
+  {
+    "stateId": "error_corrupt",
+    "device": "phone-iphone",
+    "engine": "webkit",
+    "route": "/editor",
+    "theme": "light",
+    "textScale": 100,
+    "iconDuplicates": [
+      {
+        "group": "div.flex.flex-col > main.flex-1.flex > div.flex-1.flex > div.fixed.inset-0",
+        "labels": [
+          "(unlabeled)",
+          "Export"
+        ],
+        "geomHash": "path:M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2"
+      }
+    ],
+    "iconMismatches": [
+      {
+        "group": "main.flex-1.flex > div.flex-1.flex > div.h-[100dvh].max-h-[100dvh][data=phone-shell] > header.h-12.w-full",
+        "sizes": [
+          "24x28",
+          "14x14",
+          "16x16"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      }
+    ],
+    "groupCount": 4
+  },
+  {
+    "stateId": "editor_large_1332",
+    "device": "phone-iphone",
+    "engine": "webkit",
+    "route": "/editor",
+    "theme": "light",
+    "textScale": 100,
+    "iconDuplicates": [],
+    "iconMismatches": [
+      {
+        "group": "main.flex-1.flex > div.flex-1.flex > div.h-[100dvh].max-h-[100dvh][data=phone-shell] > header.h-12.w-full",
+        "sizes": [
+          "24x28",
+          "14x14",
+          "16x16"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      }
+    ],
+    "groupCount": 3
+  },
+  {
+    "stateId": "phone_changes_105",
+    "device": "phone-iphone",
+    "engine": "webkit",
+    "route": "/editor",
+    "theme": "light",
+    "textScale": 100,
+    "iconDuplicates": [],
+    "iconMismatches": [
+      {
+        "group": "main.flex-1.flex > div.flex-1.flex > div.h-[100dvh].max-h-[100dvh][data=phone-shell] > header.h-12.w-full",
+        "sizes": [
+          "24x28",
+          "14x14",
+          "16x16"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      }
+    ],
+    "groupCount": 3
+  },
+  {
+    "stateId": "phone_sheet_annotate",
+    "device": "phone-iphone",
+    "engine": "webkit",
+    "route": "/editor",
+    "theme": "light",
+    "textScale": 100,
+    "iconDuplicates": [],
+    "iconMismatches": [
+      {
+        "group": "main.flex-1.flex > div.flex-1.flex > div.h-[100dvh].max-h-[100dvh][data=phone-shell] > header.h-12.w-full",
+        "sizes": [
+          "24x28",
+          "14x14",
+          "16x16"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      },
+      {
+        "group": "html > body.bg-paper-50.dark:bg-paper-950",
+        "sizes": [
+          "14x14",
+          "16x16",
+          "20x20"
+        ],
+        "strokeWidths": [
+          "2"
+        ]
+      }
+    ],
+    "groupCount": 4
+  },
+  {
+    "stateId": "phone_sheet_sign",
+    "device": "phone-iphone",
+    "engine": "webkit",
+    "route": "/editor",
+    "theme": "light",
+    "textScale": 100,
+    "iconDuplicates": [
+      {
+        "group": "html > body.bg-paper-50.dark:bg-paper-950",
+        "labels": [
+          "Options",
+          "(unlabeled)"
+        ],
+        "geomHash": "line:4|line:4|line:12|line:12|line:20|line:20|line:2|line:10"
+      }
+    ],
+    "iconMismatches": [
+      {
+        "group": "main.flex-1.flex > div.flex-1.flex > div.h-[100dvh].max-h-[100dvh][data=phone-shell] > header.h-12.w-full",
+        "sizes": [
+          "24x28",
+          "14x14",
+          "16x16"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      },
+      {
+        "group": "html > body.bg-paper-50.dark:bg-paper-950",
+        "sizes": [
+          "14x14",
+          "16x16",
+          "20x20",
+          "15x16"
+        ],
+        "strokeWidths": [
+          "2"
+        ]
+      }
+    ],
+    "groupCount": 3
+  },
+  {
+    "stateId": "phone_tool_redact",
+    "device": "phone-iphone",
+    "engine": "webkit",
+    "route": "/editor",
+    "theme": "light",
+    "textScale": 100,
+    "iconDuplicates": [],
+    "iconMismatches": [
+      {
+        "group": "main.flex-1.flex > div.flex-1.flex > div.h-[100dvh].max-h-[100dvh][data=phone-shell] > header.h-12.w-full",
+        "sizes": [
+          "24x28",
+          "14x14",
+          "16x16"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      }
+    ],
+    "groupCount": 3
+  },
+  {
+    "stateId": "phone_sheet_more",
+    "device": "phone-iphone",
+    "engine": "webkit",
+    "route": "/editor",
+    "theme": "light",
+    "textScale": 100,
+    "iconDuplicates": [],
+    "iconMismatches": [
+      {
+        "group": "main.flex-1.flex > div.flex-1.flex > div.h-[100dvh].max-h-[100dvh][data=phone-shell] > header.h-12.w-full",
+        "sizes": [
+          "24x28",
+          "14x14",
+          "16x16"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      },
+      {
+        "group": "main.flex-1.flex > div.flex-1.flex > div.h-[100dvh].max-h-[100dvh][data=phone-shell] > div.fixed.inset-0",
+        "sizes": [
+          "20x20",
+          "22x26"
+        ],
+        "strokeWidths": [
+          "2",
+          "1px"
+        ]
+      }
+    ],
+    "groupCount": 4
+  },
+  {
+    "stateId": "phone_settings",
+    "device": "phone-iphone",
+    "engine": "webkit",
+    "route": "/editor",
+    "theme": "light",
+    "textScale": 100,
+    "iconDuplicates": [],
+    "iconMismatches": [
+      {
+        "group": "main.flex-1.flex > div.flex-1.flex > div.h-[100dvh].max-h-[100dvh][data=phone-shell] > header.h-12.w-full",
+        "sizes": [
+          "24x28",
+          "14x14",
+          "16x16"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      },
+      {
+        "group": "main.flex-1.flex > div.flex-1.flex > div.h-[100dvh].max-h-[100dvh][data=phone-shell] > div.fixed.inset-0",
+        "sizes": [
+          "20x20",
+          "14x14",
+          "8x14",
+          "16x16",
+          "12x14",
+          "18x21"
+        ],
+        "strokeWidths": [
+          "2",
+          "1px"
+        ]
+      }
+    ],
+    "groupCount": 4
+  },
+  {
+    "stateId": "marketing_home",
+    "device": "desktop-m",
+    "engine": "chromium",
+    "route": "/",
+    "theme": "light",
+    "textScale": 100,
+    "iconDuplicates": [
+      {
+        "group": "#section-hero",
+        "labels": [
+          "(unlabeled)",
+          "Redact PDF"
+        ],
+        "geomHash": "path:M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5"
+      },
+      {
+        "group": "#section-hero",
+        "labels": [
+          "Sign & Fill",
+          "(unlabeled)"
+        ],
+        "geomHash": "path:M15.707 21.293a1 1 0 0 1-1.414 0l-1.586-1.586a1 1 0 0 1"
+      },
+      {
+        "group": "#section-tools",
+        "labels": [
+          "Merge PDF\n\nCombine multiple PDFs into on",
+          "Split PDF\n\nExtract individual pages or s",
+          "Edit PDF\n\nUpdate text, fix typos, and mo",
+          "Rotate PDF\n\nFix upside-down and sideways",
+          "Crop PDF\n\nTrim margins, borders, and unw",
+          "Organize PDF\n\nReorder, rotate, duplicate",
+          "Sign PDF\n\nAdd signatures and fill out fo",
+          "Redact PDF\n\nPermanently black out sensit",
+          "Watermark PDF\n\nStamp \"CONFIDENTIAL\", \"DR",
+          "Add Page Numbers\n\nNumber pages with cust",
+          "Unlock PDF\n\nRemove password restrictions",
+          "All tools in one workspace\n\nOpen editor ",
+          "Compress PDF\n\nShrink file size without s",
+          "Image to PDF\n\nTurn JPG, PNG, and WebP ph",
+          "PDF to Image\n\nExtract pages as high-reso"
+        ],
+        "geomHash": "path:M5 12h14|path:m12 5 7 7-7 7"
+      },
+      {
+        "group": "#section-faq",
+        "labels": [
+          "Is Paper Work really free?",
+          "Do you upload my PDF files anywhere?",
+          "Does it work offline?",
+          "What is the file size limit?",
+          "Does it work on phones and tablets?"
+        ],
+        "geomHash": "path:m6 9 6 6 6-6"
+      }
+    ],
+    "iconMismatches": [
+      {
+        "group": "body.bg-paper-50.dark:bg-paper-950 > div > div.flex.flex-col > header.sticky.top-0",
+        "sizes": [
+          "32x38",
+          "14x14",
+          "16x16"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      },
+      {
+        "group": "#section-hero",
+        "sizes": [
+          "20x20",
+          "16x16",
+          "14x14",
+          "12x12",
+          "24x24"
+        ],
+        "strokeWidths": [
+          "2"
+        ]
+      },
+      {
+        "group": "body.bg-paper-50.dark:bg-paper-950 > div > div.flex.flex-col > footer.w-full.bg-paper-100",
+        "sizes": [
+          "24x28",
+          "16x16",
+          "14x14"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      }
+    ],
+    "groupCount": 10
+  },
+  {
+    "stateId": "marketing_merge_pdf",
+    "device": "desktop-m",
+    "engine": "chromium",
+    "route": "/merge-pdf",
+    "theme": "light",
+    "textScale": 100,
+    "iconDuplicates": [],
+    "iconMismatches": [
+      {
+        "group": "body.bg-paper-50.dark:bg-paper-950 > div > div.flex.flex-col > header.sticky.top-0",
+        "sizes": [
+          "32x38",
+          "14x14",
+          "16x16"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      },
+      {
+        "group": "div.flex.flex-col > main.flex-1.flex > div.flex.flex-col > section.py-16.md:py-20",
+        "sizes": [
+          "24x24",
+          "14x14",
+          "16x16"
+        ],
+        "strokeWidths": [
+          "2"
+        ]
+      },
+      {
+        "group": "body.bg-paper-50.dark:bg-paper-950 > div > div.flex.flex-col > footer.w-full.bg-paper-100",
+        "sizes": [
+          "24x28",
+          "16x16",
+          "14x14"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      }
+    ],
+    "groupCount": 6
+  },
+  {
+    "stateId": "marketing_about",
+    "device": "desktop-m",
+    "engine": "chromium",
+    "route": "/about",
+    "theme": "light",
+    "textScale": 100,
+    "iconDuplicates": [],
+    "iconMismatches": [
+      {
+        "group": "body.bg-paper-50.dark:bg-paper-950 > div > div.flex.flex-col > header.sticky.top-0",
+        "sizes": [
+          "32x38",
+          "14x14",
+          "16x16"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      },
+      {
+        "group": "body.bg-paper-50.dark:bg-paper-950 > div > div.flex.flex-col > footer.w-full.bg-paper-100",
+        "sizes": [
+          "24x28",
+          "16x16",
+          "14x14"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      }
+    ],
+    "groupCount": 4
+  },
+  {
+    "stateId": "marketing_404",
+    "device": "desktop-m",
+    "engine": "chromium",
+    "route": "/404",
+    "theme": "light",
+    "textScale": 100,
+    "iconDuplicates": [],
+    "iconMismatches": [
+      {
+        "group": "body.bg-paper-50.dark:bg-paper-950 > div > div.flex.flex-col > header.sticky.top-0",
+        "sizes": [
+          "32x38",
+          "14x14",
+          "16x16"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      },
+      {
+        "group": "body.bg-paper-50.dark:bg-paper-950 > div > div.flex.flex-col > footer.w-full.bg-paper-100",
+        "sizes": [
+          "24x28",
+          "16x16",
+          "14x14"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      }
+    ],
+    "groupCount": 4
+  },
+  {
+    "stateId": "diagnostics",
+    "device": "desktop-m",
+    "engine": "chromium",
+    "route": "/diagnostics",
+    "theme": "light",
+    "textScale": 100,
+    "iconDuplicates": [
+      {
+        "group": "main.flex-1.flex > div.min-h-screen.bg-paper-50 > div.max-w-4xl.mx-auto > section.space-y-4",
+        "labels": [
+          "(unlabeled)",
+          "Simulate 1 PDF",
+          "Simulate 2 PDFs (Merge)",
+          "Simulate Image (Convert)"
+        ],
+        "geomHash": "circle:18|circle:6|circle:18|line:8.59|line:15.41"
+      }
+    ],
+    "iconMismatches": [
+      {
+        "group": "body.bg-paper-50.dark:bg-paper-950 > div > div.flex.flex-col > header.sticky.top-0",
+        "sizes": [
+          "32x38",
+          "14x14",
+          "16x16"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      },
+      {
+        "group": "body.bg-paper-50.dark:bg-paper-950 > div > div.flex.flex-col > footer.w-full.bg-paper-100",
+        "sizes": [
+          "24x28",
+          "16x16",
+          "14x14"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      }
+    ],
+    "groupCount": 5
+  },
+  {
+    "stateId": "clip_lab",
+    "device": "desktop-m",
+    "engine": "chromium",
+    "route": "/clip-lab?debug=1",
+    "theme": "light",
+    "textScale": 100,
+    "iconDuplicates": [],
+    "iconMismatches": [
+      {
+        "group": "body.bg-paper-50.dark:bg-paper-950 > div > div.flex.flex-col > header.sticky.top-0",
+        "sizes": [
+          "32x38",
+          "14x14",
+          "16x16"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      },
+      {
+        "group": "body.bg-paper-50.dark:bg-paper-950 > div > div.flex.flex-col > footer.w-full.bg-paper-100",
+        "sizes": [
+          "24x28",
+          "16x16",
+          "14x14"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      }
+    ],
+    "groupCount": 4
+  },
+  {
+    "stateId": "editor_empty",
+    "device": "desktop-m",
+    "engine": "chromium",
+    "route": "/editor",
+    "theme": "light",
+    "textScale": 100,
+    "iconDuplicates": [],
+    "iconMismatches": [
+      {
+        "group": "div.flex.flex-col > main.flex-1.flex > div.flex-1.flex > header.h-12.border-b",
+        "sizes": [
+          "24x28",
+          "16x16",
+          "14x14"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      }
+    ],
+    "groupCount": 2
+  },
+  {
+    "stateId": "editor_sample_pages",
+    "device": "desktop-m",
+    "engine": "chromium",
+    "route": "/editor",
+    "theme": "light",
+    "textScale": 100,
+    "iconDuplicates": [
+      {
+        "group": "html > body.bg-paper-50.dark:bg-paper-950",
+        "labels": [
+          "Exit to site navigation",
+          "Click for document menu: \"sample_contrac",
+          "Zoom options menu",
+          "Collapse helper dock"
+        ],
+        "geomHash": "path:m6 9 6 6 6-6"
+      },
+      {
+        "group": "html > body.bg-paper-50.dark:bg-paper-950",
+        "labels": [
+          "Help and Shortcuts",
+          "Shortcuts and Help"
+        ],
+        "geomHash": "circle:12|path:M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3|path:M12"
+      },
+      {
+        "group": "html > body.bg-paper-50.dark:bg-paper-950",
+        "labels": [
+          "Ask Clip AI Assistant",
+          "(unlabeled)"
+        ],
+        "geomHash": "path:M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 "
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "labels": [
+          "Select page 1",
+          "Select page 2"
+        ],
+        "geomHash": "rect:3"
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "labels": [
+          "Move page 1 up",
+          "Move page 2 up"
+        ],
+        "geomHash": "path:m18 15-6-6-6 6"
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "labels": [
+          "Move page 1 down",
+          "Move page 2 down"
+        ],
+        "geomHash": "path:m6 9 6 6 6-6"
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "labels": [
+          "Rotate page 1 left",
+          "Rotate page 2 left"
+        ],
+        "geomHash": "path:M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8|path:"
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "labels": [
+          "Rotate page 1 right",
+          "Rotate page 2 right"
+        ],
+        "geomHash": "path:M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8|path:"
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "labels": [
+          "Duplicate page 1",
+          "Duplicate page 2"
+        ],
+        "geomHash": "rect:8|path:M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2"
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "labels": [
+          "Delete page 1",
+          "Delete page 2"
+        ],
+        "geomHash": "path:M3 6h18|path:M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6|path"
+      }
+    ],
+    "iconMismatches": [
+      {
+        "group": "html > body.bg-paper-50.dark:bg-paper-950",
+        "sizes": [
+          "24x28",
+          "14x14",
+          "12x12",
+          "16x16"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "sizes": [
+          "12x12",
+          "16x16",
+          "14x14"
+        ],
+        "strokeWidths": [
+          "2"
+        ]
+      }
+    ],
+    "groupCount": 4
+  },
+  {
+    "stateId": "editor_export",
+    "device": "desktop-m",
+    "engine": "chromium",
+    "route": "/editor",
+    "theme": "light",
+    "textScale": 100,
+    "iconDuplicates": [
+      {
+        "group": "html > body.bg-paper-50.dark:bg-paper-950",
+        "labels": [
+          "Exit to site navigation",
+          "Click for document menu: \"sample_contrac",
+          "Zoom options menu",
+          "Collapse helper dock"
+        ],
+        "geomHash": "path:m6 9 6 6 6-6"
+      },
+      {
+        "group": "html > body.bg-paper-50.dark:bg-paper-950",
+        "labels": [
+          "Help and Shortcuts",
+          "Shortcuts and Help"
+        ],
+        "geomHash": "circle:12|path:M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3|path:M12"
+      },
+      {
+        "group": "html > body.bg-paper-50.dark:bg-paper-950",
+        "labels": [
+          "Ask Clip AI Assistant",
+          "(unlabeled)"
+        ],
+        "geomHash": "path:M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 "
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "labels": [
+          "Select page 1",
+          "Select page 2"
+        ],
+        "geomHash": "rect:3"
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "labels": [
+          "Move page 1 up",
+          "Move page 2 up"
+        ],
+        "geomHash": "path:m18 15-6-6-6 6"
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "labels": [
+          "Move page 1 down",
+          "Move page 2 down"
+        ],
+        "geomHash": "path:m6 9 6 6 6-6"
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "labels": [
+          "Rotate page 1 left",
+          "Rotate page 2 left"
+        ],
+        "geomHash": "path:M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8|path:"
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "labels": [
+          "Rotate page 1 right",
+          "Rotate page 2 right"
+        ],
+        "geomHash": "path:M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8|path:"
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "labels": [
+          "Duplicate page 1",
+          "Duplicate page 2"
+        ],
+        "geomHash": "rect:8|path:M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2"
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "labels": [
+          "Delete page 1",
+          "Delete page 2"
+        ],
+        "geomHash": "path:M3 6h18|path:M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6|path"
+      },
+      {
+        "group": "div.flex.flex-col > main.flex-1.flex > div.flex-1.flex > div.fixed.inset-0",
+        "labels": [
+          "(unlabeled)",
+          "Export"
+        ],
+        "geomHash": "path:M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2"
+      }
+    ],
+    "iconMismatches": [
+      {
+        "group": "html > body.bg-paper-50.dark:bg-paper-950",
+        "sizes": [
+          "24x28",
+          "14x14",
+          "12x12",
+          "16x16"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "sizes": [
+          "12x12",
+          "16x16",
+          "14x14"
+        ],
+        "strokeWidths": [
+          "2"
+        ]
+      }
+    ],
+    "groupCount": 5
+  },
+  {
+    "stateId": "editor_quick_actions",
+    "device": "desktop-m",
+    "engine": "chromium",
+    "route": "/editor",
+    "theme": "light",
+    "textScale": 100,
+    "iconDuplicates": [
+      {
+        "group": "html > body.bg-paper-50.dark:bg-paper-950",
+        "labels": [
+          "Exit to site navigation",
+          "Click for document menu: \"sample_contrac",
+          "Zoom options menu",
+          "Collapse helper dock"
+        ],
+        "geomHash": "path:m6 9 6 6 6-6"
+      },
+      {
+        "group": "html > body.bg-paper-50.dark:bg-paper-950",
+        "labels": [
+          "Help and Shortcuts",
+          "Shortcuts and Help"
+        ],
+        "geomHash": "circle:12|path:M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3|path:M12"
+      },
+      {
+        "group": "html > body.bg-paper-50.dark:bg-paper-950",
+        "labels": [
+          "Ask Clip AI Assistant",
+          "(unlabeled)"
+        ],
+        "geomHash": "path:M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 "
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "labels": [
+          "Select page 1",
+          "Select page 2"
+        ],
+        "geomHash": "rect:3"
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "labels": [
+          "Move page 1 up",
+          "Move page 2 up"
+        ],
+        "geomHash": "path:m18 15-6-6-6 6"
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "labels": [
+          "Move page 1 down",
+          "Move page 2 down"
+        ],
+        "geomHash": "path:m6 9 6 6 6-6"
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "labels": [
+          "Rotate page 1 left",
+          "Rotate page 2 left"
+        ],
+        "geomHash": "path:M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8|path:"
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "labels": [
+          "Rotate page 1 right",
+          "Rotate page 2 right"
+        ],
+        "geomHash": "path:M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8|path:"
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "labels": [
+          "Duplicate page 1",
+          "Duplicate page 2"
+        ],
+        "geomHash": "rect:8|path:M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2"
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "labels": [
+          "Delete page 1",
+          "Delete page 2"
+        ],
+        "geomHash": "path:M3 6h18|path:M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6|path"
+      },
+      {
+        "group": "div.flex.flex-col > main.flex-1.flex > div.flex-1.flex > div.fixed.inset-0",
+        "labels": [
+          "(unlabeled)",
+          "Export"
+        ],
+        "geomHash": "path:M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2"
+      }
+    ],
+    "iconMismatches": [
+      {
+        "group": "html > body.bg-paper-50.dark:bg-paper-950",
+        "sizes": [
+          "24x28",
+          "14x14",
+          "12x12",
+          "16x16"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "sizes": [
+          "12x12",
+          "16x16",
+          "14x14"
+        ],
+        "strokeWidths": [
+          "2"
+        ]
+      }
+    ],
+    "groupCount": 5
+  },
+  {
+    "stateId": "editor_all_tools",
+    "device": "desktop-m",
+    "engine": "chromium",
+    "route": "/editor",
+    "theme": "light",
+    "textScale": 100,
+    "iconDuplicates": [
+      {
+        "group": "html > body.bg-paper-50.dark:bg-paper-950",
+        "labels": [
+          "Exit to site navigation",
+          "Click for document menu: \"sample_contrac",
+          "Zoom options menu",
+          "Collapse helper dock"
+        ],
+        "geomHash": "path:m6 9 6 6 6-6"
+      },
+      {
+        "group": "html > body.bg-paper-50.dark:bg-paper-950",
+        "labels": [
+          "Help and Shortcuts",
+          "Shortcuts and Help"
+        ],
+        "geomHash": "circle:12|path:M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3|path:M12"
+      },
+      {
+        "group": "html > body.bg-paper-50.dark:bg-paper-950",
+        "labels": [
+          "Ask Clip AI Assistant",
+          "(unlabeled)"
+        ],
+        "geomHash": "path:M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 "
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "labels": [
+          "Select page 1",
+          "Select page 2"
+        ],
+        "geomHash": "rect:3"
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "labels": [
+          "Move page 1 up",
+          "Move page 2 up"
+        ],
+        "geomHash": "path:m18 15-6-6-6 6"
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "labels": [
+          "Move page 1 down",
+          "Move page 2 down"
+        ],
+        "geomHash": "path:m6 9 6 6 6-6"
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "labels": [
+          "Rotate page 1 left",
+          "Rotate page 2 left"
+        ],
+        "geomHash": "path:M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8|path:"
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "labels": [
+          "Rotate page 1 right",
+          "Rotate page 2 right"
+        ],
+        "geomHash": "path:M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8|path:"
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "labels": [
+          "Duplicate page 1",
+          "Duplicate page 2"
+        ],
+        "geomHash": "rect:8|path:M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2"
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "labels": [
+          "Delete page 1",
+          "Delete page 2"
+        ],
+        "geomHash": "path:M3 6h18|path:M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6|path"
+      },
+      {
+        "group": "div.flex.flex-col > main.flex-1.flex > div.flex-1.flex > div.fixed.inset-0",
+        "labels": [
+          "(unlabeled)",
+          "Export"
+        ],
+        "geomHash": "path:M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2"
+      },
+      {
+        "group": "div.flex.flex-col > main.flex-1.flex > div.flex-1.flex > div.fixed.inset-0",
+        "labels": [
+          "Close export dialog",
+          "Close dialog"
+        ],
+        "geomHash": "path:M18 6 6 18|path:m6 6 12 12"
+      },
+      {
+        "group": "div.flex.flex-col > main.flex-1.flex > div.flex-1.flex > div.fixed.inset-0",
+        "labels": [
+          "Smart Redact (Patterns)\n\nBatch-detect em",
+          "Clean Document (Sanitize)\n\nStrip hidden "
+        ],
+        "geomHash": "path:M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5"
+      }
+    ],
+    "iconMismatches": [
+      {
+        "group": "html > body.bg-paper-50.dark:bg-paper-950",
+        "sizes": [
+          "24x28",
+          "14x14",
+          "12x12",
+          "16x16"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "sizes": [
+          "12x12",
+          "16x16",
+          "14x14"
+        ],
+        "strokeWidths": [
+          "2"
+        ]
+      }
+    ],
+    "groupCount": 5
+  },
+  {
+    "stateId": "error_corrupt",
+    "device": "desktop-m",
+    "engine": "chromium",
+    "route": "/editor",
+    "theme": "light",
+    "textScale": 100,
+    "iconDuplicates": [
+      {
+        "group": "html > body.bg-paper-50.dark:bg-paper-950",
+        "labels": [
+          "Exit to site navigation",
+          "Click for document menu: \"sample_contrac",
+          "Zoom options menu",
+          "Collapse helper dock"
+        ],
+        "geomHash": "path:m6 9 6 6 6-6"
+      },
+      {
+        "group": "html > body.bg-paper-50.dark:bg-paper-950",
+        "labels": [
+          "Help and Shortcuts",
+          "Shortcuts and Help"
+        ],
+        "geomHash": "circle:12|path:M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3|path:M12"
+      },
+      {
+        "group": "html > body.bg-paper-50.dark:bg-paper-950",
+        "labels": [
+          "Ask Clip AI Assistant",
+          "(unlabeled)"
+        ],
+        "geomHash": "path:M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 "
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "labels": [
+          "Select page 1",
+          "Select page 2"
+        ],
+        "geomHash": "rect:3"
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "labels": [
+          "Move page 1 up",
+          "Move page 2 up"
+        ],
+        "geomHash": "path:m18 15-6-6-6 6"
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "labels": [
+          "Move page 1 down",
+          "Move page 2 down"
+        ],
+        "geomHash": "path:m6 9 6 6 6-6"
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "labels": [
+          "Rotate page 1 left",
+          "Rotate page 2 left"
+        ],
+        "geomHash": "path:M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8|path:"
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "labels": [
+          "Rotate page 1 right",
+          "Rotate page 2 right"
+        ],
+        "geomHash": "path:M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8|path:"
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "labels": [
+          "Duplicate page 1",
+          "Duplicate page 2"
+        ],
+        "geomHash": "rect:8|path:M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2"
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "labels": [
+          "Delete page 1",
+          "Delete page 2"
+        ],
+        "geomHash": "path:M3 6h18|path:M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6|path"
+      },
+      {
+        "group": "div.flex.flex-col > main.flex-1.flex > div.flex-1.flex > div.fixed.inset-0",
+        "labels": [
+          "(unlabeled)",
+          "Export"
+        ],
+        "geomHash": "path:M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2"
+      }
+    ],
+    "iconMismatches": [
+      {
+        "group": "html > body.bg-paper-50.dark:bg-paper-950",
+        "sizes": [
+          "24x28",
+          "14x14",
+          "12x12",
+          "16x16"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "sizes": [
+          "12x12",
+          "16x16",
+          "14x14"
+        ],
+        "strokeWidths": [
+          "2"
+        ]
+      }
+    ],
+    "groupCount": 5
+  },
+  {
+    "stateId": "editor_large_1332",
+    "device": "desktop-m",
+    "engine": "chromium",
+    "route": "/editor",
+    "theme": "light",
+    "textScale": 100,
+    "iconDuplicates": [
+      {
+        "group": "html > body.bg-paper-50.dark:bg-paper-950",
+        "labels": [
+          "Exit to site navigation",
+          "Click for document menu: \"Corporate_Mast",
+          "Zoom options menu"
+        ],
+        "geomHash": "path:m6 9 6 6 6-6"
+      },
+      {
+        "group": "html > body.bg-paper-50.dark:bg-paper-950",
+        "labels": [
+          "Help and Shortcuts",
+          "Shortcuts and Help"
+        ],
+        "geomHash": "circle:12|path:M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3|path:M12"
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "labels": [
+          "Select page 1",
+          "Select page 2",
+          "Select page 3",
+          "Select page 4",
+          "Select page 5",
+          "Select page 6"
+        ],
+        "geomHash": "rect:3"
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "labels": [
+          "Move page 1 up",
+          "Move page 2 up",
+          "Move page 3 up",
+          "Move page 4 up",
+          "Move page 5 up",
+          "Move page 6 up"
+        ],
+        "geomHash": "path:m18 15-6-6-6 6"
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "labels": [
+          "Move page 1 down",
+          "Move page 2 down",
+          "Move page 3 down",
+          "Move page 4 down",
+          "Move page 5 down",
+          "Move page 6 down"
+        ],
+        "geomHash": "path:m6 9 6 6 6-6"
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "labels": [
+          "Rotate page 1 left",
+          "Rotate page 2 left",
+          "Rotate page 3 left",
+          "Rotate page 4 left",
+          "Rotate page 5 left",
+          "Rotate page 6 left"
+        ],
+        "geomHash": "path:M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8|path:"
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "labels": [
+          "Rotate page 1 right",
+          "Rotate page 2 right",
+          "Rotate page 3 right",
+          "Rotate page 4 right",
+          "Rotate page 5 right",
+          "Rotate page 6 right"
+        ],
+        "geomHash": "path:M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8|path:"
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "labels": [
+          "Duplicate page 1",
+          "Duplicate page 2",
+          "Duplicate page 3",
+          "Duplicate page 4",
+          "Duplicate page 5",
+          "Duplicate page 6"
+        ],
+        "geomHash": "rect:8|path:M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2"
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "labels": [
+          "Delete page 1",
+          "Delete page 2",
+          "Delete page 3",
+          "Delete page 4",
+          "Delete page 5",
+          "Delete page 6"
+        ],
+        "geomHash": "path:M3 6h18|path:M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6|path"
+      }
+    ],
+    "iconMismatches": [
+      {
+        "group": "html > body.bg-paper-50.dark:bg-paper-950",
+        "sizes": [
+          "24x28",
+          "14x14",
+          "12x12",
+          "16x16",
+          "26x31"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "sizes": [
+          "12x12",
+          "16x16",
+          "14x14"
+        ],
+        "strokeWidths": [
+          "2"
+        ]
+      }
+    ],
+    "groupCount": 4
+  },
+  {
+    "stateId": "phone_sample_200",
+    "device": "phone-android",
+    "engine": "chromium",
+    "route": "/editor",
+    "theme": "light",
+    "textScale": 200,
+    "iconDuplicates": [],
+    "iconMismatches": [
+      {
+        "group": "main.flex-1.flex > div.flex-1.flex > div.h-[100dvh].max-h-[100dvh][data=phone-shell] > header.h-12.w-full",
+        "sizes": [
+          "24x28",
+          "28x28",
+          "32x32"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      }
+    ],
+    "groupCount": 3
+  },
+  {
+    "stateId": "phone_export_200",
+    "device": "phone-android",
+    "engine": "chromium",
+    "route": "/editor",
+    "theme": "light",
+    "textScale": 200,
+    "iconDuplicates": [
+      {
+        "group": "div.flex.flex-col > main.flex-1.flex > div.flex-1.flex > div.fixed.inset-0",
+        "labels": [
+          "(unlabeled)",
+          "Export"
+        ],
+        "geomHash": "path:M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2"
+      }
+    ],
+    "iconMismatches": [
+      {
+        "group": "main.flex-1.flex > div.flex-1.flex > div.h-[100dvh].max-h-[100dvh][data=phone-shell] > header.h-12.w-full",
+        "sizes": [
+          "24x28",
+          "28x28",
+          "32x32"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      },
+      {
+        "group": "div.flex.flex-col > main.flex-1.flex > div.flex-1.flex > div.fixed.inset-0",
+        "sizes": [
+          "38x40",
+          "40x40",
+          "32x32"
+        ],
+        "strokeWidths": [
+          "2"
+        ]
+      }
+    ],
+    "groupCount": 4
+  },
+  {
+    "stateId": "phone_sample_200",
+    "device": "phone-iphone",
+    "engine": "webkit",
+    "route": "/editor",
+    "theme": "light",
+    "textScale": 200,
+    "iconDuplicates": [],
+    "iconMismatches": [
+      {
+        "group": "main.flex-1.flex > div.flex-1.flex > div.h-[100dvh].max-h-[100dvh][data=phone-shell] > header.h-12.w-full",
+        "sizes": [
+          "24x28",
+          "28x28",
+          "32x32"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      }
+    ],
+    "groupCount": 3
+  },
+  {
+    "stateId": "phone_export_200",
+    "device": "phone-iphone",
+    "engine": "webkit",
+    "route": "/editor",
+    "theme": "light",
+    "textScale": 200,
+    "iconDuplicates": [
+      {
+        "group": "div.flex.flex-col > main.flex-1.flex > div.flex-1.flex > div.fixed.inset-0",
+        "labels": [
+          "(unlabeled)",
+          "Export"
+        ],
+        "geomHash": "path:M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2"
+      }
+    ],
+    "iconMismatches": [
+      {
+        "group": "main.flex-1.flex > div.flex-1.flex > div.h-[100dvh].max-h-[100dvh][data=phone-shell] > header.h-12.w-full",
+        "sizes": [
+          "24x28",
+          "28x28",
+          "32x32"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      }
+    ],
+    "groupCount": 4
+  },
+  {
+    "stateId": "marketing_home",
+    "device": "phone-android",
+    "engine": "chromium",
+    "route": "/",
+    "theme": "dark",
+    "textScale": 100,
+    "iconDuplicates": [
+      {
+        "group": "#section-hero",
+        "labels": [
+          "(unlabeled)",
+          "Redact PDF"
+        ],
+        "geomHash": "path:M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5"
+      },
+      {
+        "group": "#section-hero",
+        "labels": [
+          "Sign & Fill",
+          "(unlabeled)"
+        ],
+        "geomHash": "path:M15.707 21.293a1 1 0 0 1-1.414 0l-1.586-1.586a1 1 0 0 1"
+      },
+      {
+        "group": "#section-tools",
+        "labels": [
+          "Merge PDF\n\nCombine multiple PDFs into on",
+          "Split PDF\n\nExtract individual pages or s",
+          "Edit PDF\n\nUpdate text, fix typos, and mo",
+          "Rotate PDF\n\nFix upside-down and sideways",
+          "Crop PDF\n\nTrim margins, borders, and unw",
+          "Organize PDF\n\nReorder, rotate, duplicate",
+          "Sign PDF\n\nAdd signatures and fill out fo",
+          "Redact PDF\n\nPermanently black out sensit",
+          "Watermark PDF\n\nStamp \"CONFIDENTIAL\", \"DR",
+          "Add Page Numbers\n\nNumber pages with cust",
+          "Unlock PDF\n\nRemove password restrictions",
+          "All tools in one workspace\n\nOpen editor ",
+          "Compress PDF\n\nShrink file size without s",
+          "Image to PDF\n\nTurn JPG, PNG, and WebP ph",
+          "PDF to Image\n\nExtract pages as high-reso"
+        ],
+        "geomHash": "path:M5 12h14|path:m12 5 7 7-7 7"
+      },
+      {
+        "group": "#section-faq",
+        "labels": [
+          "Is Paper Work really free?",
+          "Do you upload my PDF files anywhere?",
+          "Does it work offline?",
+          "What is the file size limit?",
+          "Does it work on phones and tablets?"
+        ],
+        "geomHash": "path:m6 9 6 6 6-6"
+      }
+    ],
+    "iconMismatches": [
+      {
+        "group": "body.bg-paper-50.dark:bg-paper-950 > div > div.flex.flex-col > header.sticky.top-0",
+        "sizes": [
+          "32x38",
+          "16x16",
+          "20x20"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      },
+      {
+        "group": "#section-hero",
+        "sizes": [
+          "20x20",
+          "16x16",
+          "14x14",
+          "12x12",
+          "24x24"
+        ],
+        "strokeWidths": [
+          "2"
+        ]
+      },
+      {
+        "group": "body.bg-paper-50.dark:bg-paper-950 > div > div.flex.flex-col > footer.w-full.bg-paper-100",
+        "sizes": [
+          "24x28",
+          "16x16",
+          "14x14"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      }
+    ],
+    "groupCount": 9
+  },
+  {
+    "stateId": "marketing_merge_pdf",
+    "device": "phone-android",
+    "engine": "chromium",
+    "route": "/merge-pdf",
+    "theme": "dark",
+    "textScale": 100,
+    "iconDuplicates": [],
+    "iconMismatches": [
+      {
+        "group": "body.bg-paper-50.dark:bg-paper-950 > div > div.flex.flex-col > header.sticky.top-0",
+        "sizes": [
+          "32x38",
+          "16x16",
+          "20x20"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      },
+      {
+        "group": "div.flex.flex-col > main.flex-1.flex > div.flex.flex-col > section.py-16.md:py-20",
+        "sizes": [
+          "24x24",
+          "14x14",
+          "16x16"
+        ],
+        "strokeWidths": [
+          "2"
+        ]
+      },
+      {
+        "group": "body.bg-paper-50.dark:bg-paper-950 > div > div.flex.flex-col > footer.w-full.bg-paper-100",
+        "sizes": [
+          "24x28",
+          "16x16",
+          "14x14"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      }
+    ],
+    "groupCount": 5
+  },
+  {
+    "stateId": "marketing_about",
+    "device": "phone-android",
+    "engine": "chromium",
+    "route": "/about",
+    "theme": "dark",
+    "textScale": 100,
+    "iconDuplicates": [],
+    "iconMismatches": [
+      {
+        "group": "body.bg-paper-50.dark:bg-paper-950 > div > div.flex.flex-col > header.sticky.top-0",
+        "sizes": [
+          "32x38",
+          "16x16",
+          "20x20"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      },
+      {
+        "group": "body.bg-paper-50.dark:bg-paper-950 > div > div.flex.flex-col > footer.w-full.bg-paper-100",
+        "sizes": [
+          "24x28",
+          "16x16",
+          "14x14"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      }
+    ],
+    "groupCount": 3
+  },
+  {
+    "stateId": "marketing_404",
+    "device": "phone-android",
+    "engine": "chromium",
+    "route": "/404",
+    "theme": "dark",
+    "textScale": 100,
+    "iconDuplicates": [],
+    "iconMismatches": [
+      {
+        "group": "body.bg-paper-50.dark:bg-paper-950 > div > div.flex.flex-col > header.sticky.top-0",
+        "sizes": [
+          "32x38",
+          "16x16",
+          "20x20"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      },
+      {
+        "group": "body.bg-paper-50.dark:bg-paper-950 > div > div.flex.flex-col > footer.w-full.bg-paper-100",
+        "sizes": [
+          "24x28",
+          "16x16",
+          "14x14"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      }
+    ],
+    "groupCount": 3
+  },
+  {
+    "stateId": "diagnostics",
+    "device": "phone-android",
+    "engine": "chromium",
+    "route": "/diagnostics",
+    "theme": "dark",
+    "textScale": 100,
+    "iconDuplicates": [
+      {
+        "group": "main.flex-1.flex > div.min-h-screen.bg-paper-50 > div.max-w-4xl.mx-auto > section.space-y-4",
+        "labels": [
+          "(unlabeled)",
+          "Simulate 1 PDF",
+          "Simulate 2 PDFs (Merge)",
+          "Simulate Image (Convert)"
+        ],
+        "geomHash": "circle:18|circle:6|circle:18|line:8.59|line:15.41"
+      }
+    ],
+    "iconMismatches": [
+      {
+        "group": "body.bg-paper-50.dark:bg-paper-950 > div > div.flex.flex-col > header.sticky.top-0",
+        "sizes": [
+          "32x38",
+          "16x16",
+          "20x20"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      },
+      {
+        "group": "main.flex-1.flex > div.min-h-screen.bg-paper-50 > div.max-w-4xl.mx-auto > section.space-y-4",
+        "sizes": [
+          "16x16",
+          "9x16",
+          "12x16",
+          "14x14"
+        ],
+        "strokeWidths": [
+          "2"
+        ]
+      },
+      {
+        "group": "body.bg-paper-50.dark:bg-paper-950 > div > div.flex.flex-col > footer.w-full.bg-paper-100",
+        "sizes": [
+          "24x28",
+          "16x16",
+          "14x14"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      }
+    ],
+    "groupCount": 4
+  },
+  {
+    "stateId": "clip_lab",
+    "device": "phone-android",
+    "engine": "chromium",
+    "route": "/clip-lab?debug=1",
+    "theme": "dark",
+    "textScale": 100,
+    "iconDuplicates": [],
+    "iconMismatches": [
+      {
+        "group": "body.bg-paper-50.dark:bg-paper-950 > div > div.flex.flex-col > header.sticky.top-0",
+        "sizes": [
+          "32x38",
+          "16x16",
+          "20x20"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      },
+      {
+        "group": "body.bg-paper-50.dark:bg-paper-950 > div > div.flex.flex-col > footer.w-full.bg-paper-100",
+        "sizes": [
+          "24x28",
+          "16x16",
+          "14x14"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      }
+    ],
+    "groupCount": 3
+  },
+  {
+    "stateId": "editor_empty",
+    "device": "phone-android",
+    "engine": "chromium",
+    "route": "/editor",
+    "theme": "dark",
+    "textScale": 100,
+    "iconDuplicates": [],
+    "iconMismatches": [
+      {
+        "group": "div.flex.flex-col > main.flex-1.flex > div.flex-1.flex > header.h-12.border-b",
+        "sizes": [
+          "24x28",
+          "16x16",
+          "14x14"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      }
+    ],
+    "groupCount": 2
+  },
+  {
+    "stateId": "editor_sample_pages",
+    "device": "phone-android",
+    "engine": "chromium",
+    "route": "/editor",
+    "theme": "dark",
+    "textScale": 100,
+    "iconDuplicates": [],
+    "iconMismatches": [
+      {
+        "group": "main.flex-1.flex > div.flex-1.flex > div.h-[100dvh].max-h-[100dvh][data=phone-shell] > header.h-12.w-full",
+        "sizes": [
+          "24x28",
+          "14x14",
+          "16x16"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      }
+    ],
+    "groupCount": 3
+  },
+  {
+    "stateId": "editor_export",
+    "device": "phone-android",
+    "engine": "chromium",
+    "route": "/editor",
+    "theme": "dark",
+    "textScale": 100,
+    "iconDuplicates": [
+      {
+        "group": "div.flex.flex-col > main.flex-1.flex > div.flex-1.flex > div.fixed.inset-0",
+        "labels": [
+          "(unlabeled)",
+          "Export"
+        ],
+        "geomHash": "path:M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2"
+      }
+    ],
+    "iconMismatches": [
+      {
+        "group": "main.flex-1.flex > div.flex-1.flex > div.h-[100dvh].max-h-[100dvh][data=phone-shell] > header.h-12.w-full",
+        "sizes": [
+          "24x28",
+          "14x14",
+          "16x16"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      }
+    ],
+    "groupCount": 4
+  },
+  {
+    "stateId": "editor_quick_actions",
+    "device": "phone-android",
+    "engine": "chromium",
+    "route": "/editor",
+    "theme": "dark",
+    "textScale": 100,
+    "iconDuplicates": [
+      {
+        "group": "main.flex-1.flex > div.flex-1.flex > div.h-[100dvh].max-h-[100dvh][data=phone-shell] > div.fixed.inset-0",
+        "labels": [
+          "Switch to Sign",
+          "Place signature"
+        ],
+        "geomHash": "path:M12 20h9|path:M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368"
+      },
+      {
+        "group": "div.flex.flex-col > main.flex-1.flex > div.flex-1.flex > div.fixed.inset-0",
+        "labels": [
+          "(unlabeled)",
+          "Export"
+        ],
+        "geomHash": "path:M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2"
+      }
+    ],
+    "iconMismatches": [
+      {
+        "group": "main.flex-1.flex > div.flex-1.flex > div.h-[100dvh].max-h-[100dvh][data=phone-shell] > header.h-12.w-full",
+        "sizes": [
+          "24x28",
+          "14x14",
+          "16x16"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      },
+      {
+        "group": "main.flex-1.flex > div.flex-1.flex > div.h-[100dvh].max-h-[100dvh][data=phone-shell] > div.fixed.inset-0",
+        "sizes": [
+          "20x20",
+          "14x14",
+          "16x16"
+        ],
+        "strokeWidths": [
+          "2"
+        ]
+      }
+    ],
+    "groupCount": 5
+  },
+  {
+    "stateId": "editor_all_tools",
+    "device": "phone-android",
+    "engine": "chromium",
+    "route": "/editor",
+    "theme": "dark",
+    "textScale": 100,
+    "iconDuplicates": [
+      {
+        "group": "main.flex-1.flex > div.flex-1.flex > div.h-[100dvh].max-h-[100dvh][data=phone-shell] > div.fixed.inset-0",
+        "labels": [
+          "Switch to Sign",
+          "Place signature"
+        ],
+        "geomHash": "path:M12 20h9|path:M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368"
+      },
+      {
+        "group": "div.flex.flex-col > main.flex-1.flex > div.flex-1.flex > div.fixed.inset-0",
+        "labels": [
+          "(unlabeled)",
+          "Export"
+        ],
+        "geomHash": "path:M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2"
+      },
+      {
+        "group": "div.flex.flex-col > main.flex-1.flex > div.flex-1.flex > div.fixed.inset-0",
+        "labels": [
+          "Close export dialog",
+          "Close sheet"
+        ],
+        "geomHash": "path:M18 6 6 18|path:m6 6 12 12"
+      },
+      {
+        "group": "div.flex.flex-col > main.flex-1.flex > div.flex-1.flex > div.fixed.inset-0",
+        "labels": [
+          "Smart Redact (Patterns)\n\nBatch-detect em",
+          "Clean Document (Sanitize)\n\nStrip hidden "
+        ],
+        "geomHash": "path:M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5"
+      }
+    ],
+    "iconMismatches": [
+      {
+        "group": "main.flex-1.flex > div.flex-1.flex > div.h-[100dvh].max-h-[100dvh][data=phone-shell] > header.h-12.w-full",
+        "sizes": [
+          "24x28",
+          "14x14",
+          "16x16"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      },
+      {
+        "group": "main.flex-1.flex > div.flex-1.flex > div.h-[100dvh].max-h-[100dvh][data=phone-shell] > div.fixed.inset-0",
+        "sizes": [
+          "20x20",
+          "14x14",
+          "16x16"
+        ],
+        "strokeWidths": [
+          "2"
+        ]
+      }
+    ],
+    "groupCount": 5
+  },
+  {
+    "stateId": "error_corrupt",
+    "device": "phone-android",
+    "engine": "chromium",
+    "route": "/editor",
+    "theme": "dark",
+    "textScale": 100,
+    "iconDuplicates": [
+      {
+        "group": "main.flex-1.flex > div.flex-1.flex > div.h-[100dvh].max-h-[100dvh][data=phone-shell] > div.fixed.inset-0",
+        "labels": [
+          "Switch to Sign",
+          "Place signature"
+        ],
+        "geomHash": "path:M12 20h9|path:M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368"
+      },
+      {
+        "group": "div.flex.flex-col > main.flex-1.flex > div.flex-1.flex > div.fixed.inset-0",
+        "labels": [
+          "(unlabeled)",
+          "Export"
+        ],
+        "geomHash": "path:M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2"
+      }
+    ],
+    "iconMismatches": [
+      {
+        "group": "main.flex-1.flex > div.flex-1.flex > div.h-[100dvh].max-h-[100dvh][data=phone-shell] > header.h-12.w-full",
+        "sizes": [
+          "24x28",
+          "14x14",
+          "16x16"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      },
+      {
+        "group": "main.flex-1.flex > div.flex-1.flex > div.h-[100dvh].max-h-[100dvh][data=phone-shell] > div.fixed.inset-0",
+        "sizes": [
+          "20x20",
+          "14x14",
+          "16x16"
+        ],
+        "strokeWidths": [
+          "2"
+        ]
+      }
+    ],
+    "groupCount": 5
+  },
+  {
+    "stateId": "editor_large_1332",
+    "device": "phone-android",
+    "engine": "chromium",
+    "route": "/editor",
+    "theme": "dark",
+    "textScale": 100,
+    "iconDuplicates": [],
+    "iconMismatches": [
+      {
+        "group": "main.flex-1.flex > div.flex-1.flex > div.h-[100dvh].max-h-[100dvh][data=phone-shell] > header.h-12.w-full",
+        "sizes": [
+          "24x28",
+          "14x14",
+          "16x16"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      }
+    ],
+    "groupCount": 3
+  },
+  {
+    "stateId": "phone_changes_105",
+    "device": "phone-android",
+    "engine": "chromium",
+    "route": "/editor",
+    "theme": "dark",
+    "textScale": 100,
+    "iconDuplicates": [],
+    "iconMismatches": [
+      {
+        "group": "main.flex-1.flex > div.flex-1.flex > div.h-[100dvh].max-h-[100dvh][data=phone-shell] > header.h-12.w-full",
+        "sizes": [
+          "24x28",
+          "14x14",
+          "16x16"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      }
+    ],
+    "groupCount": 3
+  },
+  {
+    "stateId": "phone_sheet_annotate",
+    "device": "phone-android",
+    "engine": "chromium",
+    "route": "/editor",
+    "theme": "dark",
+    "textScale": 100,
+    "iconDuplicates": [],
+    "iconMismatches": [
+      {
+        "group": "main.flex-1.flex > div.flex-1.flex > div.h-[100dvh].max-h-[100dvh][data=phone-shell] > header.h-12.w-full",
+        "sizes": [
+          "24x28",
+          "14x14",
+          "16x16"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      },
+      {
+        "group": "html.dark > body.bg-paper-50.dark:bg-paper-950",
+        "sizes": [
+          "14x14",
+          "16x16",
+          "20x20"
+        ],
+        "strokeWidths": [
+          "2"
+        ]
+      }
+    ],
+    "groupCount": 4
+  },
+  {
+    "stateId": "phone_sheet_sign",
+    "device": "phone-android",
+    "engine": "chromium",
+    "route": "/editor",
+    "theme": "dark",
+    "textScale": 100,
+    "iconDuplicates": [
+      {
+        "group": "html.dark > body.bg-paper-50.dark:bg-paper-950",
+        "labels": [
+          "Options",
+          "(unlabeled)"
+        ],
+        "geomHash": "line:4|line:4|line:12|line:12|line:20|line:20|line:2|line:10"
+      }
+    ],
+    "iconMismatches": [
+      {
+        "group": "main.flex-1.flex > div.flex-1.flex > div.h-[100dvh].max-h-[100dvh][data=phone-shell] > header.h-12.w-full",
+        "sizes": [
+          "24x28",
+          "14x14",
+          "16x16"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      },
+      {
+        "group": "html.dark > body.bg-paper-50.dark:bg-paper-950",
+        "sizes": [
+          "14x14",
+          "16x16",
+          "20x20",
+          "12x16"
+        ],
+        "strokeWidths": [
+          "2"
+        ]
+      }
+    ],
+    "groupCount": 3
+  },
+  {
+    "stateId": "phone_tool_redact",
+    "device": "phone-android",
+    "engine": "chromium",
+    "route": "/editor",
+    "theme": "dark",
+    "textScale": 100,
+    "iconDuplicates": [],
+    "iconMismatches": [
+      {
+        "group": "main.flex-1.flex > div.flex-1.flex > div.h-[100dvh].max-h-[100dvh][data=phone-shell] > header.h-12.w-full",
+        "sizes": [
+          "24x28",
+          "14x14",
+          "16x16"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      }
+    ],
+    "groupCount": 3
+  },
+  {
+    "stateId": "phone_sheet_more",
+    "device": "phone-android",
+    "engine": "chromium",
+    "route": "/editor",
+    "theme": "dark",
+    "textScale": 100,
+    "iconDuplicates": [],
+    "iconMismatches": [
+      {
+        "group": "main.flex-1.flex > div.flex-1.flex > div.h-[100dvh].max-h-[100dvh][data=phone-shell] > header.h-12.w-full",
+        "sizes": [
+          "24x28",
+          "14x14",
+          "16x16"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      },
+      {
+        "group": "main.flex-1.flex > div.flex-1.flex > div.h-[100dvh].max-h-[100dvh][data=phone-shell] > div.fixed.inset-0",
+        "sizes": [
+          "20x20",
+          "22x26"
+        ],
+        "strokeWidths": [
+          "2",
+          "1px"
+        ]
+      }
+    ],
+    "groupCount": 4
+  },
+  {
+    "stateId": "phone_settings",
+    "device": "phone-android",
+    "engine": "chromium",
+    "route": "/editor",
+    "theme": "dark",
+    "textScale": 100,
+    "iconDuplicates": [],
+    "iconMismatches": [
+      {
+        "group": "main.flex-1.flex > div.flex-1.flex > div.h-[100dvh].max-h-[100dvh][data=phone-shell] > header.h-12.w-full",
+        "sizes": [
+          "24x28",
+          "14x14",
+          "16x16"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      },
+      {
+        "group": "main.flex-1.flex > div.flex-1.flex > div.h-[100dvh].max-h-[100dvh][data=phone-shell] > div.fixed.inset-0",
+        "sizes": [
+          "20x20",
+          "14x14",
+          "8x14",
+          "16x16",
+          "10x14",
+          "18x21"
+        ],
+        "strokeWidths": [
+          "2",
+          "1px"
+        ]
+      }
+    ],
+    "groupCount": 4
+  },
+  {
+    "stateId": "marketing_home",
+    "device": "phone-iphone",
+    "engine": "webkit",
+    "route": "/",
+    "theme": "dark",
+    "textScale": 100,
+    "iconDuplicates": [
+      {
+        "group": "#section-hero",
+        "labels": [
+          "(unlabeled)",
+          "Redact PDF"
+        ],
+        "geomHash": "path:M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5"
+      },
+      {
+        "group": "#section-hero",
+        "labels": [
+          "Sign & Fill",
+          "(unlabeled)"
+        ],
+        "geomHash": "path:M15.707 21.293a1 1 0 0 1-1.414 0l-1.586-1.586a1 1 0 0 1"
+      },
+      {
+        "group": "#section-tools",
+        "labels": [
+          "Merge PDF\n\nCombine multiple PDFs into on",
+          "Split PDF\n\nExtract individual pages or s",
+          "Edit PDF\n\nUpdate text, fix typos, and mo",
+          "Rotate PDF\n\nFix upside-down and sideways",
+          "Crop PDF\n\nTrim margins, borders, and unw",
+          "Organize PDF\n\nReorder, rotate, duplicate",
+          "Sign PDF\n\nAdd signatures and fill out fo",
+          "Redact PDF\n\nPermanently black out sensit",
+          "Watermark PDF\n\nStamp \"CONFIDENTIAL\", \"DR",
+          "Add Page Numbers\n\nNumber pages with cust",
+          "Unlock PDF\n\nRemove password restrictions",
+          "All tools in one workspace\n\nOpen editor ",
+          "Compress PDF\n\nShrink file size without s",
+          "Image to PDF\n\nTurn JPG, PNG, and WebP ph",
+          "PDF to Image\n\nExtract pages as high-reso"
+        ],
+        "geomHash": "path:M5 12h14|path:m12 5 7 7-7 7"
+      },
+      {
+        "group": "#section-faq",
+        "labels": [
+          "Is Paper Work really free?",
+          "Do you upload my PDF files anywhere?",
+          "Does it work offline?",
+          "What is the file size limit?",
+          "Does it work on phones and tablets?"
+        ],
+        "geomHash": "path:m6 9 6 6 6-6"
+      }
+    ],
+    "iconMismatches": [
+      {
+        "group": "body.bg-paper-50.dark:bg-paper-950 > div > div.flex.flex-col > header.sticky.top-0",
+        "sizes": [
+          "32x38",
+          "16x16",
+          "20x20"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      },
+      {
+        "group": "#section-hero",
+        "sizes": [
+          "20x20",
+          "16x16",
+          "14x14",
+          "12x12",
+          "24x24"
+        ],
+        "strokeWidths": [
+          "2"
+        ]
+      },
+      {
+        "group": "body.bg-paper-50.dark:bg-paper-950 > div > div.flex.flex-col > footer.w-full.bg-paper-100",
+        "sizes": [
+          "24x28",
+          "16x16",
+          "14x14"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      }
+    ],
+    "groupCount": 9
+  },
+  {
+    "stateId": "marketing_merge_pdf",
+    "device": "phone-iphone",
+    "engine": "webkit",
+    "route": "/merge-pdf",
+    "theme": "dark",
+    "textScale": 100,
+    "iconDuplicates": [],
+    "iconMismatches": [
+      {
+        "group": "body.bg-paper-50.dark:bg-paper-950 > div > div.flex.flex-col > header.sticky.top-0",
+        "sizes": [
+          "32x38",
+          "16x16",
+          "20x20"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      },
+      {
+        "group": "div.flex.flex-col > main.flex-1.flex > div.flex.flex-col > section.py-16.md:py-20",
+        "sizes": [
+          "24x24",
+          "14x14",
+          "16x16"
+        ],
+        "strokeWidths": [
+          "2"
+        ]
+      },
+      {
+        "group": "body.bg-paper-50.dark:bg-paper-950 > div > div.flex.flex-col > footer.w-full.bg-paper-100",
+        "sizes": [
+          "24x28",
+          "16x16",
+          "14x14"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      }
+    ],
+    "groupCount": 5
+  },
+  {
+    "stateId": "marketing_about",
+    "device": "phone-iphone",
+    "engine": "webkit",
+    "route": "/about",
+    "theme": "dark",
+    "textScale": 100,
+    "iconDuplicates": [],
+    "iconMismatches": [
+      {
+        "group": "body.bg-paper-50.dark:bg-paper-950 > div > div.flex.flex-col > header.sticky.top-0",
+        "sizes": [
+          "32x38",
+          "16x16",
+          "20x20"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      },
+      {
+        "group": "body.bg-paper-50.dark:bg-paper-950 > div > div.flex.flex-col > footer.w-full.bg-paper-100",
+        "sizes": [
+          "24x28",
+          "16x16",
+          "14x14"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      }
+    ],
+    "groupCount": 3
+  },
+  {
+    "stateId": "marketing_404",
+    "device": "phone-iphone",
+    "engine": "webkit",
+    "route": "/404",
+    "theme": "dark",
+    "textScale": 100,
+    "iconDuplicates": [],
+    "iconMismatches": [
+      {
+        "group": "body.bg-paper-50.dark:bg-paper-950 > div > div.flex.flex-col > header.sticky.top-0",
+        "sizes": [
+          "32x38",
+          "16x16",
+          "20x20"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      },
+      {
+        "group": "body.bg-paper-50.dark:bg-paper-950 > div > div.flex.flex-col > footer.w-full.bg-paper-100",
+        "sizes": [
+          "24x28",
+          "16x16",
+          "14x14"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      }
+    ],
+    "groupCount": 3
+  },
+  {
+    "stateId": "diagnostics",
+    "device": "phone-iphone",
+    "engine": "webkit",
+    "route": "/diagnostics",
+    "theme": "dark",
+    "textScale": 100,
+    "iconDuplicates": [
+      {
+        "group": "main.flex-1.flex > div.min-h-screen.bg-paper-50 > div.max-w-4xl.mx-auto > section.space-y-4",
+        "labels": [
+          "(unlabeled)",
+          "Simulate 1 PDF",
+          "Simulate 2 PDFs (Merge)",
+          "Simulate Image (Convert)"
+        ],
+        "geomHash": "circle:18|circle:6|circle:18|line:8.59|line:15.41"
+      }
+    ],
+    "iconMismatches": [
+      {
+        "group": "body.bg-paper-50.dark:bg-paper-950 > div > div.flex.flex-col > header.sticky.top-0",
+        "sizes": [
+          "32x38",
+          "16x16",
+          "20x20"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      },
+      {
+        "group": "main.flex-1.flex > div.min-h-screen.bg-paper-50 > div.max-w-4xl.mx-auto > section.space-y-4",
+        "sizes": [
+          "16x16",
+          "10x16",
+          "13x16",
+          "14x14"
+        ],
+        "strokeWidths": [
+          "2"
+        ]
+      },
+      {
+        "group": "body.bg-paper-50.dark:bg-paper-950 > div > div.flex.flex-col > footer.w-full.bg-paper-100",
+        "sizes": [
+          "24x28",
+          "16x16",
+          "14x14"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      }
+    ],
+    "groupCount": 4
+  },
+  {
+    "stateId": "clip_lab",
+    "device": "phone-iphone",
+    "engine": "webkit",
+    "route": "/clip-lab?debug=1",
+    "theme": "dark",
+    "textScale": 100,
+    "iconDuplicates": [],
+    "iconMismatches": [
+      {
+        "group": "body.bg-paper-50.dark:bg-paper-950 > div > div.flex.flex-col > header.sticky.top-0",
+        "sizes": [
+          "32x38",
+          "16x16",
+          "20x20"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      },
+      {
+        "group": "body.bg-paper-50.dark:bg-paper-950 > div > div.flex.flex-col > footer.w-full.bg-paper-100",
+        "sizes": [
+          "24x28",
+          "16x16",
+          "14x14"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      }
+    ],
+    "groupCount": 3
+  },
+  {
+    "stateId": "editor_empty",
+    "device": "phone-iphone",
+    "engine": "webkit",
+    "route": "/editor",
+    "theme": "dark",
+    "textScale": 100,
+    "iconDuplicates": [],
+    "iconMismatches": [
+      {
+        "group": "div.flex.flex-col > main.flex-1.flex > div.flex-1.flex > header.h-12.border-b",
+        "sizes": [
+          "24x28",
+          "16x16",
+          "14x14"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      }
+    ],
+    "groupCount": 2
+  },
+  {
+    "stateId": "editor_sample_pages",
+    "device": "phone-iphone",
+    "engine": "webkit",
+    "route": "/editor",
+    "theme": "dark",
+    "textScale": 100,
+    "iconDuplicates": [],
+    "iconMismatches": [
+      {
+        "group": "main.flex-1.flex > div.flex-1.flex > div.h-[100dvh].max-h-[100dvh][data=phone-shell] > header.h-12.w-full",
+        "sizes": [
+          "24x28",
+          "14x14",
+          "16x16"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      }
+    ],
+    "groupCount": 3
+  },
+  {
+    "stateId": "editor_export",
+    "device": "phone-iphone",
+    "engine": "webkit",
+    "route": "/editor",
+    "theme": "dark",
+    "textScale": 100,
+    "iconDuplicates": [
+      {
+        "group": "div.flex.flex-col > main.flex-1.flex > div.flex-1.flex > div.fixed.inset-0",
+        "labels": [
+          "(unlabeled)",
+          "Export"
+        ],
+        "geomHash": "path:M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2"
+      }
+    ],
+    "iconMismatches": [
+      {
+        "group": "main.flex-1.flex > div.flex-1.flex > div.h-[100dvh].max-h-[100dvh][data=phone-shell] > header.h-12.w-full",
+        "sizes": [
+          "24x28",
+          "14x14",
+          "16x16"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      }
+    ],
+    "groupCount": 4
+  },
+  {
+    "stateId": "editor_quick_actions",
+    "device": "phone-iphone",
+    "engine": "webkit",
+    "route": "/editor",
+    "theme": "dark",
+    "textScale": 100,
+    "iconDuplicates": [
+      {
+        "group": "main.flex-1.flex > div.flex-1.flex > div.h-[100dvh].max-h-[100dvh][data=phone-shell] > div.fixed.inset-0",
+        "labels": [
+          "Switch to Sign",
+          "Place signature"
+        ],
+        "geomHash": "path:M12 20h9|path:M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368"
+      },
+      {
+        "group": "div.flex.flex-col > main.flex-1.flex > div.flex-1.flex > div.fixed.inset-0",
+        "labels": [
+          "(unlabeled)",
+          "Export"
+        ],
+        "geomHash": "path:M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2"
+      }
+    ],
+    "iconMismatches": [
+      {
+        "group": "main.flex-1.flex > div.flex-1.flex > div.h-[100dvh].max-h-[100dvh][data=phone-shell] > header.h-12.w-full",
+        "sizes": [
+          "24x28",
+          "14x14",
+          "16x16"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      },
+      {
+        "group": "main.flex-1.flex > div.flex-1.flex > div.h-[100dvh].max-h-[100dvh][data=phone-shell] > div.fixed.inset-0",
+        "sizes": [
+          "20x20",
+          "14x14",
+          "16x16"
+        ],
+        "strokeWidths": [
+          "2"
+        ]
+      }
+    ],
+    "groupCount": 5
+  },
+  {
+    "stateId": "editor_all_tools",
+    "device": "phone-iphone",
+    "engine": "webkit",
+    "route": "/editor",
+    "theme": "dark",
+    "textScale": 100,
+    "iconDuplicates": [
+      {
+        "group": "div.flex.flex-col > main.flex-1.flex > div.flex-1.flex > div.fixed.inset-0",
+        "labels": [
+          "(unlabeled)",
+          "Export"
+        ],
+        "geomHash": "path:M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2"
+      },
+      {
+        "group": "div.flex.flex-col > main.flex-1.flex > div.flex-1.flex > div.fixed.inset-0",
+        "labels": [
+          "Close export dialog",
+          "Close sheet"
+        ],
+        "geomHash": "path:M18 6 6 18|path:m6 6 12 12"
+      },
+      {
+        "group": "div.flex.flex-col > main.flex-1.flex > div.flex-1.flex > div.fixed.inset-0",
+        "labels": [
+          "Smart Redact (Patterns)\n\nBatch-detect em",
+          "Clean Document (Sanitize)\n\nStrip hidden "
+        ],
+        "geomHash": "path:M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5"
+      }
+    ],
+    "iconMismatches": [
+      {
+        "group": "main.flex-1.flex > div.flex-1.flex > div.h-[100dvh].max-h-[100dvh][data=phone-shell] > header.h-12.w-full",
+        "sizes": [
+          "24x28",
+          "14x14",
+          "16x16"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      }
+    ],
+    "groupCount": 4
+  },
+  {
+    "stateId": "error_corrupt",
+    "device": "phone-iphone",
+    "engine": "webkit",
+    "route": "/editor",
+    "theme": "dark",
+    "textScale": 100,
+    "iconDuplicates": [
+      {
+        "group": "div.flex.flex-col > main.flex-1.flex > div.flex-1.flex > div.fixed.inset-0",
+        "labels": [
+          "(unlabeled)",
+          "Export"
+        ],
+        "geomHash": "path:M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2"
+      }
+    ],
+    "iconMismatches": [
+      {
+        "group": "main.flex-1.flex > div.flex-1.flex > div.h-[100dvh].max-h-[100dvh][data=phone-shell] > header.h-12.w-full",
+        "sizes": [
+          "24x28",
+          "14x14",
+          "16x16"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      }
+    ],
+    "groupCount": 4
+  },
+  {
+    "stateId": "editor_large_1332",
+    "device": "phone-iphone",
+    "engine": "webkit",
+    "route": "/editor",
+    "theme": "dark",
+    "textScale": 100,
+    "iconDuplicates": [],
+    "iconMismatches": [
+      {
+        "group": "main.flex-1.flex > div.flex-1.flex > div.h-[100dvh].max-h-[100dvh][data=phone-shell] > header.h-12.w-full",
+        "sizes": [
+          "24x28",
+          "14x14",
+          "16x16"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      }
+    ],
+    "groupCount": 3
+  },
+  {
+    "stateId": "phone_changes_105",
+    "device": "phone-iphone",
+    "engine": "webkit",
+    "route": "/editor",
+    "theme": "dark",
+    "textScale": 100,
+    "iconDuplicates": [],
+    "iconMismatches": [
+      {
+        "group": "main.flex-1.flex > div.flex-1.flex > div.h-[100dvh].max-h-[100dvh][data=phone-shell] > header.h-12.w-full",
+        "sizes": [
+          "24x28",
+          "14x14",
+          "16x16"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      }
+    ],
+    "groupCount": 3
+  },
+  {
+    "stateId": "phone_sheet_annotate",
+    "device": "phone-iphone",
+    "engine": "webkit",
+    "route": "/editor",
+    "theme": "dark",
+    "textScale": 100,
+    "iconDuplicates": [],
+    "iconMismatches": [
+      {
+        "group": "main.flex-1.flex > div.flex-1.flex > div.h-[100dvh].max-h-[100dvh][data=phone-shell] > header.h-12.w-full",
+        "sizes": [
+          "24x28",
+          "14x14",
+          "16x16"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      },
+      {
+        "group": "html.dark > body.bg-paper-50.dark:bg-paper-950",
+        "sizes": [
+          "14x14",
+          "16x16",
+          "20x20"
+        ],
+        "strokeWidths": [
+          "2"
+        ]
+      }
+    ],
+    "groupCount": 4
+  },
+  {
+    "stateId": "phone_sheet_sign",
+    "device": "phone-iphone",
+    "engine": "webkit",
+    "route": "/editor",
+    "theme": "dark",
+    "textScale": 100,
+    "iconDuplicates": [
+      {
+        "group": "html.dark > body.bg-paper-50.dark:bg-paper-950",
+        "labels": [
+          "Options",
+          "(unlabeled)"
+        ],
+        "geomHash": "line:4|line:4|line:12|line:12|line:20|line:20|line:2|line:10"
+      }
+    ],
+    "iconMismatches": [
+      {
+        "group": "main.flex-1.flex > div.flex-1.flex > div.h-[100dvh].max-h-[100dvh][data=phone-shell] > header.h-12.w-full",
+        "sizes": [
+          "24x28",
+          "14x14",
+          "16x16"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      },
+      {
+        "group": "html.dark > body.bg-paper-50.dark:bg-paper-950",
+        "sizes": [
+          "14x14",
+          "16x16",
+          "20x20",
+          "15x16"
+        ],
+        "strokeWidths": [
+          "2"
+        ]
+      }
+    ],
+    "groupCount": 3
+  },
+  {
+    "stateId": "phone_tool_redact",
+    "device": "phone-iphone",
+    "engine": "webkit",
+    "route": "/editor",
+    "theme": "dark",
+    "textScale": 100,
+    "iconDuplicates": [],
+    "iconMismatches": [
+      {
+        "group": "main.flex-1.flex > div.flex-1.flex > div.h-[100dvh].max-h-[100dvh][data=phone-shell] > header.h-12.w-full",
+        "sizes": [
+          "24x28",
+          "14x14",
+          "16x16"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      }
+    ],
+    "groupCount": 3
+  },
+  {
+    "stateId": "phone_sheet_more",
+    "device": "phone-iphone",
+    "engine": "webkit",
+    "route": "/editor",
+    "theme": "dark",
+    "textScale": 100,
+    "iconDuplicates": [],
+    "iconMismatches": [
+      {
+        "group": "main.flex-1.flex > div.flex-1.flex > div.h-[100dvh].max-h-[100dvh][data=phone-shell] > header.h-12.w-full",
+        "sizes": [
+          "24x28",
+          "14x14",
+          "16x16"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      },
+      {
+        "group": "main.flex-1.flex > div.flex-1.flex > div.h-[100dvh].max-h-[100dvh][data=phone-shell] > div.fixed.inset-0",
+        "sizes": [
+          "20x20",
+          "22x26"
+        ],
+        "strokeWidths": [
+          "2",
+          "1px"
+        ]
+      }
+    ],
+    "groupCount": 4
+  },
+  {
+    "stateId": "phone_settings",
+    "device": "phone-iphone",
+    "engine": "webkit",
+    "route": "/editor",
+    "theme": "dark",
+    "textScale": 100,
+    "iconDuplicates": [],
+    "iconMismatches": [
+      {
+        "group": "main.flex-1.flex > div.flex-1.flex > div.h-[100dvh].max-h-[100dvh][data=phone-shell] > header.h-12.w-full",
+        "sizes": [
+          "24x28",
+          "14x14",
+          "16x16"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      },
+      {
+        "group": "main.flex-1.flex > div.flex-1.flex > div.h-[100dvh].max-h-[100dvh][data=phone-shell] > div.fixed.inset-0",
+        "sizes": [
+          "20x20",
+          "14x14",
+          "8x14",
+          "16x16",
+          "12x14",
+          "18x21"
+        ],
+        "strokeWidths": [
+          "2",
+          "1px"
+        ]
+      }
+    ],
+    "groupCount": 4
+  },
+  {
+    "stateId": "marketing_home",
+    "device": "desktop-m",
+    "engine": "chromium",
+    "route": "/",
+    "theme": "dark",
+    "textScale": 100,
+    "iconDuplicates": [
+      {
+        "group": "#section-hero",
+        "labels": [
+          "(unlabeled)",
+          "Redact PDF"
+        ],
+        "geomHash": "path:M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5"
+      },
+      {
+        "group": "#section-hero",
+        "labels": [
+          "Sign & Fill",
+          "(unlabeled)"
+        ],
+        "geomHash": "path:M15.707 21.293a1 1 0 0 1-1.414 0l-1.586-1.586a1 1 0 0 1"
+      },
+      {
+        "group": "#section-tools",
+        "labels": [
+          "Merge PDF\n\nCombine multiple PDFs into on",
+          "Split PDF\n\nExtract individual pages or s",
+          "Edit PDF\n\nUpdate text, fix typos, and mo",
+          "Rotate PDF\n\nFix upside-down and sideways",
+          "Crop PDF\n\nTrim margins, borders, and unw",
+          "Organize PDF\n\nReorder, rotate, duplicate",
+          "Sign PDF\n\nAdd signatures and fill out fo",
+          "Redact PDF\n\nPermanently black out sensit",
+          "Watermark PDF\n\nStamp \"CONFIDENTIAL\", \"DR",
+          "Add Page Numbers\n\nNumber pages with cust",
+          "Unlock PDF\n\nRemove password restrictions",
+          "All tools in one workspace\n\nOpen editor ",
+          "Compress PDF\n\nShrink file size without s",
+          "Image to PDF\n\nTurn JPG, PNG, and WebP ph",
+          "PDF to Image\n\nExtract pages as high-reso"
+        ],
+        "geomHash": "path:M5 12h14|path:m12 5 7 7-7 7"
+      },
+      {
+        "group": "#section-faq",
+        "labels": [
+          "Is Paper Work really free?",
+          "Do you upload my PDF files anywhere?",
+          "Does it work offline?",
+          "What is the file size limit?",
+          "Does it work on phones and tablets?"
+        ],
+        "geomHash": "path:m6 9 6 6 6-6"
+      }
+    ],
+    "iconMismatches": [
+      {
+        "group": "body.bg-paper-50.dark:bg-paper-950 > div > div.flex.flex-col > header.sticky.top-0",
+        "sizes": [
+          "32x38",
+          "14x14",
+          "16x16"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      },
+      {
+        "group": "#section-hero",
+        "sizes": [
+          "20x20",
+          "16x16",
+          "14x14",
+          "12x12",
+          "24x24"
+        ],
+        "strokeWidths": [
+          "2"
+        ]
+      },
+      {
+        "group": "body.bg-paper-50.dark:bg-paper-950 > div > div.flex.flex-col > footer.w-full.bg-paper-100",
+        "sizes": [
+          "24x28",
+          "16x16",
+          "14x14"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      }
+    ],
+    "groupCount": 10
+  },
+  {
+    "stateId": "marketing_merge_pdf",
+    "device": "desktop-m",
+    "engine": "chromium",
+    "route": "/merge-pdf",
+    "theme": "dark",
+    "textScale": 100,
+    "iconDuplicates": [],
+    "iconMismatches": [
+      {
+        "group": "body.bg-paper-50.dark:bg-paper-950 > div > div.flex.flex-col > header.sticky.top-0",
+        "sizes": [
+          "32x38",
+          "14x14",
+          "16x16"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      },
+      {
+        "group": "div.flex.flex-col > main.flex-1.flex > div.flex.flex-col > section.py-16.md:py-20",
+        "sizes": [
+          "24x24",
+          "14x14",
+          "16x16"
+        ],
+        "strokeWidths": [
+          "2"
+        ]
+      },
+      {
+        "group": "body.bg-paper-50.dark:bg-paper-950 > div > div.flex.flex-col > footer.w-full.bg-paper-100",
+        "sizes": [
+          "24x28",
+          "16x16",
+          "14x14"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      }
+    ],
+    "groupCount": 6
+  },
+  {
+    "stateId": "marketing_about",
+    "device": "desktop-m",
+    "engine": "chromium",
+    "route": "/about",
+    "theme": "dark",
+    "textScale": 100,
+    "iconDuplicates": [],
+    "iconMismatches": [
+      {
+        "group": "body.bg-paper-50.dark:bg-paper-950 > div > div.flex.flex-col > header.sticky.top-0",
+        "sizes": [
+          "32x38",
+          "14x14",
+          "16x16"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      },
+      {
+        "group": "body.bg-paper-50.dark:bg-paper-950 > div > div.flex.flex-col > footer.w-full.bg-paper-100",
+        "sizes": [
+          "24x28",
+          "16x16",
+          "14x14"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      }
+    ],
+    "groupCount": 4
+  },
+  {
+    "stateId": "marketing_404",
+    "device": "desktop-m",
+    "engine": "chromium",
+    "route": "/404",
+    "theme": "dark",
+    "textScale": 100,
+    "iconDuplicates": [],
+    "iconMismatches": [
+      {
+        "group": "body.bg-paper-50.dark:bg-paper-950 > div > div.flex.flex-col > header.sticky.top-0",
+        "sizes": [
+          "32x38",
+          "14x14",
+          "16x16"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      },
+      {
+        "group": "body.bg-paper-50.dark:bg-paper-950 > div > div.flex.flex-col > footer.w-full.bg-paper-100",
+        "sizes": [
+          "24x28",
+          "16x16",
+          "14x14"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      }
+    ],
+    "groupCount": 4
+  },
+  {
+    "stateId": "diagnostics",
+    "device": "desktop-m",
+    "engine": "chromium",
+    "route": "/diagnostics",
+    "theme": "dark",
+    "textScale": 100,
+    "iconDuplicates": [
+      {
+        "group": "main.flex-1.flex > div.min-h-screen.bg-paper-50 > div.max-w-4xl.mx-auto > section.space-y-4",
+        "labels": [
+          "(unlabeled)",
+          "Simulate 1 PDF",
+          "Simulate 2 PDFs (Merge)",
+          "Simulate Image (Convert)"
+        ],
+        "geomHash": "circle:18|circle:6|circle:18|line:8.59|line:15.41"
+      }
+    ],
+    "iconMismatches": [
+      {
+        "group": "body.bg-paper-50.dark:bg-paper-950 > div > div.flex.flex-col > header.sticky.top-0",
+        "sizes": [
+          "32x38",
+          "14x14",
+          "16x16"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      },
+      {
+        "group": "body.bg-paper-50.dark:bg-paper-950 > div > div.flex.flex-col > footer.w-full.bg-paper-100",
+        "sizes": [
+          "24x28",
+          "16x16",
+          "14x14"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      }
+    ],
+    "groupCount": 5
+  },
+  {
+    "stateId": "clip_lab",
+    "device": "desktop-m",
+    "engine": "chromium",
+    "route": "/clip-lab?debug=1",
+    "theme": "dark",
+    "textScale": 100,
+    "iconDuplicates": [],
+    "iconMismatches": [
+      {
+        "group": "body.bg-paper-50.dark:bg-paper-950 > div > div.flex.flex-col > header.sticky.top-0",
+        "sizes": [
+          "32x38",
+          "14x14",
+          "16x16"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      },
+      {
+        "group": "body.bg-paper-50.dark:bg-paper-950 > div > div.flex.flex-col > footer.w-full.bg-paper-100",
+        "sizes": [
+          "24x28",
+          "16x16",
+          "14x14"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      }
+    ],
+    "groupCount": 4
+  },
+  {
+    "stateId": "editor_empty",
+    "device": "desktop-m",
+    "engine": "chromium",
+    "route": "/editor",
+    "theme": "dark",
+    "textScale": 100,
+    "iconDuplicates": [],
+    "iconMismatches": [
+      {
+        "group": "div.flex.flex-col > main.flex-1.flex > div.flex-1.flex > header.h-12.border-b",
+        "sizes": [
+          "24x28",
+          "16x16",
+          "14x14"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      }
+    ],
+    "groupCount": 2
+  },
+  {
+    "stateId": "editor_sample_pages",
+    "device": "desktop-m",
+    "engine": "chromium",
+    "route": "/editor",
+    "theme": "dark",
+    "textScale": 100,
+    "iconDuplicates": [
+      {
+        "group": "html.dark > body.bg-paper-50.dark:bg-paper-950",
+        "labels": [
+          "Exit to site navigation",
+          "Click for document menu: \"sample_contrac",
+          "Zoom options menu",
+          "Collapse helper dock"
+        ],
+        "geomHash": "path:m6 9 6 6 6-6"
+      },
+      {
+        "group": "html.dark > body.bg-paper-50.dark:bg-paper-950",
+        "labels": [
+          "Help and Shortcuts",
+          "Shortcuts and Help"
+        ],
+        "geomHash": "circle:12|path:M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3|path:M12"
+      },
+      {
+        "group": "html.dark > body.bg-paper-50.dark:bg-paper-950",
+        "labels": [
+          "Ask Clip AI Assistant",
+          "(unlabeled)"
+        ],
+        "geomHash": "path:M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 "
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "labels": [
+          "Select page 1",
+          "Select page 2"
+        ],
+        "geomHash": "rect:3"
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "labels": [
+          "Move page 1 up",
+          "Move page 2 up"
+        ],
+        "geomHash": "path:m18 15-6-6-6 6"
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "labels": [
+          "Move page 1 down",
+          "Move page 2 down"
+        ],
+        "geomHash": "path:m6 9 6 6 6-6"
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "labels": [
+          "Rotate page 1 left",
+          "Rotate page 2 left"
+        ],
+        "geomHash": "path:M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8|path:"
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "labels": [
+          "Rotate page 1 right",
+          "Rotate page 2 right"
+        ],
+        "geomHash": "path:M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8|path:"
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "labels": [
+          "Duplicate page 1",
+          "Duplicate page 2"
+        ],
+        "geomHash": "rect:8|path:M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2"
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "labels": [
+          "Delete page 1",
+          "Delete page 2"
+        ],
+        "geomHash": "path:M3 6h18|path:M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6|path"
+      }
+    ],
+    "iconMismatches": [
+      {
+        "group": "html.dark > body.bg-paper-50.dark:bg-paper-950",
+        "sizes": [
+          "24x28",
+          "14x14",
+          "12x12",
+          "16x16"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "sizes": [
+          "12x12",
+          "16x16",
+          "14x14"
+        ],
+        "strokeWidths": [
+          "2"
+        ]
+      }
+    ],
+    "groupCount": 4
+  },
+  {
+    "stateId": "editor_export",
+    "device": "desktop-m",
+    "engine": "chromium",
+    "route": "/editor",
+    "theme": "dark",
+    "textScale": 100,
+    "iconDuplicates": [
+      {
+        "group": "html.dark > body.bg-paper-50.dark:bg-paper-950",
+        "labels": [
+          "Exit to site navigation",
+          "Click for document menu: \"sample_contrac",
+          "Zoom options menu",
+          "Collapse helper dock"
+        ],
+        "geomHash": "path:m6 9 6 6 6-6"
+      },
+      {
+        "group": "html.dark > body.bg-paper-50.dark:bg-paper-950",
+        "labels": [
+          "Help and Shortcuts",
+          "Shortcuts and Help"
+        ],
+        "geomHash": "circle:12|path:M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3|path:M12"
+      },
+      {
+        "group": "html.dark > body.bg-paper-50.dark:bg-paper-950",
+        "labels": [
+          "Ask Clip AI Assistant",
+          "(unlabeled)"
+        ],
+        "geomHash": "path:M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 "
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "labels": [
+          "Select page 1",
+          "Select page 2"
+        ],
+        "geomHash": "rect:3"
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "labels": [
+          "Move page 1 up",
+          "Move page 2 up"
+        ],
+        "geomHash": "path:m18 15-6-6-6 6"
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "labels": [
+          "Move page 1 down",
+          "Move page 2 down"
+        ],
+        "geomHash": "path:m6 9 6 6 6-6"
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "labels": [
+          "Rotate page 1 left",
+          "Rotate page 2 left"
+        ],
+        "geomHash": "path:M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8|path:"
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "labels": [
+          "Rotate page 1 right",
+          "Rotate page 2 right"
+        ],
+        "geomHash": "path:M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8|path:"
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "labels": [
+          "Duplicate page 1",
+          "Duplicate page 2"
+        ],
+        "geomHash": "rect:8|path:M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2"
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "labels": [
+          "Delete page 1",
+          "Delete page 2"
+        ],
+        "geomHash": "path:M3 6h18|path:M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6|path"
+      },
+      {
+        "group": "div.flex.flex-col > main.flex-1.flex > div.flex-1.flex > div.fixed.inset-0",
+        "labels": [
+          "(unlabeled)",
+          "Export"
+        ],
+        "geomHash": "path:M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2"
+      }
+    ],
+    "iconMismatches": [
+      {
+        "group": "html.dark > body.bg-paper-50.dark:bg-paper-950",
+        "sizes": [
+          "24x28",
+          "14x14",
+          "12x12",
+          "16x16"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "sizes": [
+          "12x12",
+          "16x16",
+          "14x14"
+        ],
+        "strokeWidths": [
+          "2"
+        ]
+      }
+    ],
+    "groupCount": 5
+  },
+  {
+    "stateId": "editor_quick_actions",
+    "device": "desktop-m",
+    "engine": "chromium",
+    "route": "/editor",
+    "theme": "dark",
+    "textScale": 100,
+    "iconDuplicates": [
+      {
+        "group": "html.dark > body.bg-paper-50.dark:bg-paper-950",
+        "labels": [
+          "Exit to site navigation",
+          "Click for document menu: \"sample_contrac",
+          "Zoom options menu",
+          "Collapse helper dock"
+        ],
+        "geomHash": "path:m6 9 6 6 6-6"
+      },
+      {
+        "group": "html.dark > body.bg-paper-50.dark:bg-paper-950",
+        "labels": [
+          "Help and Shortcuts",
+          "Shortcuts and Help"
+        ],
+        "geomHash": "circle:12|path:M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3|path:M12"
+      },
+      {
+        "group": "html.dark > body.bg-paper-50.dark:bg-paper-950",
+        "labels": [
+          "Ask Clip AI Assistant",
+          "(unlabeled)"
+        ],
+        "geomHash": "path:M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 "
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "labels": [
+          "Select page 1",
+          "Select page 2"
+        ],
+        "geomHash": "rect:3"
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "labels": [
+          "Move page 1 up",
+          "Move page 2 up"
+        ],
+        "geomHash": "path:m18 15-6-6-6 6"
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "labels": [
+          "Move page 1 down",
+          "Move page 2 down"
+        ],
+        "geomHash": "path:m6 9 6 6 6-6"
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "labels": [
+          "Rotate page 1 left",
+          "Rotate page 2 left"
+        ],
+        "geomHash": "path:M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8|path:"
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "labels": [
+          "Rotate page 1 right",
+          "Rotate page 2 right"
+        ],
+        "geomHash": "path:M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8|path:"
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "labels": [
+          "Duplicate page 1",
+          "Duplicate page 2"
+        ],
+        "geomHash": "rect:8|path:M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2"
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "labels": [
+          "Delete page 1",
+          "Delete page 2"
+        ],
+        "geomHash": "path:M3 6h18|path:M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6|path"
+      },
+      {
+        "group": "div.flex.flex-col > main.flex-1.flex > div.flex-1.flex > div.fixed.inset-0",
+        "labels": [
+          "(unlabeled)",
+          "Export"
+        ],
+        "geomHash": "path:M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2"
+      }
+    ],
+    "iconMismatches": [
+      {
+        "group": "html.dark > body.bg-paper-50.dark:bg-paper-950",
+        "sizes": [
+          "24x28",
+          "14x14",
+          "12x12",
+          "16x16"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "sizes": [
+          "12x12",
+          "16x16",
+          "14x14"
+        ],
+        "strokeWidths": [
+          "2"
+        ]
+      }
+    ],
+    "groupCount": 5
+  },
+  {
+    "stateId": "editor_all_tools",
+    "device": "desktop-m",
+    "engine": "chromium",
+    "route": "/editor",
+    "theme": "dark",
+    "textScale": 100,
+    "iconDuplicates": [
+      {
+        "group": "html.dark > body.bg-paper-50.dark:bg-paper-950",
+        "labels": [
+          "Exit to site navigation",
+          "Click for document menu: \"sample_contrac",
+          "Zoom options menu",
+          "Collapse helper dock"
+        ],
+        "geomHash": "path:m6 9 6 6 6-6"
+      },
+      {
+        "group": "html.dark > body.bg-paper-50.dark:bg-paper-950",
+        "labels": [
+          "Help and Shortcuts",
+          "Shortcuts and Help"
+        ],
+        "geomHash": "circle:12|path:M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3|path:M12"
+      },
+      {
+        "group": "html.dark > body.bg-paper-50.dark:bg-paper-950",
+        "labels": [
+          "Ask Clip AI Assistant",
+          "(unlabeled)"
+        ],
+        "geomHash": "path:M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 "
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "labels": [
+          "Select page 1",
+          "Select page 2"
+        ],
+        "geomHash": "rect:3"
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "labels": [
+          "Move page 1 up",
+          "Move page 2 up"
+        ],
+        "geomHash": "path:m18 15-6-6-6 6"
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "labels": [
+          "Move page 1 down",
+          "Move page 2 down"
+        ],
+        "geomHash": "path:m6 9 6 6 6-6"
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "labels": [
+          "Rotate page 1 left",
+          "Rotate page 2 left"
+        ],
+        "geomHash": "path:M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8|path:"
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "labels": [
+          "Rotate page 1 right",
+          "Rotate page 2 right"
+        ],
+        "geomHash": "path:M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8|path:"
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "labels": [
+          "Duplicate page 1",
+          "Duplicate page 2"
+        ],
+        "geomHash": "rect:8|path:M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2"
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "labels": [
+          "Delete page 1",
+          "Delete page 2"
+        ],
+        "geomHash": "path:M3 6h18|path:M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6|path"
+      },
+      {
+        "group": "div.flex.flex-col > main.flex-1.flex > div.flex-1.flex > div.fixed.inset-0",
+        "labels": [
+          "(unlabeled)",
+          "Export"
+        ],
+        "geomHash": "path:M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2"
+      },
+      {
+        "group": "div.flex.flex-col > main.flex-1.flex > div.flex-1.flex > div.fixed.inset-0",
+        "labels": [
+          "Close export dialog",
+          "Close dialog"
+        ],
+        "geomHash": "path:M18 6 6 18|path:m6 6 12 12"
+      },
+      {
+        "group": "div.flex.flex-col > main.flex-1.flex > div.flex-1.flex > div.fixed.inset-0",
+        "labels": [
+          "Smart Redact (Patterns)\n\nBatch-detect em",
+          "Clean Document (Sanitize)\n\nStrip hidden "
+        ],
+        "geomHash": "path:M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5"
+      }
+    ],
+    "iconMismatches": [
+      {
+        "group": "html.dark > body.bg-paper-50.dark:bg-paper-950",
+        "sizes": [
+          "24x28",
+          "14x14",
+          "12x12",
+          "16x16"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "sizes": [
+          "12x12",
+          "16x16",
+          "14x14"
+        ],
+        "strokeWidths": [
+          "2"
+        ]
+      }
+    ],
+    "groupCount": 5
+  },
+  {
+    "stateId": "error_corrupt",
+    "device": "desktop-m",
+    "engine": "chromium",
+    "route": "/editor",
+    "theme": "dark",
+    "textScale": 100,
+    "iconDuplicates": [
+      {
+        "group": "html.dark > body.bg-paper-50.dark:bg-paper-950",
+        "labels": [
+          "Exit to site navigation",
+          "Click for document menu: \"sample_contrac",
+          "Zoom options menu",
+          "Collapse helper dock"
+        ],
+        "geomHash": "path:m6 9 6 6 6-6"
+      },
+      {
+        "group": "html.dark > body.bg-paper-50.dark:bg-paper-950",
+        "labels": [
+          "Help and Shortcuts",
+          "Shortcuts and Help"
+        ],
+        "geomHash": "circle:12|path:M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3|path:M12"
+      },
+      {
+        "group": "html.dark > body.bg-paper-50.dark:bg-paper-950",
+        "labels": [
+          "Ask Clip AI Assistant",
+          "(unlabeled)"
+        ],
+        "geomHash": "path:M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 "
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "labels": [
+          "Select page 1",
+          "Select page 2"
+        ],
+        "geomHash": "rect:3"
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "labels": [
+          "Move page 1 up",
+          "Move page 2 up"
+        ],
+        "geomHash": "path:m18 15-6-6-6 6"
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "labels": [
+          "Move page 1 down",
+          "Move page 2 down"
+        ],
+        "geomHash": "path:m6 9 6 6 6-6"
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "labels": [
+          "Rotate page 1 left",
+          "Rotate page 2 left"
+        ],
+        "geomHash": "path:M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8|path:"
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "labels": [
+          "Rotate page 1 right",
+          "Rotate page 2 right"
+        ],
+        "geomHash": "path:M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8|path:"
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "labels": [
+          "Duplicate page 1",
+          "Duplicate page 2"
+        ],
+        "geomHash": "rect:8|path:M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2"
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "labels": [
+          "Delete page 1",
+          "Delete page 2"
+        ],
+        "geomHash": "path:M3 6h18|path:M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6|path"
+      },
+      {
+        "group": "div.flex.flex-col > main.flex-1.flex > div.flex-1.flex > div.fixed.inset-0",
+        "labels": [
+          "(unlabeled)",
+          "Export"
+        ],
+        "geomHash": "path:M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2"
+      }
+    ],
+    "iconMismatches": [
+      {
+        "group": "html.dark > body.bg-paper-50.dark:bg-paper-950",
+        "sizes": [
+          "24x28",
+          "14x14",
+          "12x12",
+          "16x16"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "sizes": [
+          "12x12",
+          "16x16",
+          "14x14"
+        ],
+        "strokeWidths": [
+          "2"
+        ]
+      }
+    ],
+    "groupCount": 5
+  },
+  {
+    "stateId": "editor_large_1332",
+    "device": "desktop-m",
+    "engine": "chromium",
+    "route": "/editor",
+    "theme": "dark",
+    "textScale": 100,
+    "iconDuplicates": [
+      {
+        "group": "html.dark > body.bg-paper-50.dark:bg-paper-950",
+        "labels": [
+          "Exit to site navigation",
+          "Click for document menu: \"Corporate_Mast",
+          "Zoom options menu"
+        ],
+        "geomHash": "path:m6 9 6 6 6-6"
+      },
+      {
+        "group": "html.dark > body.bg-paper-50.dark:bg-paper-950",
+        "labels": [
+          "Help and Shortcuts",
+          "Shortcuts and Help"
+        ],
+        "geomHash": "circle:12|path:M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3|path:M12"
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "labels": [
+          "Select page 1",
+          "Select page 2",
+          "Select page 3",
+          "Select page 4",
+          "Select page 5",
+          "Select page 6"
+        ],
+        "geomHash": "rect:3"
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "labels": [
+          "Move page 1 up",
+          "Move page 2 up",
+          "Move page 3 up",
+          "Move page 4 up",
+          "Move page 5 up",
+          "Move page 6 up"
+        ],
+        "geomHash": "path:m18 15-6-6-6 6"
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "labels": [
+          "Move page 1 down",
+          "Move page 2 down",
+          "Move page 3 down",
+          "Move page 4 down",
+          "Move page 5 down",
+          "Move page 6 down"
+        ],
+        "geomHash": "path:m6 9 6 6 6-6"
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "labels": [
+          "Rotate page 1 left",
+          "Rotate page 2 left",
+          "Rotate page 3 left",
+          "Rotate page 4 left",
+          "Rotate page 5 left",
+          "Rotate page 6 left"
+        ],
+        "geomHash": "path:M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8|path:"
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "labels": [
+          "Rotate page 1 right",
+          "Rotate page 2 right",
+          "Rotate page 3 right",
+          "Rotate page 4 right",
+          "Rotate page 5 right",
+          "Rotate page 6 right"
+        ],
+        "geomHash": "path:M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8|path:"
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "labels": [
+          "Duplicate page 1",
+          "Duplicate page 2",
+          "Duplicate page 3",
+          "Duplicate page 4",
+          "Duplicate page 5",
+          "Duplicate page 6"
+        ],
+        "geomHash": "rect:8|path:M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2"
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "labels": [
+          "Delete page 1",
+          "Delete page 2",
+          "Delete page 3",
+          "Delete page 4",
+          "Delete page 5",
+          "Delete page 6"
+        ],
+        "geomHash": "path:M3 6h18|path:M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6|path"
+      }
+    ],
+    "iconMismatches": [
+      {
+        "group": "html.dark > body.bg-paper-50.dark:bg-paper-950",
+        "sizes": [
+          "24x28",
+          "14x14",
+          "12x12",
+          "16x16",
+          "26x31"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "sizes": [
+          "12x12",
+          "16x16",
+          "14x14"
+        ],
+        "strokeWidths": [
+          "2"
+        ]
+      }
+    ],
+    "groupCount": 4
+  },
+  {
+    "stateId": "phone_sample_200",
+    "device": "phone-android",
+    "engine": "chromium",
+    "route": "/editor",
+    "theme": "dark",
+    "textScale": 200,
+    "iconDuplicates": [],
+    "iconMismatches": [
+      {
+        "group": "main.flex-1.flex > div.flex-1.flex > div.h-[100dvh].max-h-[100dvh][data=phone-shell] > header.h-12.w-full",
+        "sizes": [
+          "24x28",
+          "28x28",
+          "32x32"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      }
+    ],
+    "groupCount": 3
+  },
+  {
+    "stateId": "phone_export_200",
+    "device": "phone-android",
+    "engine": "chromium",
+    "route": "/editor",
+    "theme": "dark",
+    "textScale": 200,
+    "iconDuplicates": [
+      {
+        "group": "div.flex.flex-col > main.flex-1.flex > div.flex-1.flex > div.fixed.inset-0",
+        "labels": [
+          "(unlabeled)",
+          "Export"
+        ],
+        "geomHash": "path:M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2"
+      }
+    ],
+    "iconMismatches": [
+      {
+        "group": "main.flex-1.flex > div.flex-1.flex > div.h-[100dvh].max-h-[100dvh][data=phone-shell] > header.h-12.w-full",
+        "sizes": [
+          "24x28",
+          "28x28",
+          "32x32"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      },
+      {
+        "group": "div.flex.flex-col > main.flex-1.flex > div.flex-1.flex > div.fixed.inset-0",
+        "sizes": [
+          "38x40",
+          "40x40",
+          "32x32"
+        ],
+        "strokeWidths": [
+          "2"
+        ]
+      }
+    ],
+    "groupCount": 4
+  },
+  {
+    "stateId": "phone_sample_200",
+    "device": "phone-iphone",
+    "engine": "webkit",
+    "route": "/editor",
+    "theme": "dark",
+    "textScale": 200,
+    "iconDuplicates": [],
+    "iconMismatches": [
+      {
+        "group": "main.flex-1.flex > div.flex-1.flex > div.h-[100dvh].max-h-[100dvh][data=phone-shell] > header.h-12.w-full",
+        "sizes": [
+          "24x28",
+          "28x28",
+          "32x32"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      }
+    ],
+    "groupCount": 3
+  },
+  {
+    "stateId": "phone_export_200",
+    "device": "phone-iphone",
+    "engine": "webkit",
+    "route": "/editor",
+    "theme": "dark",
+    "textScale": 200,
+    "iconDuplicates": [
+      {
+        "group": "div.flex.flex-col > main.flex-1.flex > div.flex-1.flex > div.fixed.inset-0",
+        "labels": [
+          "(unlabeled)",
+          "Export"
+        ],
+        "geomHash": "path:M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2"
+      }
+    ],
+    "iconMismatches": [
+      {
+        "group": "main.flex-1.flex > div.flex-1.flex > div.h-[100dvh].max-h-[100dvh][data=phone-shell] > header.h-12.w-full",
+        "sizes": [
+          "24x28",
+          "28x28",
+          "32x32"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      }
+    ],
+    "groupCount": 4
+  },
+  {
+    "stateId": "desktop_topbar_1310",
+    "device": "desktop-1310",
+    "engine": "chromium",
+    "route": "/editor",
+    "theme": "light",
+    "textScale": 100,
+    "iconDuplicates": [
+      {
+        "group": "html > body.bg-paper-50.dark:bg-paper-950",
+        "labels": [
+          "Exit to site navigation",
+          "Click for document menu: \"sample_contrac",
+          "Zoom options menu",
+          "Collapse helper dock"
+        ],
+        "geomHash": "path:m6 9 6 6 6-6"
+      },
+      {
+        "group": "html > body.bg-paper-50.dark:bg-paper-950",
+        "labels": [
+          "Ask Clip AI Assistant",
+          "(unlabeled)"
+        ],
+        "geomHash": "path:M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 "
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "labels": [
+          "Select page 1",
+          "Select page 2"
+        ],
+        "geomHash": "rect:3"
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "labels": [
+          "Move page 1 up",
+          "Move page 2 up"
+        ],
+        "geomHash": "path:m18 15-6-6-6 6"
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "labels": [
+          "Move page 1 down",
+          "Move page 2 down"
+        ],
+        "geomHash": "path:m6 9 6 6 6-6"
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "labels": [
+          "Rotate page 1 left",
+          "Rotate page 2 left"
+        ],
+        "geomHash": "path:M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8|path:"
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "labels": [
+          "Rotate page 1 right",
+          "Rotate page 2 right"
+        ],
+        "geomHash": "path:M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8|path:"
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "labels": [
+          "Duplicate page 1",
+          "Duplicate page 2"
+        ],
+        "geomHash": "rect:8|path:M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2"
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "labels": [
+          "Delete page 1",
+          "Delete page 2"
+        ],
+        "geomHash": "path:M3 6h18|path:M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6|path"
+      }
+    ],
+    "iconMismatches": [
+      {
+        "group": "html > body.bg-paper-50.dark:bg-paper-950",
+        "sizes": [
+          "24x28",
+          "14x14",
+          "12x12",
+          "16x16"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "sizes": [
+          "12x12",
+          "16x16",
+          "14x14"
+        ],
+        "strokeWidths": [
+          "2"
+        ]
+      }
+    ],
+    "groupCount": 4
+  },
+  {
+    "stateId": "desktop_xl_dark",
+    "device": "desktop-xl",
+    "engine": "chromium",
+    "route": "/editor",
+    "theme": "dark",
+    "textScale": 100,
+    "iconDuplicates": [
+      {
+        "group": "html.dark > body.bg-paper-50.dark:bg-paper-950",
+        "labels": [
+          "Exit to site navigation",
+          "Click for document menu: \"sample_contrac",
+          "Zoom options menu",
+          "Collapse helper dock"
+        ],
+        "geomHash": "path:m6 9 6 6 6-6"
+      },
+      {
+        "group": "html.dark > body.bg-paper-50.dark:bg-paper-950",
+        "labels": [
+          "Toggle visual grid organizer",
+          "(unlabeled)"
+        ],
+        "geomHash": "rect:3|rect:14|rect:14|rect:3"
+      },
+      {
+        "group": "html.dark > body.bg-paper-50.dark:bg-paper-950",
+        "labels": [
+          "Help and Shortcuts",
+          "Shortcuts and Help"
+        ],
+        "geomHash": "circle:12|path:M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3|path:M12"
+      },
+      {
+        "group": "html.dark > body.bg-paper-50.dark:bg-paper-950",
+        "labels": [
+          "Ask Clip AI Assistant",
+          "(unlabeled)"
+        ],
+        "geomHash": "path:M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 "
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "labels": [
+          "Select page 1",
+          "Select page 2"
+        ],
+        "geomHash": "rect:3"
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "labels": [
+          "Move page 1 up",
+          "Move page 2 up"
+        ],
+        "geomHash": "path:m18 15-6-6-6 6"
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "labels": [
+          "Move page 1 down",
+          "Move page 2 down"
+        ],
+        "geomHash": "path:m6 9 6 6 6-6"
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "labels": [
+          "Rotate page 1 left",
+          "Rotate page 2 left"
+        ],
+        "geomHash": "path:M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8|path:"
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "labels": [
+          "Rotate page 1 right",
+          "Rotate page 2 right"
+        ],
+        "geomHash": "path:M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8|path:"
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "labels": [
+          "Duplicate page 1",
+          "Duplicate page 2"
+        ],
+        "geomHash": "rect:8|path:M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2"
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "labels": [
+          "Delete page 1",
+          "Delete page 2"
+        ],
+        "geomHash": "path:M3 6h18|path:M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6|path"
+      }
+    ],
+    "iconMismatches": [
+      {
+        "group": "html.dark > body.bg-paper-50.dark:bg-paper-950",
+        "sizes": [
+          "24x28",
+          "14x14",
+          "12x12",
+          "16x16"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "sizes": [
+          "12x12",
+          "16x16",
+          "14x14"
+        ],
+        "strokeWidths": [
+          "2"
+        ]
+      }
+    ],
+    "groupCount": 4
+  },
+  {
+    "stateId": "desktop_forced_colors",
+    "device": "desktop-m",
+    "engine": "chromium",
+    "route": "/editor",
+    "theme": "light",
+    "textScale": 100,
+    "iconDuplicates": [
+      {
+        "group": "html > body.bg-paper-50.dark:bg-paper-950",
+        "labels": [
+          "Exit to site navigation",
+          "Click for document menu: \"sample_contrac",
+          "Zoom options menu",
+          "Collapse helper dock"
+        ],
+        "geomHash": "path:m6 9 6 6 6-6"
+      },
+      {
+        "group": "html > body.bg-paper-50.dark:bg-paper-950",
+        "labels": [
+          "Help and Shortcuts",
+          "Shortcuts and Help"
+        ],
+        "geomHash": "circle:12|path:M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3|path:M12"
+      },
+      {
+        "group": "html > body.bg-paper-50.dark:bg-paper-950",
+        "labels": [
+          "Ask Clip AI Assistant",
+          "(unlabeled)"
+        ],
+        "geomHash": "path:M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 "
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "labels": [
+          "Select page 1",
+          "Select page 2"
+        ],
+        "geomHash": "rect:3"
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "labels": [
+          "Move page 1 up",
+          "Move page 2 up"
+        ],
+        "geomHash": "path:m18 15-6-6-6 6"
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "labels": [
+          "Move page 1 down",
+          "Move page 2 down"
+        ],
+        "geomHash": "path:m6 9 6 6 6-6"
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "labels": [
+          "Rotate page 1 left",
+          "Rotate page 2 left"
+        ],
+        "geomHash": "path:M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8|path:"
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "labels": [
+          "Rotate page 1 right",
+          "Rotate page 2 right"
+        ],
+        "geomHash": "path:M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8|path:"
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "labels": [
+          "Duplicate page 1",
+          "Duplicate page 2"
+        ],
+        "geomHash": "rect:8|path:M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2"
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "labels": [
+          "Delete page 1",
+          "Delete page 2"
+        ],
+        "geomHash": "path:M3 6h18|path:M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6|path"
+      }
+    ],
+    "iconMismatches": [
+      {
+        "group": "html > body.bg-paper-50.dark:bg-paper-950",
+        "sizes": [
+          "24x28",
+          "14x14",
+          "12x12",
+          "16x16"
+        ],
+        "strokeWidths": [
+          "1px",
+          "2"
+        ]
+      },
+      {
+        "group": "div.flex-1.flex > div.flex-1.flex > div.hidden.md:flex[data=thumbnails] > aside.bg-paper-100.dark:bg-paper-900/60",
+        "sizes": [
+          "12x12",
+          "16x16",
+          "14x14"
+        ],
+        "strokeWidths": [
+          "2"
+        ]
+      }
+    ],
+    "groupCount": 4
+  }
+]

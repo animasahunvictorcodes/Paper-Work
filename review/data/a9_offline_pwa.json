@@ -1,0 +1,94 @@
+{
+  "swOnlineStatus": {
+    "supported": true,
+    "hasRegistration": true,
+    "activeScript": "http://localhost:4173/sw.js",
+    "state": "activated",
+    "controller": true,
+    "cacheNames": [
+      "paperwork-v1.1.0",
+      "paperwork-shared-files"
+    ],
+    "cachedCount": 234,
+    "hasCmapsCached": true,
+    "hasStandardFontsCached": true,
+    "hasFontsCached": true,
+    "sampleCachedUrls": [
+      "/",
+      "/index.html",
+      "/editor",
+      "/manifest.json",
+      "/favicon.svg",
+      "/icon-192.png",
+      "/icon-512.png",
+      "/icon-maskable-512.png",
+      "/apple-touch-icon.png",
+      "/fonts/fonts.css",
+      "/fonts/inter-latin.woff2",
+      "/fonts/bricolage-grotesque-latin.woff2",
+      "/fonts/inter-latin-ext.woff2",
+      "/fonts/bricolage-grotesque-latin-ext.woff2",
+      "/assets/Banner-Bz-zkNzb.js",
+      "/assets/Chip-scqyJESE.js",
+      "/assets/Dialog-YKA4I-Jy.js",
+      "/assets/EditorPage-61wa4TZ8.js",
+      "/assets/Stack-C3y901vN.js",
+      "/assets/jszip-hqhRAFm2.js",
+      "/assets/lucide-u2hI_QNX.js",
+      "/pdf.worker.min.mjs",
+      "/assets/router-BaRBhtMc.js",
+      "/assets/searchablePdfService-EezA2Dld.js",
+      "/assets/toastManager-BOVs7hH4.js"
+    ]
+  },
+  "offlineReload": {
+    "offlineEditorOpened": true,
+    "offlineSampleLoaded": true,
+    "offlineExportSucceeded": true,
+    "offlineExportError": null,
+    "failedRequestsDuringOffline": []
+  },
+  "realCorruptUploadSample": "Skip to main content\nPaperWork.\nExit\nUnfold Clip's corner\nMascot Clip is confused\nNotice\nWhat happened: Unable to open file. Why: The document appears damaged or incomplete. What to do: Choose a valid PDF or verify the file source.\nDismiss\nRestore unsaved session: sample_contract.pdf (2 pages)\nRestore session\nDiscard\nUnfold Clip's corner\nMascot Clip is idle\nOpen a PDF.\nChoose PDF\nTry a sample\nScan",
+  "manifestChecklist": {
+    "hasName": true,
+    "hasShortName": true,
+    "hasStartUrl": true,
+    "hasDisplayStandalone": true,
+    "has192Icon": true,
+    "has512Icon": true,
+    "hasMaskableIcon": true,
+    "hasThemeColor": true,
+    "hasBackgroundColor": true,
+    "allIconsReachable": true
+  },
+  "iconChecks": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "purpose": "any",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "purpose": "any",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "purpose": "any",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "src": "/icon-maskable-512.png",
+      "sizes": "512x512",
+      "purpose": "maskable",
+      "ok": true,
+      "status": 200
+    }
+  ]
+}

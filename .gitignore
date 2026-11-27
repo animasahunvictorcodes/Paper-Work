@@ -5,6 +5,10 @@ dist/
 
 # Test & review artifacts
 REVIEW_PACK/
+review/screens/
+review/sheets/
+review/slices/
+docs/ui-audit/screenshots/
 test-results/
 playwright-report/
 *.zip

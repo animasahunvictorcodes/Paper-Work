@@ -1,0 +1,22 @@
+# Agent Execution Notes (`review/AGENT_NOTES.md`)
+
+- **Reviewer Role**: Independent UI/UX reviewer operating read-only on application code. Zero changes were made to Paper Work application UI, CSS, copy, components, or production bundle behavior.
+- **Repo Docs Consulted First**: `README.md`, `docs/UI_GUIDE.md`, `docs/UX_REVIEW.md`, `docs/PROCESSES.md`, `docs/KNOWN_LIMITS.md`, `docs/TYPE_AUDIT.md`, `docs/MOBILE_QA.md`, `docs/MOBILE_ROOT_CAUSES.md`, `docs/RISKS.md`, `docs/type-system/allowlist.json`, `docs/ui-audit/allowlist.json`.
+- **Browser Engines & Viewports**:
+  - Chromium `1243` (`chrome-win64/chrome.exe`) for `desktop-m` (`1366x768`), `desktop-1310` (`1310x800`), `desktop-xl` (`1920x1080`), `phone-android` (`360x800`, DPR 2), `phone-s` (`320x568`), `phone-android-l` (`412x915`), `phone-landscape` (`800x360`), `tablet` (`768x1024`).
+  - **Real WebKit `2359` (`Playwright.exe`)** launched cleanly and ran all `phone-iphone` (`390x844`, DPR 3) captures and programmatic audits (verified `realWebKit: true` in `review/data/capture_notes.json`).
+- **Dev-Only Hook Isolation**:
+  - Hooks live in `src/services/reviewHooks.ts` and are dynamically imported in `src/main.tsx` strictly behind `import.meta.env.VITE_REVIEW === '1'`.
+  - Capture & audit server ran a `VITE_REVIEW=1` local production build (`npm run build` + `vite preview` on `localhost:4173`).
+  - Final production build was rebuilt **without** `VITE_REVIEW=1` (`npm run build`) and verified to contain **0 matches** for `__review`, `reviewHooks`, and `Corporate_Master_Archive_1332` across `dist/assets/*.js`.
+- **Determinism Setup**:
+  - Fixed `Date.now` (`1795708800000`) and seeded Mulberry/LCG `Math.random` in deterministic Playwright init script (`review/scripts/lib/shared.mjs`).
+  - Reduced motion emulated (`reducedMotion: 'reduce'`) plus capture-only CSS tag disabling transitions, animations, and text carets (`caret-color: transparent`).
+  - Verified `Inter Variable` and `Bricolage Grotesque Variable` via `document.fonts.ready` on every captured state (`0` fallback misses reported in `a3_typography.json`).
+- **Artifacts Generated**:
+  - Screenshots: `448` primary viewport PNGs under `review/screens/` (`01`–`404` Tier 1, `405`–`448` Tier 2) plus overlapping (`<= 1400px`, `40px` overlap) tall-page slices under `review/slices/`.
+  - Audits: `review/data/a1_layout.json` through `review/data/a9_offline_pwa.json` (113 states audited, plus 14 CDP CPU-throttled A8 fluidity sessions and real SW A9 offline/install verification) + `review/logs/*.json`.
+  - Note on Quick Actions & Tour Step 2: Initial capture run triggered `reviewHooks.openSheet('quick-actions')` which checked unset `window.__openQuickActions`; updated `review/scripts/capture.mjs` to trigger real `Control+k` (desktop) and Clip avatar tap (phone) and re-captured all Quick Actions screens (`37`, `38`, `63`, `64`, `89`, `90`, `115`, `116`, `141`, `142`, `167`, `168`, `338`, `356`, `374`, `392`).
+- **Key Pre-existing Script Observations**:
+  - Prior to review edits, normal clean `npm run build` ran and emitted `dist/assets/index-*.js` at `488.64 kB` (Vite 1000-byte kB) / `478.94 KB` (MiB/KiB check in `scripts/check-budgets.mjs` reports PASS `< 480 KB`).
+  - Independent vanilla Playwright tests (`localhost:4174`, `4175`, `4176` with **no** `?review=1`, **no** init script overrides) confirmed both React hydration errors `#418`/`#423` and offline `503`/`useMascot` crashes occur on vanilla user sessions.

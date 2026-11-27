@@ -1,0 +1,208 @@
+{
+  "sessions": [
+    {
+      "session": "drag_object_standard_4x",
+      "elapsedMs": 10294,
+      "frameCount": 573,
+      "p50Ms": 16.7,
+      "p95Ms": 17.8,
+      "maxFrameMs": 83.2,
+      "droppedOver20msPct": 4.9,
+      "droppedOver33msPct": 2.4,
+      "longTaskCount": 12,
+      "longestTaskMs": 91,
+      "durationTargetMs": 10000
+    },
+    {
+      "session": "pinch_and_pan_standard_4x",
+      "elapsedMs": 746,
+      "frameCount": 37,
+      "p50Ms": 16.7,
+      "p95Ms": 33.4,
+      "maxFrameMs": 50.1,
+      "droppedOver20msPct": 16.2,
+      "droppedOver33msPct": 2.7,
+      "longTaskCount": 1,
+      "longestTaskMs": 57,
+      "pinchSteps": 12
+    },
+    {
+      "session": "scroll_large_thumbs_standard_4x",
+      "elapsedMs": 1336,
+      "frameCount": 49,
+      "p50Ms": 16.9,
+      "p95Ms": 66.6,
+      "maxFrameMs": 66.8,
+      "droppedOver20msPct": 40.8,
+      "droppedOver33msPct": 22.4,
+      "longTaskCount": 2,
+      "longestTaskMs": 58,
+      "found": true,
+      "finalScrollTop": 4800,
+      "scrollHeight": 139860
+    },
+    {
+      "session": "drag_sheet_standard_4x",
+      "elapsedMs": 1355,
+      "frameCount": 59,
+      "p50Ms": 16.7,
+      "p95Ms": 66.6,
+      "maxFrameMs": 66.7,
+      "droppedOver20msPct": 15.3,
+      "droppedOver33msPct": 15.3,
+      "longTaskCount": 8,
+      "longestTaskMs": 70,
+      "heightBefore": 680,
+      "heightAfterPointerDrag": 320,
+      "heightAfterTap": 680
+    },
+    {
+      "session": "switch_tools_30_standard_4x",
+      "elapsedMs": 40923,
+      "frameCount": 2194,
+      "p50Ms": 16.7,
+      "p95Ms": 16.9,
+      "maxFrameMs": 283.3,
+      "droppedOver20msPct": 2.4,
+      "droppedOver33msPct": 2.1,
+      "longTaskCount": 43,
+      "longestTaskMs": 161,
+      "switches": 30
+    },
+    {
+      "session": "draw_long_stroke_standard_4x",
+      "elapsedMs": 3722,
+      "frameCount": 150,
+      "p50Ms": 16.7,
+      "p95Ms": 50.1,
+      "maxFrameMs": 66.8,
+      "droppedOver20msPct": 27.3,
+      "droppedOver33msPct": 24,
+      "longTaskCount": 31,
+      "longestTaskMs": 65,
+      "points": 40
+    },
+    {
+      "session": "drag_clip_standard_4x",
+      "elapsedMs": 1800,
+      "frameCount": 80,
+      "p50Ms": 16.7,
+      "p95Ms": 50,
+      "maxFrameMs": 50.1,
+      "droppedOver20msPct": 18.8,
+      "droppedOver33msPct": 15,
+      "longTaskCount": 11,
+      "longestTaskMs": 63,
+      "before": {
+        "x": 292,
+        "y": 676
+      },
+      "after": {
+        "x": 12,
+        "y": 520
+      }
+    },
+    {
+      "session": "drag_object_lite_6x",
+      "elapsedMs": 4611,
+      "frameCount": 176,
+      "p50Ms": 16.7,
+      "p95Ms": 99.9,
+      "maxFrameMs": 183.3,
+      "droppedOver20msPct": 16.5,
+      "droppedOver33msPct": 13.6,
+      "longTaskCount": 18,
+      "longestTaskMs": 188,
+      "durationTargetMs": 4000
+    },
+    {
+      "session": "pinch_and_pan_lite_6x",
+      "elapsedMs": 829,
+      "frameCount": 40,
+      "p50Ms": 16.7,
+      "p95Ms": 66.7,
+      "maxFrameMs": 83.4,
+      "droppedOver20msPct": 12.5,
+      "droppedOver33msPct": 7.5,
+      "longTaskCount": 3,
+      "longestTaskMs": 86,
+      "pinchSteps": 12
+    },
+    {
+      "session": "scroll_large_thumbs_lite_6x",
+      "elapsedMs": 1107,
+      "frameCount": 51,
+      "p50Ms": 16.7,
+      "p95Ms": 33.4,
+      "maxFrameMs": 66.6,
+      "droppedOver20msPct": 21.6,
+      "droppedOver33msPct": 3.9,
+      "longTaskCount": 1,
+      "longestTaskMs": 67,
+      "found": true,
+      "finalScrollTop": 4800,
+      "scrollHeight": 139860
+    },
+    {
+      "session": "drag_sheet_lite_6x",
+      "elapsedMs": 1858,
+      "frameCount": 86,
+      "p50Ms": 16.7,
+      "p95Ms": 66.6,
+      "maxFrameMs": 100.1,
+      "droppedOver20msPct": 9.3,
+      "droppedOver33msPct": 9.3,
+      "longTaskCount": 7,
+      "longestTaskMs": 105,
+      "heightBefore": 680,
+      "heightAfterPointerDrag": 320,
+      "heightAfterTap": 680
+    },
+    {
+      "session": "switch_tools_30_lite_6x",
+      "elapsedMs": 43725,
+      "frameCount": 2276,
+      "p50Ms": 16.7,
+      "p95Ms": 16.9,
+      "maxFrameMs": 350,
+      "droppedOver20msPct": 2.8,
+      "droppedOver33msPct": 2.3,
+      "longTaskCount": 47,
+      "longestTaskMs": 349,
+      "switches": 30
+    },
+    {
+      "session": "draw_long_stroke_lite_6x",
+      "elapsedMs": 4544,
+      "frameCount": 167,
+      "p50Ms": 16.7,
+      "p95Ms": 83.4,
+      "maxFrameMs": 100.1,
+      "droppedOver20msPct": 21.6,
+      "droppedOver33msPct": 16.2,
+      "longTaskCount": 25,
+      "longestTaskMs": 111,
+      "points": 40
+    },
+    {
+      "session": "drag_clip_lite_6x",
+      "elapsedMs": 2575,
+      "frameCount": 87,
+      "p50Ms": 16.7,
+      "p95Ms": 100,
+      "maxFrameMs": 116.6,
+      "droppedOver20msPct": 20.7,
+      "droppedOver33msPct": 18.4,
+      "longTaskCount": 15,
+      "longestTaskMs": 117,
+      "before": {
+        "x": 292,
+        "y": 676
+      },
+      "after": {
+        "x": 12,
+        "y": 520
+      }
+    }
+  ]
+}
