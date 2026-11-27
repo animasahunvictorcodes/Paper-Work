@@ -1,0 +1,19 @@
+# Dependencies & build output
+node_modules/
+dist/
+.vite/
+
+# Test & review artifacts
+REVIEW_PACK/
+test-results/
+playwright-report/
+*.zip
+
+# Local scratch & prompt files
+temp_*.txt
+scratch_*.txt
+round*_prompt.txt
+
+# OS & editor files
+.DS_Store
+Thumbs.db

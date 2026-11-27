@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
+    <title>Paper Work - Private, In-Browser PDF Editor</title>
+    <meta name="description" content="Edit, annotate, merge, split, sign, and organize PDFs entirely in your browser. No uploads, no servers, no accounts. Files stay on your device." />
+    
+    <!-- Favicon & Touch Icons -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Paper Work" />
+    
+    <!-- Open Graph & Social -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Paper Work - Private, In-Browser PDF Editor" />
+    <meta property="og:description" content="Edit, annotate, merge, split, sign, and organize PDFs entirely in your browser. Zero server uploads." />
+    <meta property="og:image" content="/og-image.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Paper Work - Private, In-Browser PDF Editor" />
+    <meta name="twitter:description" content="Edit, annotate, merge, split, sign, and organize PDFs entirely in your browser." />
+    
+    <!-- Web App Manifest -->
+    <link rel="manifest" href="/manifest.json" />
+    <meta name="theme-color" content="#c53a27" />
+
+    <!-- Self-hosted Preloaded Critical Fonts (Latin Subsets) -->
+    <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/fonts/fonts.css" />
+
+    <!-- Content Security Policy: Strict zero-egress policy -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self';" />
+
+    <!-- Privacy friendly analytics placeholder (Plausible or similar) -->
+    <!-- <script defer data-domain="paperwork.app" src="https://plausible.io/js/script.js"></script> -->
+  </head>
+  <body class="bg-paper-50 dark:bg-paper-950 text-paper-900 dark:text-paper-100 min-h-screen">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
