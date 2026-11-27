@@ -1,0 +1,118 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: light;
+    --scrollbar-thumb: #d4d4d8;
+    --scrollbar-track: #f4f4f5;
+  }
+
+  :root.dark {
+    color-scheme: dark;
+    --scrollbar-thumb: #3f3f46;
+    --scrollbar-track: #18181b;
+  }
+
+  /* Prevent pull-to-refresh data loss on mobile browsers and clip horizontal overflow */
+  html,
+  body {
+    overscroll-behavior-y: none;
+    overflow-x: clip;
+  }
+
+  /* Paper Work custom scrollbars across all scroll containers */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 3px;
+  }
+
+  body {
+    @apply bg-paper-50 text-paper-900 dark:bg-paper-950 dark:text-paper-100 font-sans antialiased selection:bg-accent/20 selection:text-paper-900 dark:selection:bg-accent/40 dark:selection:text-paper-50;
+    min-height: 100dvh;
+  }
+
+  /* Accessible focus rings */
+  :focus-visible {
+    outline: 2px solid #c53a27;
+    outline-offset: 2px;
+  }
+
+  /* Low-End Lite Mode (Requirement 5.1): disable heavy backdrop filters and text shadows */
+  [data-lite-mode="true"] * {
+    backdrop-filter: none !important;
+    text-shadow: none !important;
+  }
+}
+
+/* Mascot Flip */
+@keyframes mascotFlip {
+  0% { transform: scale(1); }
+  50% { transform: rotate(180deg) scale(1.18); }
+  to { transform: rotate(360deg) scale(1); }
+}
+
+.mascot-flip {
+  animation: mascotFlip 0.75s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Personality Animations */
+@keyframes floatUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: none; }
+}
+
+.animate-float-up { animation: floatUp 0.6s ease-out forwards; }
+.animate-float-up-delay-1 { animation: floatUp 0.6s 0.1s ease-out forwards; opacity: 0; }
+.animate-float-up-delay-2 { animation: floatUp 0.6s 0.2s ease-out forwards; opacity: 0; }
+.animate-float-up-delay-3 { animation: floatUp 0.6s 0.35s ease-out forwards; opacity: 0; }
+.animate-float-up-delay-4 { animation: floatUp 0.6s 0.5s ease-out forwards; opacity: 0; }
+
+/* Print styles */
+@media print {
+  header, footer, nav, .no-print {
+    display: none !important;
+  }
+}
+
+/* Explain Mode & Hover */
+body.clip-explain-active [data-clip-explain] {
+  cursor: help !important;
+}
+
+body.clip-explain-active [data-clip-explain]:hover,
+body.clip-explain-active [data-clip-explain]:focus-visible {
+  outline: 2px dashed #c53a27 !important;
+  outline-offset: 2px !important;
+}
+
+.clip-drop-hover {
+  outline: 2px dashed #c53a27 !important;
+  outline-offset: 3px !important;
+  background-color: rgba(197, 58, 39, 0.06) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  [class*="animate-float-up"] {
+    opacity: 1 !important;
+    animation: none !important;
+  }
+}
+
