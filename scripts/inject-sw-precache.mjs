@@ -31,7 +31,7 @@ export function injectSwPrecache() {
   const appShellSet = new Set([
     '/',
     '/index.html',
-    '/editor',
+    '/editor/index.html',
     '/manifest.json',
     '/favicon.svg',
     '/icon-192.png',

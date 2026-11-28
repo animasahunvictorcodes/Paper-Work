@@ -356,7 +356,7 @@ class PwaShareService {
 
     try {
       const hasActiveCache =
-        typeof caches.has === 'function' ? await caches.has('paperwork-v1.1.0') : true;
+        typeof caches.has === 'function' ? await caches.has('paperwork-v1.1.1') : true;
       const manifest = await this.loadOfflineManifest();
 
       const inspectGroup = async (urls: string[]): Promise<OfflineGroupStatus> => {
@@ -369,7 +369,7 @@ class PwaShareService {
             ready: false,
           };
         }
-        const cache = await caches.open('paperwork-v1.1.0');
+        const cache = await caches.open('paperwork-v1.1.1');
         let cached = 0;
         const missingUrls: string[] = [];
         for (const url of urls) {
@@ -468,7 +468,7 @@ class PwaShareService {
               ...manifest.glyphsAndCmaps,
             ];
 
-      const cache = await caches.open('paperwork-v1.1.0');
+      const cache = await caches.open('paperwork-v1.1.1');
       const canPutViaFetch =
         typeof cache.put === 'function' &&
         typeof window !== 'undefined' &&

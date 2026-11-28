@@ -28,9 +28,10 @@ if (
 if (typeof window !== 'undefined' && 'serviceWorker' in navigator && process.env.NODE_ENV === 'production') {
   window.addEventListener('load', () => {
     navigator.serviceWorker
-      .register('/sw.js')
+      .register('/sw.js', { updateViaCache: 'none' })
       .then((registration) => {
         if (!registration || typeof registration.addEventListener !== 'function') return;
+        registration.update().catch(() => {});
         registration.addEventListener('updatefound', () => {
           const newWorker = registration.installing;
           if (newWorker) {

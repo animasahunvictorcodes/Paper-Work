@@ -889,7 +889,7 @@ export const DiagnosticsPage: React.FC = () => {
               <div className="space-y-1 text-[11px] text-paper-700 dark:text-paper-300">
                 <div><span className="text-paper-500">Controller:</span> {swInfo.controller ? 'Active (controlling page)' : 'None (reloads page)'}</div>
                 <div><span className="text-paper-500">Scope:</span> <code className="text-paper-800 dark:text-paper-200">{swInfo.scope || '/'}</code></div>
-                <div><span className="text-paper-500">Cache Bucket:</span> paperwork-v1.1.0</div>
+                <div><span className="text-paper-500">Cache Bucket:</span> paperwork-v1.1.1</div>
                 <div><span className="text-paper-500">Navigation:</span> Offline shell fallback to /editor</div>
               </div>
             </div>

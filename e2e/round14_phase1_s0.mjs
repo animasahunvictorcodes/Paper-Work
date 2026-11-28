@@ -201,7 +201,7 @@ async function testOfflineWorkflow(browser, profile) {
   const cacheStats = await page.evaluate(async () => {
     const res = await fetch('/offline-manifest.json');
     const manifest = await res.json();
-    const cache = await caches.open('paperwork-v1.1.0');
+    const cache = await caches.open('paperwork-v1.1.1');
     const keys = await cache.keys();
     return {
       totalCached: keys.length,

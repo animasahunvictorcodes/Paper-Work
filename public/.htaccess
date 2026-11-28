@@ -17,13 +17,18 @@ ErrorDocument 404 /404.html
   RewriteCond %{HTTP:X-Forwarded-Proto} !https
   RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
+  # Serve /editor and /editor/ directly without mod_dir 301 redirect (prevents PWA SW ERR_FAILED)
+  RewriteCond %{REQUEST_URI} ^/editor/?$ [NC]
+  RewriteRule ^ editor/index.html [L]
+
   # If requested resource is an existing file, serve it directly
   RewriteCond %{REQUEST_FILENAME} -f
   RewriteRule ^ - [L]
 
-  # If requested resource is an existing directory, serve its index.html directly
+  # If requested resource is an existing directory with index.html, serve it directly without trailing-slash redirect
   RewriteCond %{REQUEST_FILENAME} -d
-  RewriteRule ^ - [L]
+  RewriteCond %{REQUEST_FILENAME}/index.html -f
+  RewriteRule ^(.+?)/?$ $1/index.html [L]
 
   # For the /editor route and its sub-actions, rewrite to editor/index.html
   RewriteCond %{REQUEST_URI} ^/editor(/.*)?$ [NC]
@@ -102,13 +107,6 @@ ErrorDocument 404 /404.html
   Header set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self';"
   Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
 
-  # Service Worker and Web App Manifest: NEVER cache (instant updates)
-  <FilesMatch "^(sw\.js|manifest\.json|manifest\.webmanifest)$">
-    Header set Cache-Control "no-cache, no-store, must-revalidate"
-    Header set Pragma "no-cache"
-    Header set Expires "0"
-  </FilesMatch>
-
   # HTML documents: no-cache, must-revalidate for immediate update discovery
   <FilesMatch "\.(html)$">
     Header set Cache-Control "no-cache, must-revalidate"
@@ -118,5 +116,15 @@ ErrorDocument 404 /404.html
   # Hashed Vite build assets, WebAssembly, and self-hosted fonts: 1 year immutable
   <FilesMatch "\.(js|mjs|css|woff2|woff|wasm)$">
     Header set Cache-Control "max-age=31536000, public, immutable"
+  </FilesMatch>
+
+  # Service Worker and Web App Manifest: NEVER cache (must come AFTER .js rule so sw.js is not marked immutable)
+  <FilesMatch "^(sw\.js|manifest\.json|manifest\.webmanifest)$">
+    <IfModule mod_expires.c>
+      ExpiresActive Off
+    </IfModule>
+    Header set Cache-Control "no-cache, no-store, must-revalidate"
+    Header set Pragma "no-cache"
+    Header set Expires "0"
   </FilesMatch>
 </IfModule>

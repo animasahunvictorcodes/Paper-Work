@@ -143,7 +143,7 @@ describe('Round 13 Phase 4: PWA Installability, Offline Precache & Web Share Tar
       expect(fs.existsSync(swPath)).toBe(true);
       const sw = fs.readFileSync(swPath, 'utf8');
 
-      expect(sw).toContain("const CACHE_NAME = 'paperwork-v1.1.0'");
+      expect(sw).toMatch(/const CACHE_NAME = 'paperwork-v1\.1\.\d+'/);
       expect(sw).toContain("const SHARED_FILES_CACHE = 'paperwork-shared-files'");
       expect(sw).toContain('/pdf.worker.min.mjs');
       expect(sw).toContain('/fonts/fonts.css');

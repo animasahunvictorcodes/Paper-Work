@@ -1,7 +1,7 @@
 // Paper Work - Production Service Worker
 // Offline Precache, Web Share Target Level 2, and Instant Cache Fallback
 
-const CACHE_NAME = 'paperwork-v1.1.0';
+const CACHE_NAME = 'paperwork-v1.1.1';
 const SHARED_FILES_CACHE = 'paperwork-shared-files';
 const OCR_CACHE = 'paperwork-offline-ocr';
 
@@ -9,7 +9,7 @@ const OCR_CACHE = 'paperwork-offline-ocr';
 const PRECACHE_URLS = [
   '/',
   '/index.html',
-  '/editor',
+  '/editor/index.html',
   '/manifest.json',
   '/favicon.svg',
   '/icon-192.png',
@@ -39,7 +39,14 @@ self.addEventListener('install', (event) => {
           try {
             const res = await fetch(url);
             if (res && res.ok) {
-              await cache.put(url, res);
+              const cleanRes = res.redirected
+                ? new Response(await res.arrayBuffer(), {
+                    status: res.status,
+                    statusText: res.statusText,
+                    headers: res.headers,
+                  })
+                : res;
+              await cache.put(url, cleanRes);
             }
           } catch (err) {
             console.warn(`[SW] Pre-cache item failed (non-fatal): ${url}`, err);
@@ -51,10 +58,8 @@ self.addEventListener('install', (event) => {
       );
     })
   );
-  // Auto-activate on first install, but wait for user confirmation on updates
-  if (!self.registration.active) {
-    self.skipWaiting();
-  }
+  // Activate immediately so cache fixes (e.g. purging redirected /editor responses) take effect right away
+  self.skipWaiting();
 });
 
 // User-approved version update: client sends SKIP_WAITING when ready to reload
@@ -209,6 +214,17 @@ self.addEventListener('fetch', (event) => {
       );
     }
 
+    function sanitizeNavigationResponse(res, request) {
+      if (!res || !res.redirected || request.mode !== 'navigate') {
+        return res;
+      }
+      return new Response(res.body, {
+        status: res.status,
+        statusText: res.statusText,
+        headers: res.headers,
+      });
+    }
+
     event.respondWith(
       matchFromCache(event.request, url).then((cachedResponse) => {
         if (cachedResponse) {
@@ -219,7 +235,7 @@ self.addEventListener('fetch', (event) => {
           ) {
             fetch(event.request)
               .then((networkResponse) => {
-                if (networkResponse && networkResponse.status === 200) {
+                if (networkResponse && networkResponse.status === 200 && !networkResponse.redirected) {
                   caches.open(CACHE_NAME).then((cache) => {
                     cache.put(event.request, networkResponse);
                   });
@@ -227,7 +243,7 @@ self.addEventListener('fetch', (event) => {
               })
               .catch(() => {});
           }
-          return cachedResponse;
+          return sanitizeNavigationResponse(cachedResponse, event.request);
         }
 
         // Network fetch with fallback (never fabricate synthetic 503 for app assets)
@@ -256,7 +272,7 @@ self.addEventListener('fetch', (event) => {
           })
           .catch(async () => {
             const retryCached = await matchFromCache(event.request, url);
-            if (retryCached) return retryCached;
+            if (retryCached) return sanitizeNavigationResponse(retryCached, event.request);
 
             // Navigation/HTML offline fallback: serve cached editor/index shell or recovery UI
             if (
@@ -266,15 +282,15 @@ self.addEventListener('fetch', (event) => {
               const opts = { ignoreVary: true, ignoreSearch: true };
               if (url.pathname.startsWith('/editor')) {
                 const cachedEditor =
-                  (await caches.match('/editor', opts)) ||
-                  (await caches.match('/editor/index.html', opts));
-                if (cachedEditor) return cachedEditor;
+                  (await caches.match('/editor/index.html', opts)) ||
+                  (await caches.match('/editor', opts));
+                if (cachedEditor) return sanitizeNavigationResponse(cachedEditor, event.request);
               }
               const cachedRoot =
-                (await caches.match('/editor', opts)) ||
+                (await caches.match('/editor/index.html', opts)) ||
                 (await caches.match('/index.html', opts)) ||
                 (await caches.match('/', opts));
-              if (cachedRoot) return cachedRoot;
+              if (cachedRoot) return sanitizeNavigationResponse(cachedRoot, event.request);
 
               return offlineUpdateRecoveryResponse();
             }
