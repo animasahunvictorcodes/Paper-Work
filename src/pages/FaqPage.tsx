@@ -12,7 +12,7 @@ export const FaqPage: React.FC = () => {
   const faqs = [
     {
       q: 'Is Paper Work completely free to use?',
-      a: 'Yes. Every tool—merging, signing, redacting, compression, OCR/text overlays—is 100% free with no trial periods or watermarks.',
+      a: 'Yes. Every tool (merging, signing, redacting, compression, OCR, and text overlays) is 100% free with no trial periods or watermarks.',
     },
     {
       q: 'Do my files ever touch your servers?',
@@ -28,11 +28,11 @@ export const FaqPage: React.FC = () => {
     },
     {
       q: 'Can I password protect or encrypt my PDF?',
-      a: 'Yes. Paper Work applies standard ISO 32000-1 Revision 3 encryption directly in client memory. You can set a document password and enforce granular permissions (disabling printing, text copying, or modifications). Because there is no central server, there is no backdoor—be sure to remember your password.',
+      a: 'Yes. Paper Work applies standard ISO 32000-1 Revision 3 encryption directly in client memory. You can set a document password and enforce granular permissions (disabling printing, text copying, or modifications). Because there is no central server, there is no backdoor, so be sure to remember your password.',
     },
     {
       q: 'How does PWA installation and mobile file sharing work?',
-      a: 'Paper Work is an installable Progressive Web App (PWA) requiring HTTPS. On Android Chrome, the installed app supports the Web Share Target API Level 2: tap "Share" on any PDF or images in your files app or mail client to send them directly into Paper Work without downloading first. On iPhone, iOS Safari does not support Web Share Target—simply use the prominent "Open PDF" button to select files from the Files app. Note that on iOS, installed Home Screen web apps maintain separate storage from Safari browser tabs.',
+      a: 'Paper Work is an installable Progressive Web App (PWA) requiring HTTPS. On Android Chrome, the installed app supports the Web Share Target API Level 2: tap "Share" on any PDF or images in your files app or mail client to send them directly into Paper Work without downloading first. On iPhone, iOS Safari does not support Web Share Target; simply use the prominent "Open PDF" button to select files from the Files app. Note that on iOS, installed Home Screen web apps maintain separate storage from Safari browser tabs.',
     },
     {
       q: 'Why does Web Share Target require the installed app over HTTPS?',

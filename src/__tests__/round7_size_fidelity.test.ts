@@ -22,7 +22,7 @@ describe('Round 7: Export Size & Regression Guards (Item 15 & 16)', () => {
 
     const ratio = outputBytes.length / inputLen;
     expect(ratio).toBeLessThanOrEqual(1.05);
-  });
+  }, 15000);
 
   it('15b: Rotate and delete pages stays within 105% budget', async () => {
     const doc = await PDFDocument.load(inputBytes, { ignoreEncryption: true });

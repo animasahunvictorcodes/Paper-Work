@@ -10,7 +10,7 @@ import {
 } from '../services/touchFoundation';
 import { frameSampler } from '../services/frameSampler';
 
-describe('Round 13 — Phase 1: On-Device Diagnostics & Touch Foundation', () => {
+describe('Round 13 - Phase 1: On-Device Diagnostics & Touch Foundation', () => {
   beforeEach(() => {
     pointerLogger.clear();
     frameSampler.reset();

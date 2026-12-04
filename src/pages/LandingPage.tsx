@@ -650,8 +650,8 @@ export const LandingPage: React.FC = () => {
 
               {/* Progress notice during file reading */}
               {isFeedingClip && (
-                <div className="w-full text-xs font-sans font-bold text-accent mb-2 px-2 animate-pulse flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-accent animate-ping" />
+                <div className="w-full text-xs font-sans font-semibold text-accent mb-2 px-2 flex items-center gap-1.5">
+                  <span className="w-2 h-2 rounded-full bg-accent" />
                   <span>{feedProgressText}</span>
                 </div>
               )}
@@ -758,8 +758,8 @@ export const LandingPage: React.FC = () => {
           {/* Header + Search */}
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-paper-200 dark:border-paper-800 pb-8">
             <div>
-              <span className="text-xs font-heading font-bold uppercase tracking-widest text-accent">
-                All 14 Tools
+              <span className="text-xs font-heading font-semibold text-accent">
+                All 14 tools
               </span>
               <h2 className="text-3xl sm:text-4xl font-black tracking-tight text-paper-900 dark:text-paper-100 mt-1">
                 Everything in one workspace.
@@ -930,7 +930,7 @@ export const LandingPage: React.FC = () => {
       <section id="section-how-it-works" className="py-20 bg-paper-100 dark:bg-paper-900/60 border-b border-paper-200 dark:border-paper-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-2xl mx-auto mb-16 space-y-2">
-            <span className="text-xs font-heading font-bold uppercase tracking-widest text-accent">
+            <span className="text-xs font-heading font-semibold text-accent">
               How it works
             </span>
             <h2 className="text-3xl sm:text-4xl font-black text-paper-900 dark:text-paper-100">
@@ -951,7 +951,7 @@ export const LandingPage: React.FC = () => {
               {
                 n: '02',
                 title: 'Edit & Sign',
-                body: 'Reorder pages, sign contracts, black out numbers, or compress — all in one continuous session without downloading between steps.',
+                body: 'Reorder pages, sign contracts, black out numbers, or compress in one continuous session without downloading between steps.',
               },
               {
                 n: '03',
@@ -979,8 +979,8 @@ export const LandingPage: React.FC = () => {
       <section id="section-what-you-get" className="py-24 bg-paper-50 dark:bg-paper-950 border-b border-paper-200 dark:border-paper-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-20">
           <div className="text-center max-w-2xl mx-auto space-y-2">
-            <span className="text-xs font-heading font-bold uppercase tracking-widest text-accent">
-              What You Get
+            <span className="text-xs font-heading font-semibold text-accent">
+              What you get
             </span>
             <h2 className="text-3xl sm:text-4xl font-black text-paper-900 dark:text-paper-100">
               Engineered for genuine document work.
@@ -1305,7 +1305,7 @@ export const LandingPage: React.FC = () => {
       <section id="section-faq" className="py-20 bg-paper-100 dark:bg-paper-900/60 border-b border-paper-200 dark:border-paper-800">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
           <div className="space-y-2">
-            <span className="text-xs font-heading font-bold uppercase tracking-widest text-accent">
+            <span className="text-xs font-heading font-semibold text-accent">
               FAQ
             </span>
             <h2 className="text-3xl sm:text-4xl font-black text-paper-900 dark:text-paper-100">
@@ -1362,7 +1362,7 @@ export const LandingPage: React.FC = () => {
             </StampBadge>
           </div>
 
-          <div className="font-sans text-xs uppercase tracking-widest text-paper-500 dark:text-paper-400">
+          <div className="font-sans text-xs text-paper-500 dark:text-paper-400">
             No accounts. No credit card. No nonsense.
           </div>
 

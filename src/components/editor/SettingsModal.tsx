@@ -8,6 +8,14 @@ import { pwaShareService, OfflineStatusReport } from '../../services/pwaShareSer
 import { deviceTierService, PerformanceModePreference } from '../../services/deviceTier';
 import { Mascot } from '../brand/Mascot';
 import {
+  CursorStyle,
+  PaperTone,
+  getCursorStyle,
+  getPaperTone,
+  setCursorStyle as saveCursorStyle,
+  setPaperTone as savePaperTone,
+} from '../../services/personalization';
+import {
   clearAllClipMemory,
   setClipProactivityPreference,
   useClipSituation,
@@ -62,6 +70,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, d
   }, [isOpen, defaultTab]);
 
   const [soundEnabled, setSoundEnabled] = useState(() => sounds.isSoundEnabled());
+  const [cursorStyle, setCursorStyleState] = useState<CursorStyle>(() => getCursorStyle());
+  const [paperTone, setPaperToneState] = useState<PaperTone>(() => getPaperTone());
   const [defaultZoom, setDefaultZoom] = useState(() => {
     try {
       return localStorage.getItem('paperwork_default_zoom') || 'auto';
@@ -528,6 +538,76 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, d
                   <Moon className="w-4 h-4" />
                   <span className="hidden sm:inline">Dark</span>
                 </button>
+              </div>
+            </div>
+
+            {/* 1b. Paper Surface Tone (Light Mode) */}
+            <div className="flex items-center justify-between p-3 rounded-xl bg-paper-100 dark:bg-paper-800/60 border border-paper-200 dark:border-paper-800">
+              <div>
+                <div className="font-bold text-paper-900 dark:text-paper-100">Paper Surface</div>
+                <p className="text-[11px] text-paper-500 mt-0.5">
+                  Customize workspace paper warmth in light mode.
+                </p>
+              </div>
+              <div role="radiogroup" aria-label="Paper surface tone" className="flex items-center gap-1 bg-paper-200 dark:bg-paper-900 p-1 rounded-lg">
+                {([
+                  { id: 'warm', label: 'Warm' },
+                  { id: 'crisp', label: 'Crisp' },
+                  { id: 'sepia', label: 'Sepia' },
+                ] as { id: PaperTone; label: string }[]).map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={paperTone === opt.id}
+                    onClick={() => {
+                      setPaperToneState(opt.id);
+                      savePaperTone(opt.id);
+                    }}
+                    className={`min-h-[36px] px-2.5 py-1 rounded font-bold transition-colors ${
+                      paperTone === opt.id
+                        ? 'bg-white dark:bg-paper-800 text-accent shadow-xs'
+                        : 'text-paper-600 dark:text-paper-400 hover:text-paper-900 dark:hover:text-paper-100'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* 1c. Custom Pointer Cursor (Desktop Mouse) */}
+            <div className="flex items-center justify-between p-3 rounded-xl bg-paper-100 dark:bg-paper-800/60 border border-paper-200 dark:border-paper-800">
+              <div>
+                <div className="font-bold text-paper-900 dark:text-paper-100">Custom Cursor</div>
+                <p className="text-[11px] text-paper-500 mt-0.5">
+                  Smooth desktop pointer companion (disabled on touch &amp; reduced motion).
+                </p>
+              </div>
+              <div role="radiogroup" aria-label="Custom cursor style" className="flex items-center gap-1 bg-paper-200 dark:bg-paper-900 p-1 rounded-lg">
+                {([
+                  { id: 'ring', label: 'Ring' },
+                  { id: 'nib', label: 'Nib' },
+                  { id: 'system', label: 'System' },
+                ] as { id: CursorStyle; label: string }[]).map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={cursorStyle === opt.id}
+                    onClick={() => {
+                      setCursorStyleState(opt.id);
+                      saveCursorStyle(opt.id);
+                    }}
+                    className={`min-h-[36px] px-2.5 py-1 rounded font-bold transition-colors ${
+                      cursorStyle === opt.id
+                        ? 'bg-white dark:bg-paper-800 text-accent shadow-xs'
+                        : 'text-paper-600 dark:text-paper-400 hover:text-paper-900 dark:hover:text-paper-100'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
               </div>
             </div>
 

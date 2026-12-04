@@ -377,7 +377,7 @@ export const DiagnosticsPage: React.FC = () => {
   const copyReport = () => {
     const lines = [
       '======================================================',
-      'PAPER WORK — SYSTEM DIAGNOSTICS & ON-DEVICE AUDIT REPORT',
+      'PAPER WORK: SYSTEM DIAGNOSTICS & ON-DEVICE AUDIT REPORT',
       `Timestamp: ${new Date().toISOString()}`,
       `Origin: ${window.location.origin}`,
       '======================================================',

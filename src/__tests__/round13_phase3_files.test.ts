@@ -4,7 +4,7 @@ import { detectInAppBrowser, BrowserFeatureDetector } from '../services/browserC
 import { PdfExporter } from '../services/pdfExporter';
 import { recentFilesService } from '../services/recentFilesService';
 
-describe('Round 13 Phase 3: Files — Rename, Export, Download, Open', () => {
+describe('Round 13 Phase 3: Files - Rename, Export, Download, Open', () => {
   describe('3.1 Filename Sanitization & Validation (sanitizeFileName)', () => {
     it('strips illegal characters (\\ / : * ? " < > |) and control chars', () => {
       const res = sanitizeFileName('Invoice:2026/11*test?.pdf');

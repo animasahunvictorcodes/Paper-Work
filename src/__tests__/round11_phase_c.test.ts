@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import fs from 'fs';
 import path from 'path';
 
-describe('ROUND 11 — PHASE C: Defects from the Screenshots', () => {
+describe('ROUND 11 - PHASE C: Defects from the Screenshots', () => {
   const contextBarSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/components/phone/PhoneContextBar.tsx'), 'utf8');
   const annotatePanelSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/components/phone/PhoneAnnotatePanel.tsx'), 'utf8');
   const signaturePadSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/components/editor/SignaturePad.tsx'), 'utf8');

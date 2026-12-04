@@ -1172,44 +1172,53 @@ export const useEditorStore = create<EditorState>((set, get) => ({
 
   // Undo / Redo
   pushHistory: () => {
-    const { pages, annotations, historyPast } = get();
+    const { pages, annotations, historyPast, isLargeDocument } = get();
+    const clone = <T,>(val: T): T =>
+      typeof structuredClone === 'function' ? structuredClone(val) : JSON.parse(JSON.stringify(val));
     const snapshot: HistoryState = {
-      pages: JSON.parse(JSON.stringify(pages)),
-      annotations: JSON.parse(JSON.stringify(annotations)),
+      pages: clone(pages),
+      annotations: clone(annotations),
     };
+    const maxHistory = isLargeDocument ? 15 : 35;
     set({
-      historyPast: [...historyPast.slice(-100), snapshot],
+      historyPast: [...historyPast.slice(-maxHistory), snapshot],
       historyFuture: [],
     });
   },
 
   undo: () => {
-    const { historyPast, historyFuture, pages, annotations } = get();
+    const { historyPast, historyFuture, pages, annotations, isLargeDocument } = get();
     if (historyPast.length === 0) return;
 
+    const clone = <T,>(val: T): T =>
+      typeof structuredClone === 'function' ? structuredClone(val) : JSON.parse(JSON.stringify(val));
     const previous = historyPast[historyPast.length - 1];
     const currentSnapshot: HistoryState = {
-      pages: JSON.parse(JSON.stringify(pages)),
-      annotations: JSON.parse(JSON.stringify(annotations)),
+      pages: clone(pages),
+      annotations: clone(annotations),
     };
+    const maxHistory = isLargeDocument ? 15 : 35;
 
     set({
       pages: previous.pages,
       annotations: previous.annotations,
       historyPast: historyPast.slice(0, -1),
-      historyFuture: [currentSnapshot, ...historyFuture],
+      historyFuture: [currentSnapshot, ...historyFuture].slice(0, maxHistory),
     });
   },
 
   redo: () => {
-    const { historyPast, historyFuture, pages, annotations } = get();
+    const { historyPast, historyFuture, pages, annotations, isLargeDocument } = get();
     if (historyFuture.length === 0) return;
 
+    const clone = <T,>(val: T): T =>
+      typeof structuredClone === 'function' ? structuredClone(val) : JSON.parse(JSON.stringify(val));
     const next = historyFuture[0];
     const currentSnapshot: HistoryState = {
-      pages: JSON.parse(JSON.stringify(pages)),
-      annotations: JSON.parse(JSON.stringify(annotations)),
+      pages: clone(pages),
+      annotations: clone(annotations),
     };
+    const maxHistory = isLargeDocument ? 15 : 35;
 
     set({
       pages: next.pages,

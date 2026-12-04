@@ -1,0 +1,6 @@
+/editor /editor/index.html 200
+/editor/* /editor/index.html 200
+/clip-lab /clip-lab/index.html 200
+/diagnostics /diagnostics/index.html 200
+/type-specimen /type-specimen/index.html 200
+/* /index.html 200

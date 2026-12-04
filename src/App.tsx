@@ -14,6 +14,7 @@ import { ThirdPartyLicensesPage } from './pages/ThirdPartyLicensesPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { toolsData } from './data/tools';
 import { Mascot } from './components/brand/Mascot';
+import { CustomCursor } from './components/brand/CustomCursor';
 import { MascotProvider } from './context/MascotContext';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
 
@@ -37,6 +38,7 @@ const DiagnosticsPage = lazy(() =>
 export const App: React.FC = () => {
   return (
     <MascotProvider>
+      <CustomCursor />
       <ErrorBoundary>
         <Routes>
           <Route element={<Layout />}>

@@ -449,7 +449,7 @@ export function initReviewHooks(): void {
         kb.style.fontSize = '12px';
         kb.style.color = '#4b5563';
         kb.style.fontFamily = 'sans-serif';
-        kb.textContent = `[Virtual Keyboard Emulation — ${heightPx}px]`;
+        kb.textContent = `[Virtual Keyboard Emulation: ${heightPx}px]`;
 
         document.documentElement.style.setProperty(
           '--virtual-keyboard-height',

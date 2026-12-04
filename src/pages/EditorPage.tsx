@@ -1932,8 +1932,8 @@ export const EditorPage: React.FC = () => {
 
             <EditorPanelHeader onOpenHelp={() => setHelpOpen(true)} />
 
-            {/* Scrollable Tool Body with subtle scroll shadows (P2.6) */}
-            <div className="flex-1 overflow-y-auto shadow-inner bg-gradient-to-b from-black/[0.02] via-transparent to-black/[0.02] dark:from-white/[0.01] dark:to-white/[0.01]">
+            {/* Scrollable Tool Body */}
+            <div className="flex-1 overflow-y-auto bg-paper-50 dark:bg-paper-900">
               {activeTool === 'sign' && (
                 <div data-clip-target="sign-panel">
                   <SignaturePad />
@@ -2094,8 +2094,8 @@ export const EditorPage: React.FC = () => {
               </div>
               <div className="flex items-center justify-between pt-1 border-t border-paper-200 dark:border-paper-700/60 text-[11px]">
                 <span className="text-paper-500">{pdfBytes ? `${(pdfBytes.length / 1024).toFixed(1)} KB` : ''}</span>
-                <span className="inline-flex items-center gap-1 font-bold text-emerald-600 dark:text-emerald-400">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                <span className="inline-flex items-center gap-1 font-semibold text-emerald-600 dark:text-emerald-400">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                   0 B sent (100% local)
                 </span>
               </div>

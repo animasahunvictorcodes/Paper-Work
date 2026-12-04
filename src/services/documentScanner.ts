@@ -92,46 +92,97 @@ class DocumentScannerService {
       const imgData = sctx.getImageData(0, 0, sw, sh);
       const data = imgData.data;
 
-      // Greyscale luminance and edge thresholding
-      const lum = new Uint8Array(sw * sh);
+      // 1. Greyscale luminance
+      const rawLum = new Float32Array(sw * sh);
       for (let i = 0; i < data.length; i += 4) {
-        lum[i / 4] = (data[i] * 299 + data[i + 1] * 587 + data[i + 2] * 114) / 1000;
+        rawLum[i >> 2] = data[i] * 0.299 + data[i + 1] * 0.587 + data[i + 2] * 0.114;
       }
 
-      // Find extreme bounding points with paper luminance
-      let minX = sw, maxX = 0, minY = sh, maxY = 0;
-      const threshold = 110;
-
-      for (let y = 10; y < sh - 10; y += 4) {
-        for (let x = 10; x < sw - 10; x += 4) {
-          const val = lum[y * sw + x];
-          if (val > threshold) {
-            if (x < minX) minX = x;
-            if (x > maxX) maxX = x;
-            if (y < minY) minY = y;
-            if (y > maxY) maxY = y;
-          }
+      // 2. 3x3 box blur to suppress sensor noise before edge detection
+      const lum = new Float32Array(sw * sh);
+      for (let y = 1; y < sh - 1; y++) {
+        for (let x = 1; x < sw - 1; x++) {
+          const idx = y * sw + x;
+          lum[idx] =
+            (rawLum[idx - sw - 1] + rawLum[idx - sw] + rawLum[idx - sw + 1] +
+             rawLum[idx - 1] + rawLum[idx] + rawLum[idx + 1] +
+             rawLum[idx + sw - 1] + rawLum[idx + sw] + rawLum[idx + sw + 1]) / 9;
         }
       }
 
-      // If a distinct paper shape was detected
-      if (maxX - minX > sw * 0.4 && maxY - minY > sh * 0.4) {
-        return {
-          tl: { x: (minX / sw) * w, y: (minY / sh) * h },
-          tr: { x: (maxX / sw) * w, y: (minY / sh) * h },
-          br: { x: (maxX / sw) * w, y: (maxY / sh) * h },
-          bl: { x: (minX / sw) * w, y: (maxY / sh) * h },
-        };
+      // 3. Sobel gradient magnitude
+      const mag = new Float32Array(sw * sh);
+      let sumMag = 0;
+      let countMag = 0;
+      for (let y = 2; y < sh - 2; y++) {
+        for (let x = 2; x < sw - 2; x++) {
+          const idx = y * sw + x;
+          const gx =
+            -lum[idx - sw - 1] + lum[idx - sw + 1] +
+            -2 * lum[idx - 1] + 2 * lum[idx + 1] +
+            -lum[idx + sw - 1] + lum[idx + sw + 1];
+          const gy =
+            -lum[idx - sw - 1] - 2 * lum[idx - sw] - lum[idx - sw + 1] +
+            lum[idx + sw - 1] + 2 * lum[idx + sw] + lum[idx + sw + 1];
+          const m = Math.abs(gx) + Math.abs(gy);
+          mag[idx] = m;
+          sumMag += m;
+          countMag++;
+        }
       }
-    } catch {}
+
+      const avgMag = sumMag / (countMag || 1);
+      const edgeThresh = Math.max(45, avgMag * 2.2);
+
+      // 4. Find extreme 4 corners (min/max x+y and x-y) among strong edge points
+      const marginX = Math.max(4, Math.round(sw * 0.03));
+      const marginY = Math.max(4, Math.round(sh * 0.03));
+      let tlPt: Point | null = null;
+      let trPt: Point | null = null;
+      let brPt: Point | null = null;
+      let blPt: Point | null = null;
+      let minSum = Infinity;
+      let maxSum = -Infinity;
+      let maxDiff = -Infinity;
+      let minDiff = Infinity;
+
+      for (let y = marginY; y < sh - marginY; y += 2) {
+        for (let x = marginX; x < sw - marginX; x += 2) {
+          if (mag[y * sw + x] < edgeThresh) continue;
+          const s = x + y;
+          const d = x - y;
+          if (s < minSum) { minSum = s; tlPt = { x, y }; }
+          if (s > maxSum) { maxSum = s; brPt = { x, y }; }
+          if (d > maxDiff) { maxDiff = d; trPt = { x, y }; }
+          if (d < minDiff) { minDiff = d; blPt = { x, y }; }
+        }
+      }
+
+      if (tlPt && trPt && brPt && blPt) {
+        // Compute shoelace area to reject degenerate/tiny quads
+        const area = Math.abs(
+          (tlPt.x * trPt.y - trPt.x * tlPt.y) +
+          (trPt.x * brPt.y - brPt.x * trPt.y) +
+          (brPt.x * blPt.y - blPt.x * brPt.y) +
+          (blPt.x * tlPt.y - tlPt.x * blPt.y)
+        ) * 0.5;
+
+        if (area > sw * sh * 0.18) {
+          return {
+            tl: { x: (tlPt.x / sw) * w, y: (tlPt.y / sh) * h },
+            tr: { x: (trPt.x / sw) * w, y: (trPt.y / sh) * h },
+            br: { x: (brPt.x / sw) * w, y: (brPt.y / sh) * h },
+            bl: { x: (blPt.x / sw) * w, y: (blPt.y / sh) * h },
+          };
+        }
+      }
+    } catch {} finally {
+      smallCanvas.width = 0;
+      smallCanvas.height = 0;
+    }
 
     // Clean default: 10% inset rectangle
-    return {
-      tl: { x: w * 0.1, y: h * 0.1 },
-      tr: { x: w * 0.9, y: h * 0.1 },
-      br: { x: w * 0.9, y: h * 0.9 },
-      bl: { x: w * 0.1, y: h * 0.9 },
-    };
+    return defaultQuad;
   }
 
   /**
@@ -252,37 +303,60 @@ class DocumentScannerService {
     const imgData = ctx.getImageData(0, 0, out.width, out.height);
     const d = imgData.data;
 
-    // Filter 1: Clean B&W / Text Crisp (Local adaptive thresholding)
+    // Filter 1: Clean B&W (O(N) integral-image background normalization + soft detail-preserving curve)
     if (filter === 'bw') {
-      const lum = new Uint8Array(out.width * out.height);
+      const W = out.width;
+      const H = out.height;
+      const lum = new Uint8Array(W * H);
       for (let i = 0; i < d.length; i += 4) {
-        lum[i / 4] = (d[i] * 299 + d[i + 1] * 587 + d[i + 2] * 114) / 1000;
+        lum[i >> 2] = (d[i] * 299 + d[i + 1] * 587 + d[i + 2] * 114) / 1000;
       }
 
-      // Fast block average threshold
-      const BLOCK = 16;
-      for (let by = 0; by < out.height; by += BLOCK) {
-        for (let bx = 0; bx < out.width; bx += BLOCK) {
-          let sum = 0;
-          let count = 0;
-          for (let y = by; y < Math.min(out.height, by + BLOCK); y++) {
-            for (let x = bx; x < Math.min(out.width, bx + BLOCK); x++) {
-              sum += lum[y * out.width + x];
-              count++;
-            }
-          }
-          const avg = sum / (count || 1);
-          const thresh = avg * 0.90; // 10% darker than local paper
+      // Build summed-area table for large-window local paper brightness (preserves photos, stamps & shading)
+      const integral = new Float64Array((W + 1) * (H + 1));
+      const stride = W + 1;
+      for (let y = 1; y <= H; y++) {
+        let rowSum = 0;
+        const lumRow = (y - 1) * W;
+        const intRow = y * stride;
+        const prevRow = (y - 1) * stride;
+        for (let x = 1; x <= W; x++) {
+          rowSum += lum[lumRow + x - 1];
+          integral[intRow + x] = integral[prevRow + x] + rowSum;
+        }
+      }
 
-          for (let y = by; y < Math.min(out.height, by + BLOCK); y++) {
-            for (let x = bx; x < Math.min(out.width, bx + BLOCK); x++) {
-              const idx = (y * out.width + x) * 4;
-              const val = lum[y * out.width + x] < thresh ? 24 : 255;
-              d[idx] = val;
-              d[idx + 1] = val;
-              d[idx + 2] = val;
-            }
+      const radius = Math.max(24, Math.round(W / 24));
+      for (let y = 0; y < H; y++) {
+        const y0 = Math.max(0, y - radius);
+        const y1 = Math.min(H - 1, y + radius);
+        const r0 = y0 * stride;
+        const r1 = (y1 + 1) * stride;
+        for (let x = 0; x < W; x++) {
+          const x0 = Math.max(0, x - radius);
+          const x1 = Math.min(W - 1, x + radius);
+          const area = (y1 - y0 + 1) * (x1 - x0 + 1);
+          const localMean =
+            (integral[r1 + x1 + 1] - integral[r0 + x1 + 1] - integral[r1 + x0] + integral[r0 + x0]) /
+            area;
+
+          const p = lum[y * W + x];
+          const paperRef = Math.max(60, localMean);
+          const ratio = p / paperRef;
+
+          let val: number;
+          if (ratio >= 0.93) {
+            val = 255; // Clean white paper background
+          } else {
+            // Smooth contrast curve: crisp dark text while keeping tonal photo/stamp details
+            const norm = Math.max(0, ratio / 0.93);
+            val = Math.round(Math.pow(norm, 1.85) * 235);
           }
+
+          const idx = (y * W + x) * 4;
+          d[idx] = val;
+          d[idx + 1] = val;
+          d[idx + 2] = val;
         }
       }
     }

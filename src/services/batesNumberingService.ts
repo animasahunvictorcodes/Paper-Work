@@ -7,7 +7,7 @@
  * - Flexible page scope (All pages, Skip cover page, Custom range)
  * - Standard PDF font embedding (Helvetica, Courier, Times) with high-contrast legibility pill
  * - Production Bates Index Log generation (CSV format for legal e-discovery records)
- * - 100% vector-level text injection via pdf-lib — zero page rasterization or resolution degradation
+ * - 100% vector-level text injection via pdf-lib (zero page rasterization or resolution degradation)
  */
 
 import { PDFDocument, rgb, StandardFonts, PDFPage, PDFFont, Color } from 'pdf-lib';

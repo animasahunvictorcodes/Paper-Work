@@ -41,12 +41,21 @@ export const ExportModal: React.FC<ExportModalProps> = ({ isOpen, onClose }) => 
     pageNumbers,
     formFieldValues,
     fileName,
+    compressionPreset,
     flattenAnnotationsOnExport,
     setFlattenAnnotationsOnExport,
   } = useEditorStore();
 
   const [step, setStep] = useState<'summary' | 'exporting' | 'result' | 'warning'>('summary');
-  const [qualityPreset, setQualityPreset] = useState<'balanced' | 'strong'>('balanced');
+  const [qualityPreset, setQualityPreset] = useState<'balanced' | 'strong'>(() =>
+    compressionPreset === 'strong' ? 'strong' : 'balanced'
+  );
+
+  useEffect(() => {
+    if (isOpen) {
+      setQualityPreset(compressionPreset === 'strong' ? 'strong' : 'balanced');
+    }
+  }, [isOpen, compressionPreset]);
   const [progressPct, setProgressPct] = useState(0);
   const [progressMessage, setProgressMessage] = useState('Preparing document...');
   const [exportedBytes, setExportedBytes] = useState<Uint8Array | null>(null);

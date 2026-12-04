@@ -37,24 +37,32 @@ if (typeof window !== 'undefined' && 'serviceWorker' in navigator && process.env
           if (newWorker) {
             newWorker.addEventListener('statechange', () => {
               if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
-                // Show non-intrusive update notification
+                // Show non-intrusive update notification using safe DOM APIs
                 const toast = document.createElement('div');
                 toast.id = 'pw-sw-update-toast';
                 toast.className =
                   'fixed bottom-4 right-4 z-[200] bg-paper-900 text-white dark:bg-paper-100 dark:text-paper-900 px-4 py-3 rounded-xl shadow-2xl border border-paper-700 flex items-center gap-3 text-xs font-sans select-none animate-float-up';
-                toast.innerHTML = `
-                  <span>New version available. Reload when ready.</span>
-                  <button id="pw-sw-reload-btn" class="px-2.5 py-1 rounded bg-accent text-white font-bold hover:brightness-110">Reload</button>
-                  <button id="pw-sw-dismiss-btn" class="text-gray-400 hover:text-white dark:hover:text-black">✕</button>
-                `;
-                document.body.appendChild(toast);
 
-                document.getElementById('pw-sw-reload-btn')?.addEventListener('click', () => {
-                  window.location.reload();
-                });
-                document.getElementById('pw-sw-dismiss-btn')?.addEventListener('click', () => {
-                  toast.remove();
-                });
+                const msg = document.createElement('span');
+                msg.textContent = 'New version available. Reload when ready.';
+
+                const reloadBtn = document.createElement('button');
+                reloadBtn.id = 'pw-sw-reload-btn';
+                reloadBtn.type = 'button';
+                reloadBtn.className = 'px-2.5 py-1 rounded bg-accent text-white font-bold hover:brightness-110';
+                reloadBtn.textContent = 'Reload';
+                reloadBtn.addEventListener('click', () => window.location.reload());
+
+                const dismissBtn = document.createElement('button');
+                dismissBtn.id = 'pw-sw-dismiss-btn';
+                dismissBtn.type = 'button';
+                dismissBtn.className = 'text-gray-400 hover:text-white dark:hover:text-black';
+                dismissBtn.setAttribute('aria-label', 'Dismiss update notice');
+                dismissBtn.textContent = '✕';
+                dismissBtn.addEventListener('click', () => toast.remove());
+
+                toast.append(msg, reloadBtn, dismissBtn);
+                document.body.appendChild(toast);
               }
             });
           }

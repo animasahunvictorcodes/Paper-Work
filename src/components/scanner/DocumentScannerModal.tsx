@@ -103,8 +103,10 @@ export const DocumentScannerModal: React.FC<DocumentScannerModalProps> = ({
     const file = e.target.files?.[0];
     if (!file) return;
 
+    const url = URL.createObjectURL(file);
     const img = new Image();
     img.onload = () => {
+      URL.revokeObjectURL(url);
       const canvas = document.createElement('canvas');
       canvas.width = img.naturalWidth;
       canvas.height = img.naturalHeight;
@@ -117,7 +119,8 @@ export const DocumentScannerModal: React.FC<DocumentScannerModalProps> = ({
       stopCamera();
       setStep('crop');
     };
-    img.src = URL.createObjectURL(file);
+    img.onerror = () => URL.revokeObjectURL(url);
+    img.src = url;
   };
 
   // Redraw crop overlay
@@ -280,7 +283,7 @@ export const DocumentScannerModal: React.FC<DocumentScannerModalProps> = ({
     setIsProcessing(true);
     try {
       const blob = await new Promise<Blob>((res) =>
-        filteredCanvas.toBlob((b) => res(b!), 'image/jpeg', 0.92)
+        filteredCanvas.toBlob((b) => res(b!), 'image/jpeg', 0.80)
       );
       const file = new File([blob], `scan_p${scannedImages.length + 1}_${Date.now()}.jpg`, {
         type: 'image/jpeg',

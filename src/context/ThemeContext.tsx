@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
+import { applyPaperToneToDocument, getPaperTone } from '../services/personalization';
 
 type Theme = 'light' | 'dark';
 
@@ -43,6 +44,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     } else {
       root.classList.remove('dark');
     }
+    applyPaperToneToDocument(getPaperTone());
     try {
       localStorage.setItem('pw_theme', theme);
     } catch {

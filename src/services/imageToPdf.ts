@@ -3,13 +3,20 @@ import { PDFDocument } from 'pdf-lib';
 export interface ImageToPdfOptions {
   pageSize?: 'fit' | 'a4' | 'letter';
   margin?: number;
+  maxDimension?: number;
+  jpegQuality?: number;
 }
 
 /**
- * Converts an image File/Blob to a PNG Uint8Array using an offscreen canvas.
- * This guarantees support for WebP, AVIF, BMP, SVG, and other formats that pdf-lib cannot embed directly.
+ * Decodes an image File/Blob via HTMLImageElement + Canvas, optionally downscaling to maxDimension
+ * and encoding as JPEG (on white background) or PNG.
  */
-async function fileToPngBytes(file: File | Blob): Promise<Uint8Array> {
+async function encodeImageViaCanvas(
+  file: File | Blob,
+  mime: 'image/jpeg' | 'image/png',
+  maxDimension: number,
+  quality: number
+): Promise<Uint8Array> {
   const objectUrl = URL.createObjectURL(file);
   try {
     const img = new Image();
@@ -19,15 +26,29 @@ async function fileToPngBytes(file: File | Blob): Promise<Uint8Array> {
       img.src = objectUrl;
     });
 
+    const natW = img.naturalWidth || img.width || 800;
+    const natH = img.naturalHeight || img.height || 600;
+    const scale = Math.min(1, maxDimension / Math.max(natW, natH));
+    const targetW = Math.max(1, Math.round(natW * scale));
+    const targetH = Math.max(1, Math.round(natH * scale));
+
     const canvas = document.createElement('canvas');
-    canvas.width = img.naturalWidth || img.width || 800;
-    canvas.height = img.naturalHeight || img.height || 600;
+    canvas.width = targetW;
+    canvas.height = targetH;
     const ctx = canvas.getContext('2d');
     if (!ctx) throw new Error('Could not get 2D canvas context');
-    ctx.drawImage(img, 0, 0);
+    if (mime === 'image/jpeg') {
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, targetW, targetH);
+    }
+    ctx.drawImage(img, 0, 0, targetW, targetH);
 
-    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
-    if (!blob) throw new Error('Could not serialize canvas to PNG blob');
+    const blob = await new Promise<Blob | null>((resolve) =>
+      canvas.toBlob(resolve, mime, mime === 'image/jpeg' ? quality : undefined)
+    );
+    canvas.width = 0;
+    canvas.height = 0;
+    if (!blob) throw new Error(`Could not serialize canvas to ${mime}`);
 
     const buffer = await blob.arrayBuffer();
     return new Uint8Array(buffer);
@@ -48,7 +69,7 @@ export async function convertImagesToPdf(
     throw new Error('No image files provided');
   }
 
-  const { pageSize = 'fit', margin = 0 } = options;
+  const { pageSize = 'fit', margin = 0, maxDimension = 1600, jpegQuality = 0.80 } = options;
   const pdfDoc = await PDFDocument.create();
 
   for (let i = 0; i < fileArray.length; i++) {
@@ -57,26 +78,33 @@ export async function convertImagesToPdf(
     const rawBytes = new Uint8Array(arrayBuffer);
 
     let embeddedImage;
-    const isPng = file.type === 'image/png' || file.name.toLowerCase().endsWith('.png');
+    const lowerName = file.name.toLowerCase();
+    const isPng = file.type === 'image/png' || lowerName.endsWith('.png');
     const isJpg =
       file.type === 'image/jpeg' ||
       file.type === 'image/jpg' ||
-      file.name.toLowerCase().endsWith('.jpg') ||
-      file.name.toLowerCase().endsWith('.jpeg');
+      lowerName.endsWith('.jpg') ||
+      lowerName.endsWith('.jpeg');
 
     try {
-      if (isPng) {
-        embeddedImage = await pdfDoc.embedPng(rawBytes);
-      } else if (isJpg) {
+      if (isJpg && rawBytes.byteLength <= 220 * 1024) {
         embeddedImage = await pdfDoc.embedJpg(rawBytes);
+      } else if (isPng && rawBytes.byteLength <= 150 * 1024) {
+        embeddedImage = await pdfDoc.embedPng(rawBytes);
       } else {
-        // WebP, AVIF, GIF, etc. -> Convert via Canvas to PNG
-        const pngBytes = await fileToPngBytes(file);
-        embeddedImage = await pdfDoc.embedPng(pngBytes);
+        // Downscale oversized photos/screenshots and re-encode as compact JPEG when smaller
+        const jpgBytes = await encodeImageViaCanvas(file, 'image/jpeg', maxDimension, jpegQuality);
+        if (isJpg && rawBytes.byteLength <= jpgBytes.byteLength) {
+          embeddedImage = await pdfDoc.embedJpg(rawBytes);
+        } else if (isPng && rawBytes.byteLength <= jpgBytes.byteLength) {
+          embeddedImage = await pdfDoc.embedPng(rawBytes);
+        } else {
+          embeddedImage = await pdfDoc.embedJpg(jpgBytes);
+        }
       }
     } catch {
-      // If direct embed fails (e.g. invalid color space or corrupt header), fallback to Canvas
-      const pngBytes = await fileToPngBytes(file);
+      // Fallback: if direct embed or JPEG encoding fails, try PNG via Canvas
+      const pngBytes = await encodeImageViaCanvas(file, 'image/png', maxDimension, 1);
       embeddedImage = await pdfDoc.embedPng(pngBytes);
     }
 
@@ -89,6 +117,15 @@ export async function convertImagesToPdf(
     } else if (pageSize === 'letter') {
       pWidth = 612;
       pHeight = 792;
+    } else {
+      // Normalize large pixel dimensions to standard PDF page bounds (<= 842pt longest side)
+      const maxPt = 842;
+      const maxSide = Math.max(pWidth, pHeight);
+      if (maxSide > maxPt) {
+        const ptScale = maxPt / maxSide;
+        pWidth = Math.round(pWidth * ptScale * 100) / 100;
+        pHeight = Math.round(pHeight * ptScale * 100) / 100;
+      }
     }
 
     const newPage = pdfDoc.addPage([pWidth, pHeight]);

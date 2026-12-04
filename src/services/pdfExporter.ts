@@ -1,4 +1,4 @@
-import { PDFDocument, rgb, degrees, PDFPage, PDFName } from 'pdf-lib';
+import { PDFDocument, rgb, degrees, PDFPage, PDFName, PDFRawStream } from 'pdf-lib';
 import { PageItem, Annotation, WatermarkConfig, PageNumberConfig } from '../store/editorStore';
 import * as pdfjsLib from 'pdfjs-dist';
 import { yieldToMain } from './yieldToMain';
@@ -344,6 +344,11 @@ export class PdfExporter {
     // -------------------------------------------------------------
     // PHASE 4: SERIALIZATION & OBJECT STREAMS (Item A.2)
     // -------------------------------------------------------------
+    if (compressionPreset === 'balanced' && typeof document !== 'undefined') {
+      reportProgress(74, totalPages, totalPages, 'Compressing embedded images...');
+      await this.recompressEmbeddedImages(targetDoc, 1400, 0.76);
+    }
+
     reportProgress(78, totalPages, totalPages, 'Optimizing and compressing file...');
     const tSerStart = performance.now();
 
@@ -468,8 +473,10 @@ export class PdfExporter {
     const page = await pdfDoc.getPage(pageNumber);
 
     const effectiveRotation = (page.rotate + rotation) % 360;
-    // 150 DPI (approx 2.08 scale relative to standard 72 DPI PDF coordinates)
-    const scale = 150 / 72;
+    // 150 DPI (approx 2.08 scale relative to standard 72 DPI PDF coordinates), capped to prevent huge-page inflation
+    const baseViewport = page.getViewport({ scale: 1, rotation: effectiveRotation });
+    const maxPx = quality <= 0.70 ? 1400 : 1800;
+    const scale = Math.min(150 / 72, maxPx / Math.max(1, baseViewport.width, baseViewport.height));
     const viewport = page.getViewport({ scale, rotation: effectiveRotation });
 
     const canvas = document.createElement('canvas');
@@ -517,6 +524,78 @@ export class PdfExporter {
         quality
       );
     });
+  }
+
+  private static async recompressEmbeddedImages(
+    doc: PDFDocument,
+    maxDimension: number,
+    quality: number
+  ): Promise<void> {
+    if (typeof document === 'undefined' || typeof Image === 'undefined') return;
+    try {
+      const indirectObjects = doc.context.enumerateIndirectObjects();
+      for (const [ref, obj] of indirectObjects) {
+        if (!(obj instanceof PDFRawStream)) continue;
+        const subtype = obj.dict.get(PDFName.of('Subtype'))?.toString();
+        if (subtype !== '/Image') continue;
+        const filter = obj.dict.get(PDFName.of('Filter'))?.toString();
+        if (filter !== '/DCTDecode') continue;
+        // Skip small images and images with soft masks (alpha) to preserve transparency
+        if (obj.dict.has(PDFName.of('SMask')) || obj.dict.has(PDFName.of('Mask'))) continue;
+        const rawBytes = obj.getContents();
+        if (rawBytes.byteLength < 60_000) continue;
+
+        const blobUrl = URL.createObjectURL(new Blob([new Uint8Array(rawBytes)], { type: 'image/jpeg' }));
+        try {
+          const img = new Image();
+          await new Promise<void>((resolve, reject) => {
+            img.onload = () => resolve();
+            img.onerror = () => reject(new Error('Image decode failed'));
+            img.src = blobUrl;
+          });
+          const natW = img.naturalWidth || img.width;
+          const natH = img.naturalHeight || img.height;
+          if (!natW || !natH) continue;
+
+          const scale = Math.min(1, maxDimension / Math.max(natW, natH));
+          const targetW = Math.max(1, Math.round(natW * scale));
+          const targetH = Math.max(1, Math.round(natH * scale));
+          const canvas = document.createElement('canvas');
+          canvas.width = targetW;
+          canvas.height = targetH;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) continue;
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, targetW, targetH);
+          ctx.drawImage(img, 0, 0, targetW, targetH);
+
+          const jpgBlob = await new Promise<Blob | null>((resolve) =>
+            canvas.toBlob(resolve, 'image/jpeg', quality)
+          );
+          canvas.width = 0;
+          canvas.height = 0;
+          if (!jpgBlob) continue;
+          const newBytes = new Uint8Array(await jpgBlob.arrayBuffer());
+          if (newBytes.byteLength < rawBytes.byteLength * 0.88) {
+            const newDict = obj.dict.clone(doc.context);
+            newDict.set(PDFName.of('Width'), doc.context.obj(targetW));
+            newDict.set(PDFName.of('Height'), doc.context.obj(targetH));
+            newDict.set(PDFName.of('ColorSpace'), PDFName.of('DeviceRGB'));
+            newDict.set(PDFName.of('BitsPerComponent'), doc.context.obj(8));
+            newDict.set(PDFName.of('Filter'), PDFName.of('DCTDecode'));
+            newDict.set(PDFName.of('Length'), doc.context.obj(newBytes.byteLength));
+            newDict.delete(PDFName.of('DecodeParms'));
+            doc.context.assign(ref, PDFRawStream.of(newDict, newBytes));
+          }
+        } catch {
+          // Ignore individual image decode failures safely
+        } finally {
+          URL.revokeObjectURL(blobUrl);
+        }
+      }
+    } catch (err) {
+      console.warn('[PdfExporter] Balanced image recompression warning:', err);
+    }
   }
 
   private static async applyAnnotations(

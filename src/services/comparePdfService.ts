@@ -8,7 +8,7 @@
  * - Detailed change summary statistics
  * - Comprehensive PDF comparison report generation via pdf-lib
  *
- * 100% on-device processing — no external requests or server uploads.
+ * 100% on-device processing: no external requests or server uploads.
  */
 
 import { PDFDocument, rgb, StandardFonts } from 'pdf-lib';
@@ -296,7 +296,7 @@ export class ComparePdfService {
       color: rgb(0.12, 0.14, 0.18),
     });
 
-    page.drawText('PAPER WORK — PDF COMPARISON AUDIT REPORT', {
+    page.drawText('PAPER WORK: PDF COMPARISON AUDIT REPORT', {
       x: 48,
       y: height - 60,
       size: 14,

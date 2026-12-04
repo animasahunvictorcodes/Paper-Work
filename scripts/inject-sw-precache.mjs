@@ -105,14 +105,14 @@ export function injectSwPrecache() {
     glyphsAndCmapsSet.add(`/${rel}`);
   }
 
-  // 5. Prerendered HTML pages (excluding app-only skeletons already covered or adding route shells)
+  // 5. Prerendered HTML pages (precache /editor/index.html directly to avoid 301 trailing-slash redirects)
   if (fs.existsSync(path.join(distDir, 'editor', 'index.html'))) {
-    appShellSet.add('/editor');
     appShellSet.add('/editor/index.html');
   }
 
   const offlineManifest = {
-    version: '1.1.0',
+    version: '1.1.1',
+    cacheName: 'paperwork-v1.1.1',
     appShell: Array.from(appShellSet),
     pdfjs: Array.from(pdfjsSet),
     fonts: Array.from(fontsSet),
