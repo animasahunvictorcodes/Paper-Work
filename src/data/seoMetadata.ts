@@ -1,6 +1,8 @@
 import { toolsData } from './tools';
 
-export const BASE_URL = 'https://paperwork.app';
+export const BASE_URL =
+  (typeof process !== 'undefined' && process.env?.VITE_SITE_URL) ||
+  'https://paper-work.indianibhoi.workers.dev';
 
 export interface PageSeo {
   title: string;
