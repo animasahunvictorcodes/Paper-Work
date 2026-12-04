@@ -303,16 +303,31 @@ class DocumentScannerService {
     const imgData = ctx.getImageData(0, 0, out.width, out.height);
     const d = imgData.data;
 
-    // Filter 1: Clean B&W (O(N) integral-image background normalization + soft detail-preserving curve)
+    // Filter 1: Clean B&W (Detail-preserving integral-image paper normalization + gentle edge clarity)
     if (filter === 'bw') {
       const W = out.width;
       const H = out.height;
       const lum = new Uint8Array(W * H);
+      const hist = new Int32Array(256);
       for (let i = 0; i < d.length; i += 4) {
-        lum[i >> 2] = (d[i] * 299 + d[i + 1] * 587 + d[i + 2] * 114) / 1000;
+        const l = Math.round((d[i] * 299 + d[i + 1] * 587 + d[i + 2] * 114) / 1000);
+        lum[i >> 2] = l;
+        hist[l]++;
       }
 
-      // Build summed-area table for large-window local paper brightness (preserves photos, stamps & shading)
+      // Estimate 90th-percentile global paper white so dark logos/photos don't hollow out
+      const target90 = Math.floor(W * H * 0.9);
+      let cum = 0;
+      let globalPaper = 220;
+      for (let v = 0; v < 256; v++) {
+        cum += hist[v];
+        if (cum >= target90) {
+          globalPaper = Math.max(130, v);
+          break;
+        }
+      }
+
+      // Build summed-area table for local paper illumination
       const integral = new Float64Array((W + 1) * (H + 1));
       const stride = W + 1;
       for (let y = 1; y <= H; y++) {
@@ -327,6 +342,7 @@ class DocumentScannerService {
       }
 
       const radius = Math.max(24, Math.round(W / 24));
+      const minPaperRef = globalPaper * 0.72;
       for (let y = 0; y < H; y++) {
         const y0 = Math.max(0, y - radius);
         const y1 = Math.min(H - 1, y + radius);
@@ -341,16 +357,23 @@ class DocumentScannerService {
             area;
 
           const p = lum[y * W + x];
-          const paperRef = Math.max(60, localMean);
+          const paperRef = Math.max(minPaperRef, localMean);
           const ratio = p / paperRef;
 
           let val: number;
-          if (ratio >= 0.93) {
-            val = 255; // Clean white paper background
+          if (ratio >= 0.975 && p >= 120) {
+            val = 255; // Clean white paper background without erasing faint pencil/lines
           } else {
-            // Smooth contrast curve: crisp dark text while keeping tonal photo/stamp details
-            const norm = Math.max(0, ratio / 0.93);
-            val = Math.round(Math.pow(norm, 1.85) * 235);
+            // Light 4-neighbor high-pass detail boost for crisp small text & thin borders
+            const pL = x > 0 ? lum[y * W + x - 1] : p;
+            const pR = x < W - 1 ? lum[y * W + x + 1] : p;
+            const pU = y > 0 ? lum[(y - 1) * W + x] : p;
+            const pD = y < H - 1 ? lum[(y + 1) * W + x] : p;
+            const detail = p - (pL + pR + pU + pD) * 0.25;
+
+            const norm = Math.max(0, Math.min(1, ratio / 0.975));
+            const curved = Math.pow(norm, 1.35) * 242;
+            val = Math.max(0, Math.min(255, Math.round(curved + detail * 0.45)));
           }
 
           const idx = (y * W + x) * 4;

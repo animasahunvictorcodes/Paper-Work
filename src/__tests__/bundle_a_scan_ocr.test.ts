@@ -23,13 +23,22 @@ function createMockCanvas(width: number, height: number): HTMLCanvasElement {
         }
       }
     },
-    drawImage: () => {},
+    drawImage: (src: any) => {
+      const srcData = src?.getContext?.('2d')?.getImageData?.(0, 0, src.width, src.height)?.data;
+      if (srcData && srcData.length === pixelData.length) {
+        pixelData.set(srcData);
+      }
+    },
     getImageData: (_sx: number, _sy: number, sw: number, sh: number) => ({
       data: pixelData,
       width: sw,
       height: sh,
     }),
-    putImageData: () => {},
+    putImageData: (imgData: any) => {
+      if (imgData?.data && imgData.data.length === pixelData.length) {
+        pixelData.set(imgData.data);
+      }
+    },
     save: () => {},
     restore: () => {},
     beginPath: () => {},
@@ -119,6 +128,36 @@ describe('Bundle A1: Document Scanner (Corner Detection & Perspective Rectificat
 
     const origCanvas = documentScanner.applyFilter(warped, 'original');
     expect(origCanvas).toBe(warped);
+  });
+
+  it('preserves faint pencil, stamp, and logo details in B&W filter without washing them out to white', () => {
+    const detailCanvas = createMockCanvas(800, 1000);
+    const data = (detailCanvas.getContext('2d') as any).getImageData(0, 0, 800, 1000).data;
+    // Simulate uneven warm paper background (lum ~ 225)
+    for (let i = 0; i < data.length; i += 4) {
+      data[i] = 225;
+      data[i + 1] = 225;
+      data[i + 2] = 225;
+      data[i + 3] = 255;
+    }
+    // Draw a faint pencil/border stroke (lum = 185) across rows y = 500..502
+    for (let y = 500; y <= 502; y++) {
+      for (let x = 100; x < 700; x++) {
+        const idx = (y * 800 + x) * 4;
+        data[idx] = 185;
+        data[idx + 1] = 185;
+        data[idx + 2] = 185;
+      }
+    }
+
+    const bw = documentScanner.applyFilter(detailCanvas, 'bw');
+    const outData = (bw.getContext('2d') as any).getImageData(0, 0, 800, 1000).data;
+    // Faint stroke must remain visibly darker than white paper (not washed out to 255)
+    const strokeVal = outData[(501 * 800 + 400) * 4];
+    expect(strokeVal).toBeLessThan(230);
+    // Clean background far from stroke becomes pure white paper (255)
+    const bgVal = outData[(100 * 800 + 100) * 4];
+    expect(bgVal).toBe(255);
   });
 
   it('assembles multiple captured scanned pages into a single multi-page PDF', async () => {
