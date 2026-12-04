@@ -7,7 +7,7 @@ import { searchablePdfService } from '../services/searchablePdfService';
 import { convertImagesToPdf } from '../services/imageToPdf';
 
 function createMockCanvas(width: number, height: number): HTMLCanvasElement {
-  const pixelData = new Uint8ClampedArray(width * height * 4);
+  let pixelData = new Uint8ClampedArray(width * height * 4);
   pixelData.fill(255); // White background by default
   const ctx = {
     fillStyle: '#000000',
@@ -29,13 +29,21 @@ function createMockCanvas(width: number, height: number): HTMLCanvasElement {
         pixelData.set(srcData);
       }
     },
+    createImageData: (w: number, h: number) => ({
+      data: new Uint8ClampedArray(w * h * 4),
+      width: w,
+      height: h,
+    }),
     getImageData: (_sx: number, _sy: number, sw: number, sh: number) => ({
       data: pixelData,
       width: sw,
       height: sh,
     }),
     putImageData: (imgData: any) => {
-      if (imgData?.data && imgData.data.length === pixelData.length) {
+      if (imgData?.data) {
+        if (imgData.data.length !== pixelData.length) {
+          pixelData = new Uint8ClampedArray(imgData.data.length);
+        }
         pixelData.set(imgData.data);
       }
     },
@@ -111,6 +119,13 @@ describe('Bundle A1: Document Scanner (Corner Detection & Perspective Rectificat
     expect(warped).toBeDefined();
     expect(warped.width).toBeGreaterThanOrEqual(800);
     expect(warped.height).toBeGreaterThan(warped.width); // Portrait A4 orientation
+
+    // Verify seamless warp: interior paper pixels have zero triangle-clip seam lines
+    const warpedData = (warped.getContext('2d') as any).getImageData(0, 0, warped.width, warped.height).data;
+    const midY = Math.floor(warped.height / 2);
+    for (let x = 20; x < warped.width - 20; x += 17) {
+      expect(warpedData[(midY * warped.width + x) * 4]).toBeGreaterThan(240);
+    }
   });
 
   it('applies document enhancement filters (B&W adaptive, Grayscale, Color, Original)', () => {

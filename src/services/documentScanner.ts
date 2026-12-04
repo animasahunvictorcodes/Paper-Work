@@ -186,7 +186,8 @@ class DocumentScannerService {
   }
 
   /**
-   * Planar Perspective Warp: Transforms an arbitrary quadrilateral into a rectangular sheet
+   * Planar Perspective Warp: Exact 3x3 homography + bilinear ImageData resampling
+   * (eliminates all triangle-clip anti-aliasing seam lines across the scanned page).
    */
   warpPerspective(
     sourceCanvas: HTMLCanvasElement,
@@ -203,89 +204,99 @@ class DocumentScannerService {
     const destCanvas = document.createElement('canvas');
     destCanvas.width = outWidth;
     destCanvas.height = outHeight;
-    const ctx = destCanvas.getContext('2d')!;
+    const ctx = destCanvas.getContext('2d', { willReadFrequently: true })!;
 
-    // Triangular mesh subdivision (12x12 grid) for smooth, accurate homography
-    const GRID_SIZE = 12;
+    const srcW = sourceCanvas.width;
+    const srcH = sourceCanvas.height;
+    const srcCtx = sourceCanvas.getContext('2d', { willReadFrequently: true });
+    if (!srcCtx || srcW <= 0 || srcH <= 0) {
+      return destCanvas;
+    }
 
-    for (let gy = 0; gy < GRID_SIZE; gy++) {
-      for (let gx = 0; gx < GRID_SIZE; gx++) {
-        const u0 = gx / GRID_SIZE;
-        const v0 = gy / GRID_SIZE;
-        const u1 = (gx + 1) / GRID_SIZE;
-        const v1 = (gy + 1) / GRID_SIZE;
+    const srcData = srcCtx.getImageData(0, 0, srcW, srcH).data;
+    const destImg = ctx.createImageData(outWidth, outHeight);
+    const dst = destImg.data;
 
-        // Destination coords
-        const dx0 = u0 * outWidth;
-        const dy0 = v0 * outHeight;
-        const dx1 = u1 * outWidth;
-        const dy1 = v1 * outHeight;
+    // Closed-form projective mapping from unit square (u, v) to quad (tl, tr, br, bl)
+    const x0 = quad.tl.x, y0 = quad.tl.y;
+    const x1 = quad.tr.x, y1 = quad.tr.y;
+    const x2 = quad.br.x, y2 = quad.br.y;
+    const x3 = quad.bl.x, y3 = quad.bl.y;
 
-        // Source bilinear interpolation coords
-        const p00 = this.interpolateQuad(quad, u0, v0);
-        const p10 = this.interpolateQuad(quad, u1, v0);
-        const p01 = this.interpolateQuad(quad, u0, v1);
-        const p11 = this.interpolateQuad(quad, u1, v1);
+    const dx1 = x1 - x2;
+    const dx2 = x3 - x2;
+    const dx3 = x0 - x1 + x2 - x3;
+    const dy1 = y1 - y2;
+    const dy2 = y3 - y2;
+    const dy3 = y0 - y1 + y2 - y3;
 
-        // Render Triangle 1: (p00, p10, p01) -> (d00, d10, d01)
-        this.renderTriangle(ctx, sourceCanvas, p00, p10, p01, dx0, dy0, dx1, dy0, dx0, dy1);
+    let a: number, b: number, c: number, d: number, e: number, f: number, g = 0, h = 0;
+    const det = dx1 * dy2 - dx2 * dy1;
+    if (Math.abs(dx3) < 1e-6 && Math.abs(dy3) < 1e-6 || Math.abs(det) < 1e-6) {
+      a = x1 - x0;
+      b = x2 - x1;
+      c = x0;
+      d = y1 - y0;
+      e = y2 - y1;
+      f = y0;
+    } else {
+      g = (dx3 * dy2 - dx2 * dy3) / det;
+      h = (dx1 * dy3 - dx3 * dy1) / det;
+      a = x1 - x0 + g * x1;
+      b = x3 - x0 + h * x3;
+      c = x0;
+      d = y1 - y0 + g * y1;
+      e = y3 - y0 + h * y3;
+      f = y0;
+    }
 
-        // Render Triangle 2: (p10, p11, p01) -> (d10, d11, d01)
-        this.renderTriangle(ctx, sourceCanvas, p10, p11, p01, dx1, dy0, dx1, dy1, dx0, dy1);
+    const invW = 1 / Math.max(1, outWidth - 1);
+    const invH = 1 / Math.max(1, outHeight - 1);
+    const maxSx = srcW - 1;
+    const maxSy = srcH - 1;
+
+    for (let y = 0; y < outHeight; y++) {
+      const v = y * invH;
+      const bvPlusC = b * v + c;
+      const evPlusF = e * v + f;
+      const hvPlus1 = h * v + 1;
+      let dstOff = y * outWidth * 4;
+
+      for (let x = 0; x < outWidth; x++) {
+        const u = x * invW;
+        const w = g * u + hvPlus1;
+        const sx = Math.max(0, Math.min(maxSx, (a * u + bvPlusC) / w));
+        const sy = Math.max(0, Math.min(maxSy, (d * u + evPlusF) / w));
+
+        const xL = sx | 0;
+        const yT = sy | 0;
+        const xR = xL < maxSx ? xL + 1 : maxSx;
+        const yB = yT < maxSy ? yT + 1 : maxSy;
+        const fx = sx - xL;
+        const fy = sy - yT;
+        const ifx = 1 - fx;
+        const ify = 1 - fy;
+
+        const w00 = ifx * ify;
+        const w10 = fx * ify;
+        const w01 = ifx * fy;
+        const w11 = fx * fy;
+
+        const i00 = (yT * srcW + xL) * 4;
+        const i10 = (yT * srcW + xR) * 4;
+        const i01 = (yB * srcW + xL) * 4;
+        const i11 = (yB * srcW + xR) * 4;
+
+        dst[dstOff]     = (srcData[i00]     * w00 + srcData[i10]     * w10 + srcData[i01]     * w01 + srcData[i11]     * w11 + 0.5) | 0;
+        dst[dstOff + 1] = (srcData[i00 + 1] * w00 + srcData[i10 + 1] * w10 + srcData[i01 + 1] * w01 + srcData[i11 + 1] * w11 + 0.5) | 0;
+        dst[dstOff + 2] = (srcData[i00 + 2] * w00 + srcData[i10 + 2] * w10 + srcData[i01 + 2] * w01 + srcData[i11 + 2] * w11 + 0.5) | 0;
+        dst[dstOff + 3] = 255;
+        dstOff += 4;
       }
     }
 
+    ctx.putImageData(destImg, 0, 0);
     return destCanvas;
-  }
-
-  private interpolateQuad(q: Quad, u: number, v: number): Point {
-    const topX = q.tl.x + (q.tr.x - q.tl.x) * u;
-    const topY = q.tl.y + (q.tr.y - q.tl.y) * u;
-    const botX = q.bl.x + (q.br.x - q.bl.x) * u;
-    const botY = q.bl.y + (q.br.y - q.bl.y) * u;
-
-    return {
-      x: topX + (botX - topX) * v,
-      y: topY + (botY - topY) * v,
-    };
-  }
-
-  private renderTriangle(
-    ctx: CanvasRenderingContext2D,
-    img: HTMLCanvasElement,
-    s0: Point,
-    s1: Point,
-    s2: Point,
-    d0x: number,
-    d0y: number,
-    d1x: number,
-    d1y: number,
-    d2x: number,
-    d2y: number
-  ) {
-    ctx.save();
-    ctx.beginPath();
-    ctx.moveTo(d0x, d0y);
-    ctx.lineTo(d1x, d1y);
-    ctx.lineTo(d2x, d2y);
-    ctx.closePath();
-    ctx.clip();
-
-    // Affine transform matrix solving mapping from source triangle to dest triangle
-    const den = (s0.x - s2.x) * (s1.y - s2.y) - (s1.x - s2.x) * (s0.y - s2.y);
-    if (Math.abs(den) > 0.0001) {
-      const a = ((d0x - d2x) * (s1.y - s2.y) - (d1x - d2x) * (s0.y - s2.y)) / den;
-      const b = ((d1x - d2x) * (s0.x - s2.x) - (d0x - d2x) * (s1.x - s2.x)) / den;
-      const c = ((d0y - d2y) * (s1.y - s2.y) - (d1y - d2y) * (s0.y - s2.y)) / den;
-      const d = ((d1y - d2y) * (s0.x - s2.x) - (d0y - d2y) * (s1.x - s2.x)) / den;
-      const e = d0x - a * s0.x - b * s0.y;
-      const f = d0y - c * s0.x - d * s0.y;
-
-      ctx.transform(a, c, b, d, e, f);
-      ctx.drawImage(img, 0, 0);
-    }
-
-    ctx.restore();
   }
 
   /**
