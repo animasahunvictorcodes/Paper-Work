@@ -9,9 +9,9 @@ export default {
     extend: {
       colors: {
         accent: {
-          DEFAULT: '#c53a27', // Rich stamp terracotta/red
-          hover: '#ab2f1e',
-          light: '#fdf2f0',
+          DEFAULT: 'rgb(var(--a)/<alpha-value>)',
+          hover: 'var(--ah)',
+          light: 'var(--al)',
           dark: '#e0533f',
         },
         paper: {

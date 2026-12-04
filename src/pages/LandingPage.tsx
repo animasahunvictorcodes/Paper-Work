@@ -436,7 +436,7 @@ export const LandingPage: React.FC = () => {
               </div>
 
               {/* Crisp Flat Heading: No red/cyan shadow */}
-              <h1 className="animate-float-up-delay-1 text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight text-paper-900 dark:text-paper-100 leading-[1.08]">
+              <h1 className="animate-float-up-delay-1 text-[clamp(1.85rem,5.5vw,3.75rem)] font-black tracking-tight text-paper-900 dark:text-paper-100 leading-[1.08]">
                 PDF tools that{' '}
                 <span className="text-accent underline decoration-wavy decoration-accent/40 decoration-2">
                   mind their own business.

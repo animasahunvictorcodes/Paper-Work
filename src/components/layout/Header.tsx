@@ -94,7 +94,7 @@ export const Header: React.FC = () => {
 
               {toolsOpen && (
                 <div
-                  className="absolute top-full -left-20 lg:-left-36 mt-2 w-[760px] max-w-[95vw] bg-paper-50 dark:bg-paper-900 border-2 border-paper-900 dark:border-paper-700 rounded-2xl shadow-2xl p-5 z-50 animate-float-up space-y-4"
+                  className="absolute top-full md:-left-8 lg:-left-36 mt-2 w-[min(760px,calc(100vw-2rem))] max-h-[80dvh] overflow-y-auto bg-paper-50 dark:bg-paper-900 border-2 border-paper-900 dark:border-paper-700 rounded-2xl shadow-2xl p-5 z-50 animate-float-up space-y-4"
                   role="menu"
                   aria-label="PDF Tools Suite"
                 >

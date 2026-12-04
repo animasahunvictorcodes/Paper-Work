@@ -6,7 +6,8 @@ import { CropOverlay } from './CropOverlay';
 import { TextEditModal, TextEditItemData } from './TextEditModal';
 import { ContinuousPage } from './ContinuousPage';
 import { DocumentSearchBar } from './DocumentSearchBar';
-import { Type, X, Plus } from 'lucide-react';
+import { EditorContextMenu } from './EditorContextMenu';
+import { Type, X, Plus, PenTool, PenLine, ShieldAlert, RotateCw, ZoomIn, ZoomOut, Undo2, Redo2 } from 'lucide-react';
 import * as pdfjsLib from 'pdfjs-dist';
 
 export const PageCanvas: React.FC = () => {
@@ -51,6 +52,7 @@ export const PageCanvas: React.FC = () => {
   const [textItems, setTextItems] = useState<TextItemInfo[]>([]);
   const [editingItem, setEditingItem] = useState<TextEditItemData | null>(null);
   const [editTextToast, setEditTextToast] = useState<{ message: string; showAddBtn?: boolean } | null>(null);
+  const [contextMenu, setContextMenu] = useState<{ x: number; y: number } | null>(null);
   const pointerStartRef = useRef<{ x: number; y: number; time: number } | null>(null);
   const [isDrawingRedaction, setIsDrawingRedaction] = useState(false);
   const [redactStart, setRedactStart] = useState<{ x: number; y: number } | null>(null);
@@ -785,7 +787,7 @@ export const PageCanvas: React.FC = () => {
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
-        className="flex-1 overflow-auto bg-paper-200/50 dark:bg-paper-950/70 select-none touch-pan-x touch-pan-y relative"
+        className="pw-workspace-surface flex-1 overflow-auto bg-paper-200/50 dark:bg-paper-950/70 select-none touch-pan-x touch-pan-y relative"
       >
         <DocumentSearchBar />
         <div className="min-w-full w-max min-h-full flex flex-col items-center p-4 sm:p-8">
@@ -848,7 +850,7 @@ export const PageCanvas: React.FC = () => {
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
-      className="flex-1 overflow-auto bg-paper-200/50 dark:bg-paper-950/70 select-none touch-pan-x touch-pan-y relative"
+      className="pw-workspace-surface flex-1 overflow-auto bg-paper-200/50 dark:bg-paper-950/70 select-none touch-pan-x touch-pan-y relative"
     >
       {/* Floating Fast Search Bar (Ctrl+F) */}
       <DocumentSearchBar />
@@ -904,7 +906,13 @@ export const PageCanvas: React.FC = () => {
         ) : (
           <div
             ref={containerRef}
-            onContextMenu={(e) => e.preventDefault()}
+            onContextMenu={(e) => {
+              if (e.shiftKey) return;
+              const tag = (e.target as HTMLElement)?.tagName;
+              if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+              e.preventDefault();
+              setContextMenu({ x: e.clientX, y: e.clientY });
+            }}
             className="relative bg-white shadow-2xl transition-all border border-paper-300 dark:border-paper-700 min-w-[280px] min-h-[380px] shrink-0"
             style={{
               width: canvasDimensions.width > 0 ? `${canvasDimensions.width}px` : undefined,
@@ -919,7 +927,13 @@ export const PageCanvas: React.FC = () => {
             {/* Render Canvas with guaranteed solid white paper background */}
             <canvas
               ref={canvasRef}
-              onContextMenu={(e) => e.preventDefault()}
+              onContextMenu={(e) => {
+              if (e.shiftKey) return;
+              const tag = (e.target as HTMLElement)?.tagName;
+              if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+              e.preventDefault();
+              setContextMenu({ x: e.clientX, y: e.clientY });
+            }}
               className="block bg-white"
               style={{
                 width: canvasDimensions.width > 0 ? `${canvasDimensions.width}px` : '100%',
@@ -1354,6 +1368,76 @@ export const PageCanvas: React.FC = () => {
             <X className="w-3.5 h-3.5" />
           </button>
         </div>
+      )}
+
+      {contextMenu && (
+        <EditorContextMenu
+          x={contextMenu.x}
+          y={contextMenu.y}
+          onClose={() => setContextMenu(null)}
+          items={[
+            {
+              id: 'edit-text',
+              label: 'Edit Text',
+              icon: <Type className="w-3.5 h-3.5 text-accent" />,
+              onSelect: () => useEditorStore.getState().setActiveTool('edit-text'),
+            },
+            {
+              id: 'annotate',
+              label: 'Annotate',
+              icon: <PenLine className="w-3.5 h-3.5 text-accent" />,
+              onSelect: () => useEditorStore.getState().setActiveTool('annotate'),
+            },
+            {
+              id: 'sign',
+              label: 'Sign & Fill',
+              icon: <PenTool className="w-3.5 h-3.5 text-accent" />,
+              onSelect: () => useEditorStore.getState().setActiveTool('sign'),
+            },
+            {
+              id: 'redact',
+              label: 'Redact Area',
+              icon: <ShieldAlert className="w-3.5 h-3.5 text-accent" />,
+              onSelect: () => useEditorStore.getState().setActiveTool('redact'),
+            },
+            {
+              id: 'rotate-page',
+              label: 'Rotate Page 90°',
+              icon: <RotateCw className="w-3.5 h-3.5" />,
+              dividerBefore: true,
+              onSelect: () => useEditorStore.getState().rotatePage(currentPageIndex, 90),
+            },
+            {
+              id: 'zoom-in',
+              label: 'Zoom In',
+              icon: <ZoomIn className="w-3.5 h-3.5" />,
+              onSelect: () => setZoom(Math.min(3.0, parseFloat((zoom + 0.2).toFixed(2)))),
+            },
+            {
+              id: 'zoom-out',
+              label: 'Zoom Out',
+              icon: <ZoomOut className="w-3.5 h-3.5" />,
+              onSelect: () => setZoom(Math.max(0.4, parseFloat((zoom - 0.2).toFixed(2)))),
+            },
+            {
+              id: 'undo',
+              label: 'Undo',
+              icon: <Undo2 className="w-3.5 h-3.5" />,
+              shortcut: 'Ctrl+Z',
+              dividerBefore: true,
+              disabled: useEditorStore.getState().historyPast.length === 0,
+              onSelect: () => useEditorStore.getState().undo(),
+            },
+            {
+              id: 'redo',
+              label: 'Redo',
+              icon: <Redo2 className="w-3.5 h-3.5" />,
+              shortcut: 'Ctrl+Y',
+              disabled: useEditorStore.getState().historyFuture.length === 0,
+              onSelect: () => useEditorStore.getState().redo(),
+            },
+          ]}
+        />
       )}
     </div>
   );

@@ -9,10 +9,16 @@ import { deviceTierService, PerformanceModePreference } from '../../services/dev
 import { Mascot } from '../brand/Mascot';
 import {
   CursorStyle,
+  INK_PALETTES,
+  InkAccent,
   PaperTone,
   getCursorStyle,
+  getInkAccent,
+  getPaperGrain,
   getPaperTone,
   setCursorStyle as saveCursorStyle,
+  setInkAccent as saveInkAccent,
+  setPaperGrain as savePaperGrain,
   setPaperTone as savePaperTone,
 } from '../../services/personalization';
 import {
@@ -72,6 +78,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, d
   const [soundEnabled, setSoundEnabled] = useState(() => sounds.isSoundEnabled());
   const [cursorStyle, setCursorStyleState] = useState<CursorStyle>(() => getCursorStyle());
   const [paperTone, setPaperToneState] = useState<PaperTone>(() => getPaperTone());
+  const [inkAccent, setInkAccentState] = useState<InkAccent>(() => getInkAccent());
+  const [paperGrain, setPaperGrainState] = useState<boolean>(() => getPaperGrain());
   const [defaultZoom, setDefaultZoom] = useState(() => {
     try {
       return localStorage.getItem('paperwork_default_zoom') || 'auto';
@@ -581,7 +589,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, d
               <div>
                 <div className="font-bold text-paper-900 dark:text-paper-100">Custom Cursor</div>
                 <p className="text-[11px] text-paper-500 mt-0.5">
-                  Smooth desktop pointer companion (disabled on touch &amp; reduced motion).
+                  Multi-state pointer companion (disabled on touch &amp; reduced motion).
                 </p>
               </div>
               <div role="radiogroup" aria-label="Custom cursor style" className="flex items-center gap-1 bg-paper-200 dark:bg-paper-900 p-1 rounded-lg">
@@ -609,6 +617,72 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, d
                   </button>
                 ))}
               </div>
+            </div>
+
+            {/* 1d. Studio Ink Accent */}
+            <div className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-paper-100 dark:bg-paper-800/60 border border-paper-200 dark:border-paper-800">
+              <div>
+                <div className="font-bold text-paper-900 dark:text-paper-100">Studio Ink Accent</div>
+                <p className="text-[11px] text-paper-500 mt-0.5">
+                  Personalize buttons, active states, and custom cursor ink.
+                </p>
+              </div>
+              <div role="radiogroup" aria-label="Studio ink accent" className="flex items-center gap-1 bg-paper-200 dark:bg-paper-900 p-1 rounded-lg">
+                {(Object.keys(INK_PALETTES) as InkAccent[]).map((key) => {
+                  const pal = INK_PALETTES[key];
+                  return (
+                    <button
+                      key={key}
+                      type="button"
+                      role="radio"
+                      aria-checked={inkAccent === key}
+                      onClick={() => {
+                        setInkAccentState(key);
+                        saveInkAccent(key);
+                      }}
+                      className={`min-h-[36px] px-2.5 py-1 rounded font-bold transition-colors flex items-center gap-1.5 ${
+                        inkAccent === key
+                          ? 'bg-white dark:bg-paper-800 text-paper-900 dark:text-paper-100 shadow-xs'
+                          : 'text-paper-600 dark:text-paper-400 hover:text-paper-900 dark:hover:text-paper-100'
+                      }`}
+                    >
+                      <span
+                        className="w-2.5 h-2.5 rounded-full shrink-0"
+                        style={{ backgroundColor: pal.hex }}
+                        aria-hidden="true"
+                      />
+                      <span>{pal.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* 1e. Drafting Grid Texture */}
+            <div className="flex items-center justify-between p-3 rounded-xl bg-paper-100 dark:bg-paper-800/60 border border-paper-200 dark:border-paper-800">
+              <div>
+                <div className="font-bold text-paper-900 dark:text-paper-100">Drafting Paper Grid</div>
+                <p className="text-[11px] text-paper-500 mt-0.5">
+                  Subtle studio dot-grid texture behind the document page.
+                </p>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={paperGrain}
+                onClick={() => {
+                  const next = !paperGrain;
+                  setPaperGrainState(next);
+                  savePaperGrain(next);
+                }}
+                className={`min-h-[36px] px-3 py-1 rounded-lg font-bold text-xs transition-colors ${
+                  paperGrain
+                    ? 'bg-accent text-white shadow-xs'
+                    : 'bg-paper-200 dark:bg-paper-900 text-paper-600 dark:text-paper-400'
+                }`}
+              >
+                {paperGrain ? 'On' : 'Off'}
+              </button>
             </div>
 
             {/* 2. Default Zoom */}

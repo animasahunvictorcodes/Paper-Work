@@ -363,9 +363,17 @@ export class PdfExporter {
     if (savedBytes.byteLength > inputBytes * 1.5 && rasterizedPages.length === 0) {
       console.warn(`[PdfExporter] Output is ${(savedBytes.byteLength / inputBytes).toFixed(2)}x larger than original. Running compact optimize pass...`);
       try {
-        const optimizeDoc = await PDFDocument.load(savedBytes, { ignoreEncryption: true });
-        savedBytes = await optimizeDoc.save({ useObjectStreams: true });
+        const { pdfWorkerClient } = await import('./pdfWorkerClient');
+        savedBytes = await pdfWorkerClient.optimizePdf(savedBytes, {
+          signal,
+          onProgress: (pct, msg) => reportProgress(Math.max(78, Math.min(86, pct)), totalPages, totalPages, msg),
+          fallback: async () => {
+            const optimizeDoc = await PDFDocument.load(savedBytes, { ignoreEncryption: true });
+            return await optimizeDoc.save({ useObjectStreams: true });
+          },
+        });
       } catch (optErr) {
+        if (optErr instanceof Error && optErr.message === 'Operation cancelled') throw optErr;
         console.warn('[PdfExporter] Compact optimize pass fallback:', optErr);
       }
     }

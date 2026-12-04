@@ -220,6 +220,7 @@ export const EditorPage: React.FC = () => {
   const hasConfirmedRedactExportRef = useRef(false);
   const closedDocBackupRef = useRef<{ fileName: string; pdfBytes: Uint8Array; pageCount: number } | null>(null);
   const lastActivePassword = useRef<string | undefined>(undefined);
+  const pendingEncryptedFileRef = useRef<{ fileName: string; bytes: Uint8Array } | null>(null);
 
   // Multi-tab sync & Feature Warning State (P1.3 & P1.6 & P4.2)
   const [multiTabConflict, setMultiTabConflict] = useState<ConflictingTabEvent | null>(null);
@@ -485,11 +486,11 @@ export const EditorPage: React.FC = () => {
       if (w < 768) return; // Phone shell handles its own layout
 
       const leftW = desktopThumbnailsOpen ? sidebarWidth : 40;
-      const rightW = rightPanelOpen ? rightPanelWidth : 0;
+      const rightW = rightPanelOpen && w >= 1024 ? rightPanelWidth : 0;
       const currentCanvasWidth = w - leftW - rightW;
 
       if (currentCanvasWidth < 560) {
-        if (rightPanelOpen) {
+        if (rightPanelOpen && w >= 1024) {
           // Auto-collapse right panel first
           setRightPanelOpen(false);
           const afterRightClosed = w - leftW;
@@ -914,6 +915,7 @@ export const EditorPage: React.FC = () => {
       try {
         const arrayBuffer = await file.arrayBuffer();
         const bytes = new Uint8Array(arrayBuffer);
+        pendingEncryptedFileRef.current = { fileName: file.name, bytes };
 
         // P1.3: Validate PDF magic bytes
         const magicCheck = FileValidator.validatePdfMagicBytes(bytes);
@@ -948,6 +950,7 @@ export const EditorPage: React.FC = () => {
         }
 
         setDocument(file.name, bytes, pageCount);
+        pendingEncryptedFileRef.current = null;
         setSavedSession(null);
 
         // Record in privacy-first Recent Files and Version History (if enabled)
@@ -1200,13 +1203,24 @@ export const EditorPage: React.FC = () => {
   // Unlock password handler
   const handleUnlock = async (password: string) => {
     lastActivePassword.current = password;
-    if (pdfBytes) {
+    const targetBytes = pdfBytes || pendingEncryptedFileRef.current?.bytes;
+    const targetName = fileName || pendingEncryptedFileRef.current?.fileName || 'unlocked.pdf';
+    if (targetBytes) {
       try {
-        const docProxy = await pdfRenderer.loadDocument(pdfBytes, undefined, password);
+        const { passwordProtectService } = await import('../services/passwordProtectService');
+        const { pdfBytes: unlockedBytes, mode, warning } = await passwordProtectService.unlockPdfDetailed(
+          targetBytes,
+          password
+        );
+        const docProxy = await pdfRenderer.loadDocument(unlockedBytes);
+        pendingEncryptedFileRef.current = null;
         setPasswordRequired(false);
         setPasswordError(null);
-        setDocument(fileName || 'unlocked.pdf', pdfBytes, docProxy.numPages);
-      } catch (err: any) {
+        setDocument(targetName, unlockedBytes, docProxy.numPages);
+        if (mode === 'raster-fallback' && warning) {
+          console.warn('[Paper Work Unlock]:', warning);
+        }
+      } catch {
         setPasswordError(copy.unlock.wrongPassword);
       }
     }
@@ -1861,7 +1875,7 @@ export const EditorPage: React.FC = () => {
       )}
 
       {/* Main Studio Area */}
-      <div className="flex-1 flex overflow-hidden relative">
+      <div className="flex-1 flex min-w-0 overflow-hidden relative">
         {/* Desktop Left: Page Thumbnails sidebar */}
         {desktopThumbnailsOpen ? (
           <div
@@ -1910,14 +1924,20 @@ export const EditorPage: React.FC = () => {
         {/* Center: Interactive Page Canvas */}
         <PageCanvas />
 
-        {/* Desktop Right: Contextual Properties Panels with Clip Mascot Dock at BOTTOM (Requirement 12) */}
+        {/* Desktop & Tablet Right: Contextual Properties Panel (slide-over drawer on 768-1023px, docked on >=1024px) */}
         {rightPanelOpen ? (
-          <div
-            data-tour="properties-panel"
-            data-clip-target="properties-panel"
-            className="hidden lg:flex flex-col flex-shrink-0 h-full border-l border-paper-300 dark:border-paper-800 bg-paper-50 dark:bg-paper-900 overflow-hidden relative"
-            style={{ width: `${rightPanelWidth}px` }}
-          >
+          <>
+            <div
+              className="hidden md:block lg:hidden fixed inset-0 bg-black/40 z-30"
+              onClick={toggleRightPanel}
+              aria-hidden="true"
+            />
+            <div
+              data-tour="properties-panel"
+              data-clip-target="properties-panel"
+              className="hidden md:flex flex-col flex-shrink-0 h-full border-l border-paper-300 dark:border-paper-800 bg-paper-50 dark:bg-paper-900 overflow-hidden max-lg:fixed max-lg:inset-y-0 max-lg:right-0 max-lg:z-40 max-lg:shadow-2xl max-lg:!w-[min(340px,88vw)] lg:relative"
+              style={{ width: `${rightPanelWidth}px` }}
+            >
             {/* Draggable Left Divider Splitter Handle */}
             <div
               onPointerDown={startRightPanelResize}
@@ -1930,7 +1950,7 @@ export const EditorPage: React.FC = () => {
               <div className="w-0.5 h-8 bg-paper-400 group-hover:bg-accent rounded-full transition-colors" />
             </div>
 
-            <EditorPanelHeader onOpenHelp={() => setHelpOpen(true)} />
+            <EditorPanelHeader onOpenHelp={() => setHelpOpen(true)} onCollapse={toggleRightPanel} />
 
             {/* Scrollable Tool Body */}
             <div className="flex-1 overflow-y-auto bg-paper-50 dark:bg-paper-900">
@@ -2005,7 +2025,25 @@ export const EditorPage: React.FC = () => {
               <EditorMascotDock />
             </div>
           </div>
-        ) : null}
+          </>
+        ) : (
+          <div className="hidden md:flex flex-col items-center py-2 px-1 border-l border-paper-300 dark:border-paper-800 bg-paper-100 dark:bg-paper-900 shrink-0 select-none">
+            <button
+              onClick={toggleRightPanel}
+              className="p-1 min-w-[28px] min-h-[28px] flex items-center justify-center rounded hover:bg-paper-200 dark:hover:bg-paper-800 text-paper-600 dark:text-paper-400 hover:text-paper-900 dark:hover:text-paper-100 transition-colors"
+              title="Expand tools panel (])"
+              aria-label="Expand tools panel"
+            >
+              <ChevronLeft className="w-4 h-4 text-accent" />
+            </button>
+            <span
+              className="text-[10px] font-sans text-paper-500 dark:text-paper-400 mt-3 uppercase tracking-wider font-bold"
+              style={{ writingMode: 'vertical-rl' }}
+            >
+              Tools
+            </span>
+          </div>
+        )}
       </div>
 
       {/* Mobile Tool Bottom Bar (< md) - Requirement A.6 */}
@@ -2320,7 +2358,7 @@ export const EditorPage: React.FC = () => {
           {/* Expanded Sheet Content (Scrolls independently, Requirement A.1) */}
           {sheetSnap !== 'peek' && (
             <div className="flex-1 overflow-y-auto p-3">
-              <EditorPanelHeader onOpenHelp={() => setHelpOpen(true)} />
+              <EditorPanelHeader onOpenHelp={() => setHelpOpen(true)} onCollapse={toggleRightPanel} />
               {activeTool === 'sign' && <SignaturePad />}
               {(activeTool === 'watermark' || activeTool === 'page-numbers') && <StampsPanel />}
               {activeTool === 'redact' && <RedactPanel isPeek={false} />}

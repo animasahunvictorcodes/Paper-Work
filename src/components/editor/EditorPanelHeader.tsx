@@ -2,6 +2,7 @@ import React from 'react';
 import { useEditorStore, EditorTool } from '../../store/editorStore';
 import {
   HelpCircle,
+  ChevronRight,
   LayoutGrid,
   PenTool,
   PenLine,
@@ -16,6 +17,7 @@ import {
 
 interface EditorPanelHeaderProps {
   onOpenHelp?: () => void;
+  onCollapse?: () => void;
 }
 
 const TOOL_ICONS: Record<EditorTool, React.ReactNode> = {
@@ -74,7 +76,7 @@ const TOOL_DATA: Record<EditorTool, { title: string; tip: string }> = {
   },
 };
 
-export const EditorPanelHeader: React.FC<EditorPanelHeaderProps> = ({ onOpenHelp }) => {
+export const EditorPanelHeader: React.FC<EditorPanelHeaderProps> = ({ onOpenHelp, onCollapse }) => {
   const { activeTool } = useEditorStore();
   const info = TOOL_DATA[activeTool] || {
     title: 'Tool Controls',
@@ -94,16 +96,28 @@ export const EditorPanelHeader: React.FC<EditorPanelHeaderProps> = ({ onOpenHelp
           </h3>
         </div>
 
-        {onOpenHelp && (
-          <button
-            onClick={onOpenHelp}
-            className="p-1 rounded text-paper-400 hover:text-paper-900 dark:hover:text-paper-100 transition-colors shrink-0"
-            title="Shortcuts and Help (?)"
-            aria-label="Shortcuts and Help"
-          >
-            <HelpCircle className="w-3.5 h-3.5" />
-          </button>
-        )}
+        <div className="flex items-center gap-1 shrink-0">
+          {onOpenHelp && (
+            <button
+              onClick={onOpenHelp}
+              className="p-1 rounded text-paper-400 hover:text-paper-900 dark:hover:text-paper-100 transition-colors shrink-0"
+              title="Shortcuts and Help (?)"
+              aria-label="Shortcuts and Help"
+            >
+              <HelpCircle className="w-3.5 h-3.5" />
+            </button>
+          )}
+          {onCollapse && (
+            <button
+              onClick={onCollapse}
+              className="p-1 rounded text-paper-400 hover:text-paper-900 dark:hover:text-paper-100 transition-colors shrink-0"
+              title="Collapse tools panel (])"
+              aria-label="Collapse tools panel"
+            >
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          )}
+        </div>
       </div>
 
       <p className="text-[11px] font-sans text-paper-600 dark:text-paper-400 leading-snug">

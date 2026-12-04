@@ -21,7 +21,15 @@ export const UnlockModal: React.FC<UnlockModalProps> = ({ onUnlock }) => {
   };
 
   return (
-    <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 z-50">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Password Protected PDF"
+      onKeyDown={(e) => {
+        if (e.key === 'Escape') setPasswordRequired(false);
+      }}
+      className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 z-50"
+    >
       <div className="bg-paper-50 dark:bg-paper-900 border-2 border-paper-900 dark:border-paper-700 rounded-lg p-6 max-w-sm w-full shadow-flat space-y-4">
         <div className="flex items-center gap-2.5 font-bold text-paper-900 dark:text-paper-100">
           <div className="w-8 h-8 rounded bg-accent-light dark:bg-accent/20 flex items-center justify-center text-accent">
@@ -60,13 +68,13 @@ export const UnlockModal: React.FC<UnlockModalProps> = ({ onUnlock }) => {
             <button
               type="button"
               onClick={() => setPasswordRequired(false)}
-              className="px-3 py-1.5 text-xs font-sans text-paper-600 hover:text-paper-900 dark:text-paper-400 dark:hover:text-paper-100"
+              className="min-h-[44px] px-3 py-2 text-xs font-sans text-paper-600 hover:text-paper-900 dark:text-paper-400 dark:hover:text-paper-100 rounded focus-visible:ring-2 focus-visible:ring-accent"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="px-4 py-1.5 bg-accent hover:bg-accent-hover text-white text-xs font-bold rounded shadow-flat-sm flex items-center gap-1.5"
+              className="min-h-[44px] px-4 py-2 bg-accent hover:bg-accent-hover text-white text-xs font-bold rounded shadow-flat-sm flex items-center gap-1.5 focus-visible:ring-2 focus-visible:ring-accent"
             >
               <Key className="w-3.5 h-3.5" />
               <span>{copy.unlock.button}</span>

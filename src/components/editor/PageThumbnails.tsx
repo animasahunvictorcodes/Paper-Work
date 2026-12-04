@@ -25,6 +25,7 @@ import { pdfRenderer, DocumentOutlineItem } from '../../services/pdfRenderer';
 import { renderScheduler } from '../../services/renderScheduler';
 import { thumbnailCache } from '../../services/lruCache';
 import { useVirtualWindow } from '../../hooks/useVirtualWindow';
+import { EditorContextMenu } from './EditorContextMenu';
 import * as pdfjsLib from 'pdfjs-dist';
 
 interface PageThumbnailsProps {
@@ -55,6 +56,7 @@ interface ThumbnailCardProps {
   onDragOver: (e: React.DragEvent, index: number) => void;
   onDrop: (e: React.DragEvent) => void;
   onMeasure?: (index: number, height: number) => void;
+  onContextMenu?: (e: React.MouseEvent, index: number) => void;
 }
 
 const ThumbnailCard = memo(
@@ -78,6 +80,7 @@ const ThumbnailCard = memo(
     onDragOver,
     onDrop,
     onMeasure,
+    onContextMenu,
   }: ThumbnailCardProps) => {
     const isLandscape = page.rotation === 90 || page.rotation === 270;
     const orientLabel = isLandscape ? 'Landscape' : 'Portrait';
@@ -156,6 +159,7 @@ const ThumbnailCard = memo(
           onDragOver={(e) => onDragOver(e, index)}
           onDrop={onDrop}
           onClick={(e) => onSelect(e, index)}
+          onContextMenu={(e) => onContextMenu?.(e, index)}
           className={`group relative rounded-lg p-2 transition-all cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-accent ${
             isBatchSelected
               ? 'border-2 border-accent bg-accent/15 dark:bg-accent/20 ring-1 ring-accent/30 shadow-flat-sm'
@@ -171,10 +175,10 @@ const ThumbnailCard = memo(
               e.stopPropagation();
               onToggleSelect(index);
             }}
-            className={`absolute top-2 left-2 z-10 w-5 h-5 rounded flex items-center justify-center transition-all ${
+            className={`absolute top-2 left-2 z-10 w-6 h-6 rounded flex items-center justify-center transition-all ${
               isBatchSelected
                 ? 'bg-accent text-white shadow-sm'
-                : 'bg-white/90 dark:bg-paper-900/90 text-paper-400 hover:text-paper-900 dark:hover:text-paper-100 border border-paper-300 dark:border-paper-700 opacity-60 group-hover:opacity-100'
+                : 'bg-white/90 dark:bg-paper-900/90 text-paper-400 hover:text-paper-900 dark:hover:text-paper-100 border border-paper-300 dark:border-paper-700 opacity-80 group-hover:opacity-100'
             }`}
             title={isBatchSelected ? 'Deselect page' : 'Select page'}
             aria-label={isBatchSelected ? `Deselect page ${index + 1}` : `Select page ${index + 1}`}
@@ -187,10 +191,10 @@ const ThumbnailCard = memo(
           </button>
 
           {/* Page Number Pill, Orientation/Angle, and Move up/down */}
-          <div className="flex items-center justify-between mb-1.5 pl-6 text-xs">
-            <div className="flex items-center gap-1.5">
-              <GripVertical className="w-3.5 h-3.5 cursor-grab active:cursor-grabbing text-paper-400" />
-              <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-paper-100 dark:bg-paper-800 border border-paper-300 dark:border-paper-700 text-[12px] font-sans font-bold text-paper-800 dark:text-paper-200">
+          <div className="flex items-center justify-between gap-1 mb-1.5 pl-7 min-w-0 flex-nowrap text-xs">
+            <div className="flex items-center gap-1 min-w-0 shrink-0">
+              <GripVertical className="w-3.5 h-3.5 cursor-grab active:cursor-grabbing text-paper-400 shrink-0" />
+              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-paper-100 dark:bg-paper-800 border border-paper-300 dark:border-paper-700 text-[11px] font-sans font-bold text-paper-800 dark:text-paper-200 whitespace-nowrap shrink-0">
                 {isCurrent && (
                   <span className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse shrink-0" title="Current active page" />
                 )}
@@ -198,16 +202,16 @@ const ThumbnailCard = memo(
               </span>
             </div>
 
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-0.5 min-w-0 shrink-0">
               <span
-                className="text-[10px] font-sans px-1.5 py-0.5 rounded bg-paper-200 dark:bg-paper-800 text-paper-700 dark:text-paper-300 font-semibold"
+                className="text-[10px] font-sans px-1.5 py-0.5 rounded bg-paper-200 dark:bg-paper-800 text-paper-700 dark:text-paper-300 font-semibold whitespace-nowrap shrink-0"
                 title={`${orientLabel}, ${page.rotation}° rotation`}
               >
                 {orientLabel[0]} · {page.rotation}&deg;
               </span>
 
               {/* Accessible Move up / Move down buttons */}
-              <div className="flex items-center">
+              <div className="flex items-center shrink-0">
                 <button
                   type="button"
                   onClick={(e) => {
@@ -215,7 +219,7 @@ const ThumbnailCard = memo(
                     if (index > 0) onMoveUp(index);
                   }}
                   disabled={index === 0}
-                  className="p-1 rounded hover:bg-paper-200 dark:hover:bg-paper-800 text-paper-500 hover:text-paper-900 dark:hover:text-paper-100 disabled:opacity-20 transition-colors"
+                  className="min-w-[24px] min-h-[24px] flex items-center justify-center rounded hover:bg-paper-200 dark:hover:bg-paper-800 text-paper-500 hover:text-paper-900 dark:hover:text-paper-100 disabled:opacity-20 transition-colors"
                   title="Move page up"
                   aria-label={`Move page ${index + 1} up`}
                 >
@@ -228,7 +232,7 @@ const ThumbnailCard = memo(
                     if (index < totalPages - 1) onMoveDown(index);
                   }}
                   disabled={index === totalPages - 1}
-                  className="p-1 rounded hover:bg-paper-200 dark:hover:bg-paper-800 text-paper-500 hover:text-paper-900 dark:hover:text-paper-100 disabled:opacity-20 transition-colors"
+                  className="min-w-[24px] min-h-[24px] flex items-center justify-center rounded hover:bg-paper-200 dark:hover:bg-paper-800 text-paper-500 hover:text-paper-900 dark:hover:text-paper-100 disabled:opacity-20 transition-colors"
                   title="Move page down"
                   aria-label={`Move page ${index + 1} down`}
                 >
@@ -240,7 +244,7 @@ const ThumbnailCard = memo(
 
           {/* Thumbnail Preview Area */}
           <div
-            className={`mx-auto aspect-[1/1.414] bg-paper-200/60 dark:bg-paper-800/60 rounded flex items-center justify-center overflow-hidden border border-paper-200 dark:border-paper-800 transition-all ${
+            className={`mx-auto ${isLandscape ? 'aspect-[1.414/1]' : 'aspect-[1/1.414]'} bg-paper-200/60 dark:bg-paper-800/60 rounded flex items-center justify-center overflow-hidden border border-paper-200 dark:border-paper-800 transition-all ${
               thumbSize === 'S' ? 'max-w-[100px]' : thumbSize === 'L' ? 'w-full' : 'max-w-[150px]'
             }`}
           >
@@ -261,13 +265,13 @@ const ThumbnailCard = memo(
 
           {/* Quick Actions: Rotate, Duplicate, Delete */}
           <div className="mt-2 flex items-center justify-between border-t border-paper-200 dark:border-paper-800/80 pt-1.5 opacity-90 group-hover:opacity-100">
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-0.5">
               <button
                 onClick={(e) => {
                   e.stopPropagation();
                   onRotate(index, -90);
                 }}
-                className="p-1 rounded hover:bg-paper-200 dark:hover:bg-paper-800 text-paper-600 dark:text-paper-400"
+                className="min-w-[28px] min-h-[28px] flex items-center justify-center rounded hover:bg-paper-200 dark:hover:bg-paper-800 text-paper-600 dark:text-paper-400"
                 title="Rotate left 90°"
                 aria-label={`Rotate page ${index + 1} left`}
               >
@@ -278,7 +282,7 @@ const ThumbnailCard = memo(
                   e.stopPropagation();
                   onRotate(index, 90);
                 }}
-                className="p-1 rounded hover:bg-paper-200 dark:hover:bg-paper-800 text-paper-600 dark:text-paper-400"
+                className="min-w-[28px] min-h-[28px] flex items-center justify-center rounded hover:bg-paper-200 dark:hover:bg-paper-800 text-paper-600 dark:text-paper-400"
                 title="Rotate right 90°"
                 aria-label={`Rotate page ${index + 1} right`}
               >
@@ -286,13 +290,13 @@ const ThumbnailCard = memo(
               </button>
             </div>
 
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-0.5">
               <button
                 onClick={(e) => {
                   e.stopPropagation();
                   onDuplicate(index);
                 }}
-                className="p-1 rounded hover:bg-paper-200 dark:hover:bg-paper-800 text-paper-600 dark:text-paper-400"
+                className="min-w-[28px] min-h-[28px] flex items-center justify-center rounded hover:bg-paper-200 dark:hover:bg-paper-800 text-paper-600 dark:text-paper-400"
                 title="Duplicate page"
                 aria-label={`Duplicate page ${index + 1}`}
               >
@@ -304,7 +308,7 @@ const ThumbnailCard = memo(
                   onDelete(index);
                 }}
                 disabled={totalPages <= 1}
-                className="p-1 rounded hover:bg-red-100 dark:hover:bg-red-950/40 text-paper-600 dark:text-paper-400 hover:text-red-600 disabled:opacity-30"
+                className="min-w-[28px] min-h-[28px] flex items-center justify-center rounded hover:bg-red-100 dark:hover:bg-red-950/40 text-paper-600 dark:text-paper-400 hover:text-red-600 disabled:opacity-30"
                 title="Delete page"
                 aria-label={`Delete page ${index + 1}`}
               >
@@ -360,6 +364,7 @@ export const PageThumbnails: React.FC<PageThumbnailsProps> = ({
   const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
   const [dragTarget, setDragTarget] = useState<{ index: number; placement: 'before' | 'after' } | null>(null);
   const [lastClickedIndex, setLastClickedIndex] = useState<number | null>(null);
+  const [thumbContextMenu, setThumbContextMenu] = useState<{ x: number; y: number; index: number } | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -566,15 +571,15 @@ export const PageThumbnails: React.FC<PageThumbnailsProps> = ({
   return (
     <aside
       style={{ width: width ? `${width}px` : undefined }}
-      className={`${width ? '' : 'w-56 sm:w-64'} bg-paper-100 dark:bg-paper-900/60 border-r border-paper-300 dark:border-paper-800 flex flex-col h-full select-none shrink-0`}
+      className={`${width ? '' : 'w-56 sm:w-64'} bg-paper-100 dark:bg-paper-900/60 border-r border-paper-300 dark:border-paper-800 flex flex-col h-full select-none shrink-0 overflow-hidden min-w-0`}
     >
-      {/* Top action bar: Segmented control */}
-      <div className="p-2.5 border-b border-paper-300 dark:border-paper-800 space-y-2 shrink-0">
-        <div className="flex items-center justify-between gap-1.5">
-          <div className="flex items-center gap-0.5 bg-paper-200/90 dark:bg-paper-800/90 p-0.5 rounded-lg text-xs font-sans shrink-0 whitespace-nowrap">
+      {/* Top action bar: Segmented control + Collapse */}
+      <div className="p-2.5 border-b border-paper-300 dark:border-paper-800 space-y-2 shrink-0 min-w-0">
+        <div className="flex items-center justify-between gap-1.5 min-w-0">
+          <div className="flex items-center gap-0.5 bg-paper-200/90 dark:bg-paper-800/90 p-0.5 rounded-lg text-xs font-sans min-w-0 flex-1">
             <button
               onClick={() => setSidebarTab('pages')}
-              className={`px-2.5 py-1 rounded-md transition-colors font-bold ${
+              className={`flex-1 min-w-0 truncate px-2 py-1 rounded-md transition-colors font-bold ${
                 sidebarTab === 'pages'
                   ? 'bg-white dark:bg-paper-900 text-paper-900 dark:text-paper-100 shadow-xs'
                   : 'text-paper-600 dark:text-paper-400 hover:text-paper-900'
@@ -584,53 +589,56 @@ export const PageThumbnails: React.FC<PageThumbnailsProps> = ({
             </button>
             <button
               onClick={() => setSidebarTab('outline')}
-              className={`px-2.5 py-1 rounded-md transition-colors font-bold flex items-center gap-1 ${
+              className={`flex-1 min-w-0 px-2 py-1 rounded-md transition-colors font-bold flex items-center justify-center gap-1 ${
                 sidebarTab === 'outline'
                   ? 'bg-white dark:bg-paper-900 text-paper-900 dark:text-paper-100 shadow-xs'
                   : 'text-paper-600 dark:text-paper-400 hover:text-paper-900'
               }`}
               title="Document Outline & Bookmarks"
             >
-              <Bookmark className="w-3 h-3 text-paper-500" />
-              <span>Outline {outlineItems.length > 0 ? `(${outlineItems.length})` : ''}</span>
+              <Bookmark className="w-3 h-3 text-paper-500 shrink-0" />
+              <span className="truncate">Outline{outlineItems.length > 0 ? ` (${outlineItems.length})` : ''}</span>
             </button>
           </div>
 
-          <div className="flex items-center gap-1 shrink-0">
-            {/* Thumbnail-size labeled chips (C4: compact segmented control ~32px high that never clips) */}
-            <div
-              className="flex items-center bg-paper-200/90 dark:bg-paper-800/90 p-0.5 rounded-lg text-xs font-sans h-8 shrink-0"
-              role="group"
-              aria-label="Thumbnail size"
+          {onCollapse && (
+            <button
+              onClick={onCollapse}
+              className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg text-paper-700 dark:text-paper-300 hover:text-paper-950 dark:hover:text-white hover:bg-paper-200 dark:hover:bg-paper-800 transition-colors shrink-0"
+              title="Collapse page thumbnails"
+              aria-label="Collapse page thumbnails"
             >
-              {(['S', 'M', 'L'] as const).map((sz) => (
-                <button
-                  key={sz}
-                  onClick={() => setThumbSize(sz)}
-                  className={`h-7 px-2.5 flex items-center justify-center rounded-md transition-colors font-bold text-xs ${
-                    thumbSize === sz
-                      ? 'bg-white dark:bg-paper-900 text-accent shadow-xs'
-                      : 'text-paper-700 dark:text-paper-300 hover:text-paper-950 dark:hover:text-white'
-                  }`}
-                  title={`Thumbnail size: ${sz}`}
-                  aria-label={`Thumbnail size ${sz}`}
-                  aria-pressed={thumbSize === sz}
-                >
-                  {sz}
-                </button>
-              ))}
-            </div>
+              <ChevronLeft className="w-4 h-4" />
+            </button>
+          )}
+        </div>
 
-            {onCollapse && (
+        {/* Thumbnail-size segmented control row */}
+        <div className="flex items-center justify-between gap-2 min-w-0">
+          <span className="text-[11px] font-sans font-semibold text-paper-600 dark:text-paper-400 truncate">
+            Thumbnails
+          </span>
+          <div
+            className="flex items-center bg-paper-200/90 dark:bg-paper-800/90 p-0.5 rounded-lg text-xs font-sans h-8 shrink-0"
+            role="group"
+            aria-label="Thumbnail size"
+          >
+            {(['S', 'M', 'L'] as const).map((sz) => (
               <button
-                onClick={onCollapse}
-                className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg text-paper-700 dark:text-paper-300 hover:text-paper-950 dark:hover:text-white hover:bg-paper-200 dark:hover:bg-paper-800 transition-colors"
-                title="Collapse page thumbnails"
-                aria-label="Collapse page thumbnails"
+                key={sz}
+                onClick={() => setThumbSize(sz)}
+                className={`h-7 px-2.5 flex items-center justify-center rounded-md transition-colors font-bold text-xs ${
+                  thumbSize === sz
+                    ? 'bg-white dark:bg-paper-900 text-accent shadow-xs'
+                    : 'text-paper-700 dark:text-paper-300 hover:text-paper-950 dark:hover:text-white'
+                }`}
+                title={`Thumbnail size: ${sz}`}
+                aria-label={`Thumbnail size ${sz}`}
+                aria-pressed={thumbSize === sz}
               >
-                <ChevronLeft className="w-4 h-4" />
+                {sz}
               </button>
-            )}
+            ))}
           </div>
         </div>
 
@@ -772,6 +780,11 @@ export const PageThumbnails: React.FC<PageThumbnailsProps> = ({
                       onDragOver={handleCardDragOver}
                       onDrop={handleDrop}
                       onMeasure={setItemHeight}
+                      onContextMenu={(e, idx) => {
+                        if (e.shiftKey) return;
+                        e.preventDefault();
+                        setThumbContextMenu({ x: e.clientX, y: e.clientY, index: idx });
+                      }}
                     />
                   </div>
                 );
@@ -835,6 +848,67 @@ export const PageThumbnails: React.FC<PageThumbnailsProps> = ({
             </div>
           )}
         </>
+      )}
+
+      {thumbContextMenu && (
+        <EditorContextMenu
+          x={thumbContextMenu.x}
+          y={thumbContextMenu.y}
+          onClose={() => setThumbContextMenu(null)}
+          items={[
+            {
+              id: 'rotate-right',
+              label: 'Rotate Right 90°',
+              icon: <RotateCw className="w-3.5 h-3.5" />,
+              onSelect: () => rotatePage(thumbContextMenu.index, 90),
+            },
+            {
+              id: 'rotate-left',
+              label: 'Rotate Left 90°',
+              icon: <RotateCcw className="w-3.5 h-3.5" />,
+              onSelect: () => rotatePage(thumbContextMenu.index, -90),
+            },
+            {
+              id: 'duplicate',
+              label: 'Duplicate Page',
+              icon: <Copy className="w-3.5 h-3.5" />,
+              dividerBefore: true,
+              onSelect: () => duplicatePage(thumbContextMenu.index),
+            },
+            {
+              id: 'move-up',
+              label: 'Move Page Up',
+              icon: <ChevronUp className="w-3.5 h-3.5" />,
+              disabled: thumbContextMenu.index === 0,
+              onSelect: () => reorderPages(thumbContextMenu.index, thumbContextMenu.index - 1),
+            },
+            {
+              id: 'move-down',
+              label: 'Move Page Down',
+              icon: <ChevronDown className="w-3.5 h-3.5" />,
+              disabled: thumbContextMenu.index >= pages.length - 1,
+              onSelect: () => reorderPages(thumbContextMenu.index, thumbContextMenu.index + 1),
+            },
+            {
+              id: 'toggle-select',
+              label: selectedPageIndices.includes(thumbContextMenu.index)
+                ? 'Deselect Page'
+                : 'Select Page',
+              icon: <CheckSquare className="w-3.5 h-3.5" />,
+              dividerBefore: true,
+              onSelect: () => togglePageSelection(thumbContextMenu.index),
+            },
+            {
+              id: 'delete',
+              label: 'Delete Page',
+              icon: <Trash2 className="w-3.5 h-3.5" />,
+              danger: true,
+              disabled: pages.length <= 1,
+              dividerBefore: true,
+              onSelect: () => deletePage(thumbContextMenu.index),
+            },
+          ]}
+        />
       )}
     </aside>
   );

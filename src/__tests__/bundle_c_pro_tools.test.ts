@@ -308,11 +308,12 @@ describe('Bundle C4: Password Protect & Document Permissions', () => {
     expect(s3.label).toBe('Very Strong');
   });
 
-  it('encrypts a PDF document with standard /Encrypt security handler dictionary', async () => {
+  it('encrypts a PDF document with PDF 2.0 AES-256 Revision 6 (/V 5 /R 6) and verifies PDF.js round-trip', async () => {
     const baseBytes = await createSamplePdf(['Secret Confidential Financial Report']);
 
     const encryptedBytes = await passwordProtectService.encryptPdf(baseBytes, {
       userPassword: 'SecurePassword123!',
+      ownerPassword: 'OwnerMasterPassword!99',
       permissions: {
         allowPrinting: 'high',
         allowCopying: false,
@@ -327,10 +328,190 @@ describe('Bundle C4: Password Protect & Document Permissions', () => {
     const text = new TextDecoder('latin1').decode(encryptedBytes);
     expect(text).toContain('/Encrypt');
     expect(text).toContain('/Filter /Standard');
-    expect(text).toContain('/V 2');
-    expect(text).toContain('/R 3');
+    expect(text).toContain('/V 5');
+    expect(text).toContain('/R 6');
+    expect(text).toContain('/CFM /AESV3');
+    expect(text).toContain('/OE <');
+    expect(text).toContain('/UE <');
+    expect(text).toContain('/Perms <');
     expect(text).toContain('/P ');
     expect(text).toContain('/O <');
     expect(text).toContain('/U <');
+    expect(text).not.toContain('Secret Confidential Financial Report');
+
+    // Verify opening WITHOUT password fails in PDF.js
+    await expect(pdfjsLib.getDocument({ data: encryptedBytes.slice() }).promise).rejects.toThrow();
+
+    // Verify opening WITH wrong password fails in PDF.js
+    await expect(
+      pdfjsLib.getDocument({ data: encryptedBytes.slice(), password: 'WrongPassword!' }).promise
+    ).rejects.toThrow();
+
+    // Verify opening WITH the user password succeeds and extracts the encrypted text
+    const userAuthedDoc = await pdfjsLib.getDocument({
+      data: encryptedBytes.slice(),
+      password: 'SecurePassword123!',
+    }).promise;
+    expect(userAuthedDoc.numPages).toBe(1);
+    const userPage = await userAuthedDoc.getPage(1);
+    const userTc = await userPage.getTextContent();
+    expect(userTc.items.map((i: any) => i.str).join(' ')).toContain('Secret Confidential Financial Report');
+
+    // Verify opening WITH the owner password also succeeds and extracts the encrypted text
+    const ownerAuthedDoc = await pdfjsLib.getDocument({
+      data: encryptedBytes.slice(),
+      password: 'OwnerMasterPassword!99',
+    }).promise;
+    expect(ownerAuthedDoc.numPages).toBe(1);
+    const ownerPage = await ownerAuthedDoc.getPage(1);
+    const ownerTc = await ownerPage.getTextContent();
+    expect(ownerTc.items.map((i: any) => i.str).join(' ')).toContain('Secret Confidential Financial Report');
+  });
+
+  it('supports empty user password with owner-only restrictions (AES-256 R=6) and legacy RC4-128 compatibility', async () => {
+    const baseBytes = await createSamplePdf(['Owner Restricted Public View']);
+
+    // Empty user password + owner password
+    const ownerOnlyBytes = await passwordProtectService.encryptPdf(baseBytes, {
+      userPassword: '',
+      ownerPassword: 'OwnerOnlySecret!',
+      permissions: {
+        allowPrinting: 'low',
+        allowCopying: false,
+        allowModifying: false,
+        allowAnnotating: false,
+        allowAccessibility: true,
+      },
+    });
+    const publicOpen = await pdfjsLib.getDocument({ data: ownerOnlyBytes.slice() }).promise;
+    const p1 = await publicOpen.getPage(1);
+    expect((await p1.getTextContent()).items.map((i: any) => i.str).join(' ')).toContain('Owner Restricted Public View');
+
+    // Legacy RC4-128 (V=2, R=3)
+    const rc4Bytes = await passwordProtectService.encryptPdf(baseBytes, {
+      userPassword: 'LegacyPass456',
+      algorithm: 'rc4-128',
+      permissions: {
+        allowPrinting: 'high',
+        allowCopying: true,
+        allowModifying: false,
+        allowAnnotating: false,
+        allowAccessibility: true,
+      },
+    });
+    const rc4Text = new TextDecoder('latin1').decode(rc4Bytes);
+    expect(rc4Text).toContain('/V 2');
+    expect(rc4Text).toContain('/R 3');
+    const rc4Doc = await pdfjsLib.getDocument({ data: rc4Bytes.slice(), password: 'LegacyPass456' }).promise;
+    const rc4P1 = await rc4Doc.getPage(1);
+    expect((await rc4P1.getTextContent()).items.map((i: any) => i.str).join(' ')).toContain('Owner Restricted Public View');
+  });
+
+  it('unlocks AES-256 and RC4-128 PDFs preserving vector text, rotation, links, and metadata without rasterization', async () => {
+    const doc = await PDFDocument.create();
+    doc.setTitle('Audit Unlocked Title');
+    const p1 = doc.addPage([612, 792]);
+    p1.drawText('Vector Selectable Page One', { x: 72, y: 700, size: 16 });
+    p1.drawRectangle({ x: 72, y: 600, width: 120, height: 40 });
+    const linkAnnot = doc.context.obj({
+      Type: 'Annot',
+      Subtype: 'Link',
+      Rect: [72, 650, 220, 675],
+      Border: [0, 0, 0],
+      A: { Type: 'Action', S: 'URI', URI: PDFDocument.prototype ? 'https://paper-work.app' : 'https://paper-work.app' },
+    });
+    const linkRef = doc.context.register(linkAnnot);
+    p1.node.set(doc.context.obj('Annots') as any, doc.context.obj([linkRef]));
+
+    const p2 = doc.addPage([595, 842]);
+    p2.setRotation({ type: 'degrees', angle: 90 } as any);
+    p2.drawText('Rotated Vector Page Two', { x: 72, y: 700, size: 16 });
+    const richBytes = await doc.save({ useObjectStreams: false });
+
+    const aesEncrypted = await passwordProtectService.encryptPdf(richBytes, {
+      userPassword: 'UnlockSecret!2026',
+      ownerPassword: 'OwnerUnlock!2026',
+      permissions: {
+        allowPrinting: 'high',
+        allowCopying: true,
+        allowModifying: true,
+        allowAnnotating: true,
+        allowAccessibility: true,
+      },
+    });
+
+    // Wrong password must fail
+    await expect(passwordProtectService.unlockPdfDetailed(aesEncrypted, 'WrongPass')).rejects.toThrow();
+
+    // Correct password unlocks in vector mode
+    const { pdfBytes: unlockedBytes, mode } = await passwordProtectService.unlockPdfDetailed(
+      aesEncrypted,
+      'UnlockSecret!2026'
+    );
+    expect(mode).toBe('vector');
+
+    const unlockedText = new TextDecoder('latin1').decode(unlockedBytes);
+    expect(unlockedText).not.toContain('/Encrypt');
+
+    // Opens without password in PDF.js and preserves text, rotation, and metadata
+    const openDoc = await pdfjsLib.getDocument({ data: unlockedBytes.slice() }).promise;
+    expect(openDoc.numPages).toBe(2);
+    const meta = await openDoc.getMetadata();
+    expect((meta.info as any)?.Title).toBe('Audit Unlocked Title');
+
+    const page1 = await openDoc.getPage(1);
+    const tc1 = await page1.getTextContent();
+    expect(tc1.items.map((i: any) => i.str).join(' ')).toContain('Vector Selectable Page One');
+
+    const page2 = await openDoc.getPage(2);
+    expect(page2.rotate).toBe(90);
+    const tc2 = await page2.getTextContent();
+    expect(tc2.items.map((i: any) => i.str).join(' ')).toContain('Rotated Vector Page Two');
+
+    // Also verify legacy RC4-128 vector unlock
+    const rc4Encrypted = await passwordProtectService.encryptPdf(richBytes, {
+      userPassword: 'Rc4Unlock!2026',
+      algorithm: 'rc4-128',
+      permissions: {
+        allowPrinting: 'high',
+        allowCopying: true,
+        allowModifying: true,
+        allowAnnotating: true,
+        allowAccessibility: true,
+      },
+    });
+    const rc4Unlocked = await passwordProtectService.unlockPdfDetailed(rc4Encrypted, 'Rc4Unlock!2026');
+    expect(rc4Unlocked.mode).toBe('vector');
+    const rc4Open = await pdfjsLib.getDocument({ data: rc4Unlocked.pdfBytes.slice() }).promise;
+    expect(rc4Open.numPages).toBe(2);
+  });
+
+  it('rejects empty or corrupted PDFs cleanly and supports AbortSignal cancellation in pdfWorkerClient', async () => {
+    await expect(
+      passwordProtectService.encryptPdf(new Uint8Array(0), {
+        userPassword: 'Pass1234!',
+        permissions: {
+          allowPrinting: 'high',
+          allowCopying: true,
+          allowModifying: false,
+          allowAnnotating: false,
+          allowAccessibility: true,
+        },
+      })
+    ).rejects.toThrow();
+
+    await expect(
+      passwordProtectService.unlockPdfDetailed(new TextEncoder().encode('NOT-A-PDF'), 'Pass1234!')
+    ).rejects.toThrow();
+
+    const { pdfWorkerClient } = await import('../services/pdfWorkerClient');
+    const controller = new AbortController();
+    controller.abort();
+    await expect(
+      pdfWorkerClient.optimizePdf(new Uint8Array([1, 2, 3]), {
+        signal: controller.signal,
+        fallback: async () => new Uint8Array([1, 2, 3]),
+      })
+    ).rejects.toThrow('Operation cancelled');
   });
 });

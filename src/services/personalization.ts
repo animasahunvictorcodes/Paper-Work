@@ -1,8 +1,45 @@
 export type CursorStyle = 'system' | 'ring' | 'nib';
 export type PaperTone = 'warm' | 'crisp' | 'sepia';
+export type InkAccent = 'vermilion' | 'forest' | 'cobalt' | 'ochre';
+
+export const INK_PALETTES: Record<
+  InkAccent,
+  { label: string; hex: string; hover: string; light: string; rgb: string }
+> = {
+  vermilion: {
+    label: 'Vermilion',
+    hex: '#c53a27',
+    hover: '#ab2f1e',
+    light: '#fdf2f0',
+    rgb: '197 58 39',
+  },
+  forest: {
+    label: 'Forest',
+    hex: '#1f6f50',
+    hover: '#17573e',
+    light: '#eef7f3',
+    rgb: '31 111 80',
+  },
+  cobalt: {
+    label: 'Cobalt',
+    hex: '#1d4ed8',
+    hover: '#1e40af',
+    light: '#eff6ff',
+    rgb: '29 78 216',
+  },
+  ochre: {
+    label: 'Ochre',
+    hex: '#b45309',
+    hover: '#92400e',
+    light: '#fffbeb',
+    rgb: '180 83 9',
+  },
+};
 
 const CURSOR_STYLE_KEY = 'paperwork_cursor_style';
 const PAPER_TONE_KEY = 'paperwork_paper_tone';
+const INK_ACCENT_KEY = 'paperwork_ink_accent';
+const PAPER_GRAIN_KEY = 'paperwork_paper_grain';
 export const PERSONALIZATION_EVENT = 'paperwork-personalization-changed';
 
 export function getCursorStyle(): CursorStyle {
@@ -63,4 +100,72 @@ export function setPaperTone(tone: PaperTone): void {
   } catch {
     // ignore storage errors
   }
+}
+
+export function getInkAccent(): InkAccent {
+  if (typeof window === 'undefined') return 'vermilion';
+  try {
+    const val = window.localStorage.getItem(INK_ACCENT_KEY);
+    if (val === 'vermilion' || val === 'forest' || val === 'cobalt' || val === 'ochre') {
+      return val;
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return 'vermilion';
+}
+
+export function applyInkAccentToDocument(accent: InkAccent): void {
+  if (typeof document === 'undefined') return;
+  const palette = INK_PALETTES[accent] || INK_PALETTES.vermilion;
+  const root = document.documentElement;
+  root.setAttribute('data-ink-accent', accent);
+  root.style.setProperty('--ac', palette.hex);
+  root.style.setProperty('--ah', palette.hover);
+  root.style.setProperty('--al', palette.light);
+  root.style.setProperty('--a', palette.rgb);
+}
+
+export function setInkAccent(accent: InkAccent): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(INK_ACCENT_KEY, accent);
+    applyInkAccentToDocument(accent);
+    window.dispatchEvent(new CustomEvent(PERSONALIZATION_EVENT));
+  } catch {
+    // ignore storage errors
+  }
+}
+
+export function getPaperGrain(): boolean {
+  if (typeof window === 'undefined') return true;
+  try {
+    const val = window.localStorage.getItem(PAPER_GRAIN_KEY);
+    if (val === 'false') return false;
+  } catch {
+    // ignore storage errors
+  }
+  return true;
+}
+
+export function applyPaperGrainToDocument(enabled: boolean): void {
+  if (typeof document === 'undefined') return;
+  document.documentElement.setAttribute('data-paper-grain', enabled ? 'true' : 'false');
+}
+
+export function setPaperGrain(enabled: boolean): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(PAPER_GRAIN_KEY, String(enabled));
+    applyPaperGrainToDocument(enabled);
+    window.dispatchEvent(new CustomEvent(PERSONALIZATION_EVENT));
+  } catch {
+    // ignore storage errors
+  }
+}
+
+export function applyAllPersonalization(): void {
+  applyPaperToneToDocument(getPaperTone());
+  applyInkAccentToDocument(getInkAccent());
+  applyPaperGrainToDocument(getPaperGrain());
 }

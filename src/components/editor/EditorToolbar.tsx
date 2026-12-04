@@ -365,6 +365,7 @@ export const EditorToolbar: React.FC<EditorToolbarProps> = ({
   const showPageNav = toolbarWidth >= 1110;
   const showHistory = toolbarWidth >= 1000;
   const showActiveToolLabel = toolbarWidth >= 1420;
+  const showRightActionLabels = toolbarWidth >= 1420;
   const showAllToolLabels = toolbarWidth >= 1620;
   const visiblePrimaryToolCount =
     toolbarWidth >= 920 ? 7 : toolbarWidth >= 840 ? 5 : 3;
@@ -412,7 +413,7 @@ export const EditorToolbar: React.FC<EditorToolbarProps> = ({
       />
 
       {/* ─── LEFT: Logo Mark, Exit Menu, File Chip ─── */}
-      <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 min-w-0">
+      <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 shrink">
         {/* Logo mark linking to home or toggle exit menu */}
         <div className="relative" ref={exitMenuRef}>
           <button
@@ -684,7 +685,7 @@ export const EditorToolbar: React.FC<EditorToolbarProps> = ({
         {onToggleRightPanel && (
           <button
             onClick={onToggleRightPanel}
-            className={`hidden lg:flex items-center justify-center p-1.5 rounded border border-paper-300 dark:border-paper-700 text-xs font-sans transition-colors focus-visible:ring-2 focus-visible:ring-accent ${
+            className={`hidden md:flex items-center justify-center p-1.5 rounded border border-paper-300 dark:border-paper-700 text-xs font-sans transition-colors focus-visible:ring-2 focus-visible:ring-accent ${
               rightPanelOpen
                 ? 'bg-paper-200 dark:bg-paper-800 text-accent font-bold'
                 : 'hover:bg-paper-200 dark:hover:bg-paper-800 text-paper-700 dark:text-paper-300'
@@ -753,7 +754,7 @@ export const EditorToolbar: React.FC<EditorToolbarProps> = ({
           {moreToolsOpen && (
             <div
               role="menu"
-              className="absolute top-full right-0 mt-1.5 w-52 max-h-[75vh] overflow-y-auto bg-paper-50 dark:bg-paper-900 border-2 border-paper-900 dark:border-paper-700 rounded-lg shadow-2xl p-1.5 z-50 space-y-1 animate-float-up text-xs"
+              className="absolute top-full right-0 mt-1.5 w-52 max-w-[calc(100vw-1rem)] max-h-[min(75dvh,480px)] overflow-y-auto bg-paper-50 dark:bg-paper-900 border-2 border-paper-900 dark:border-paper-700 rounded-lg shadow-2xl p-1.5 z-50 space-y-1 animate-float-up text-xs"
             >
               {collapsedPrimaryTools.length > 0 && (
                 <>
@@ -1240,7 +1241,7 @@ export const EditorToolbar: React.FC<EditorToolbarProps> = ({
           aria-label="Find in Document"
         >
           <AppIcon name="search" className="w-3.5 h-3.5 text-paper-700 dark:text-paper-300" />
-          <span className="hidden xl:inline">Find in doc</span>
+          <span className={showRightActionLabels ? 'inline' : 'hidden'}>Find in doc</span>
         </button>
 
         {/* Changes Badge Button (P2.7) */}
@@ -1251,7 +1252,7 @@ export const EditorToolbar: React.FC<EditorToolbarProps> = ({
           aria-label={`View session changes (${sessionChanges.length})`}
         >
           <AppIcon name="changes" className="w-3.5 h-3.5 text-accent" />
-          <span className="hidden xl:inline">Changes</span>
+          <span className={showRightActionLabels ? 'inline' : 'hidden'}>Changes</span>
           {sessionChanges.length > 0 && (
             <span className="px-1.5 py-0.2 rounded-full bg-accent text-white text-[10px] font-bold">
               {sessionChanges.length}

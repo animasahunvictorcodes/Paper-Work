@@ -7,6 +7,10 @@
     color-scheme: light;
     --scrollbar-thumb: #d4d4d8;
     --scrollbar-track: #f4f4f5;
+    --ac: #c53a27;
+    --ah: #ab2f1e;
+    --al: #fdf2f0;
+    --a: 197 58 39;
   }
 
   :root.dark {
@@ -45,7 +49,7 @@
 
   /* Accessible focus rings */
   :focus-visible {
-    outline: 2px solid #c53a27;
+    outline: 2px solid var(--ac, #c53a27);
     outline-offset: 2px;
   }
 

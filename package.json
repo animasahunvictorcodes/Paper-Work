@@ -17,6 +17,8 @@
     "test:clip2": "node e2e/round15_phase2_landing_tools.mjs",
     "test:clip3": "node e2e/round15_phase3_editor.mjs",
     "test:clip4": "node e2e/round15_phase4_polish.mjs",
+    "test:phase2": "node e2e/phase2_firefox_unlock.mjs",
+    "test:responsive": "node e2e/responsive_15_viewports.mjs",
     "check:budgets": "node scripts/check-budgets.mjs",
     "fixtures": "node scripts/generate-fixtures.mjs",
     "smoke": "node scripts/smoke-test.mjs",
@@ -42,7 +44,7 @@
     "pdfjs-dist": "^4.10.38",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "react-router-dom": "^6.28.0",
+    "react-router-dom": "^7.18.7",
     "zustand": "^5.0.1"
   },
   "devDependencies": {

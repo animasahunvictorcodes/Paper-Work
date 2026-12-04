@@ -41,7 +41,7 @@ const PRODUCTION_DEPENDENCIES: DependencyLicense[] = [
   },
   {
     name: 'react-router-dom',
-    version: '6.28.0',
+    version: '7.18.7',
     license: 'MIT',
     description: 'Declarative routing for React web applications.',
     url: 'https://reactrouter.com',

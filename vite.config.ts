@@ -52,6 +52,9 @@ export default defineConfig({
       '@': path.resolve(__dirname, './src'),
     },
   },
+  worker: {
+    format: 'es',
+  },
   build: {
     target: 'es2022',
     cssTarget: 'es2022',
