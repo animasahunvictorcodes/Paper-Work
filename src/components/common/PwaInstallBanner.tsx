@@ -7,7 +7,7 @@ export const PwaInstallBanner: React.FC = () => {
   const [canInstall, setCanInstall] = useState(false);
   const [installStatus, setInstallStatus] = useState<PwaInstallStatus>('browser-only');
   const [isOnline, setIsOnline] = useState(true);
-  const [showOfflineNote, setShowOfflineNote] = useState(false);
+  const [offlineDismissed, setOfflineDismissed] = useState(false);
   const [showManualGuide, setShowManualGuide] = useState(false);
 
   useEffect(() => {
@@ -23,7 +23,7 @@ export const PwaInstallBanner: React.FC = () => {
     const unsubOnline = pwaShareService.subscribeOnlineStatus((online) => {
       setIsOnline(online);
       if (!online) {
-        setShowOfflineNote(true);
+        setOfflineDismissed(false);
       }
     });
 
@@ -66,16 +66,23 @@ export const PwaInstallBanner: React.FC = () => {
   return (
     <>
       {/* Offline Status Badge */}
-      {!isOnline && (
+      {!isOnline && !offlineDismissed && (
         <div
           role="status"
           aria-live="polite"
-          className="fixed top-2 left-1/2 -translate-x-1/2 z-50 bg-paper-900/95 text-paper-100 text-xs px-3 py-1.5 rounded-full shadow-lg backdrop-blur-sm border border-paper-700 flex items-center gap-2 cursor-pointer transition-opacity"
-          onClick={() => setShowOfflineNote(!showOfflineNote)}
+          className="fixed bottom-16 left-4 z-40 bg-paper-900/95 text-paper-100 text-xs px-3 py-1.5 rounded-full shadow-lg backdrop-blur-sm border border-paper-700 flex items-center gap-2 transition-opacity"
         >
-          <WifiOff className="w-3.5 h-3.5 text-paper-300" />
+          <WifiOff className="w-3.5 h-3.5 text-paper-300 flex-shrink-0" />
           <span className="font-medium">Offline Mode</span>
           <span className="opacity-75 text-[11px] hidden sm:inline">• Files stay on device</span>
+          <button
+            type="button"
+            onClick={() => setOfflineDismissed(true)}
+            className="text-paper-400 hover:text-white p-1 rounded-full flex items-center justify-center"
+            aria-label="Dismiss offline mode notice"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
         </div>
       )}
 
