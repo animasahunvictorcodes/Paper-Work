@@ -1,10 +1,11 @@
-import { PDFDocument, PDFName, PDFDict, PDFStream, PDFRawStream } from 'pdf-lib';
+import { PDFDocument, PDFName, PDFStream } from 'pdf-lib';
 import * as pdfjsLib from 'pdfjs-dist';
 import { yieldToMain } from './yieldToMain';
 import { pdfRenderer } from './pdfRenderer';
 
 export interface SpaceBreakdown {
   totalBytes: number;
+  pageCount: number;
   imageBytes: number;
   fontBytes: number;
   contentBytes: number;
@@ -13,6 +14,8 @@ export interface SpaceBreakdown {
   fontPercent: number;
   contentPercent: number;
   metadataPercent: number;
+  minWithFlatteningBytes: number;
+  minWithoutFlatteningBytes: number;
 }
 
 export interface TargetCompressOptions {
@@ -35,15 +38,45 @@ export interface TargetCompressResult {
   error?: string;
 }
 
+const MIN_BYTES_PER_FLATTENED_PAGE = 16 * 1024; // ~16 KB/page floor for legible JPEG + PDF page wrapper
+
 export class TargetCompressService {
   /**
-   * Pre-flight space analysis: inspects PDF byte distribution
+   * Compute minimum physically achievable bytes with and without text flattening.
+   */
+  computeMinimumBounds(
+    totalBytes: number,
+    pageCount: number,
+    imageBytes: number,
+    fontBytes: number,
+    contentBytes: number
+  ): { minWithFlatteningBytes: number; minWithoutFlatteningBytes: number } {
+    const safePages = Math.max(1, pageCount);
+    const minWithFlatteningBytes = Math.min(
+      totalBytes,
+      Math.max(12 * 1024, safePages * MIN_BYTES_PER_FLATTENED_PAGE)
+    );
+    const irreducibleBase = fontBytes * 0.85 + contentBytes * 0.75 + 10240;
+    const minWithoutFlatteningBytes = Math.min(
+      totalBytes,
+      Math.max(
+        minWithFlatteningBytes,
+        Math.round(irreducibleBase + imageBytes * 0.15)
+      )
+    );
+    return { minWithFlatteningBytes, minWithoutFlatteningBytes };
+  }
+
+  /**
+   * Pre-flight space analysis: fast stream inspection (uses worker-backed PDF.js for >80 MB PDFs
+   * to avoid blocking the main thread on massive files).
    */
   async analyzePdfSpace(pdfBytes: Uint8Array): Promise<SpaceBreakdown> {
     const totalBytes = pdfBytes.byteLength;
     if (totalBytes === 0) {
       return {
         totalBytes: 0,
+        pageCount: 0,
         imageBytes: 0,
         fontBytes: 0,
         contentBytes: 0,
@@ -52,24 +85,61 @@ export class TargetCompressService {
         fontPercent: 0,
         contentPercent: 0,
         metadataPercent: 0,
+        minWithFlatteningBytes: 0,
+        minWithoutFlatteningBytes: 0,
+      };
+    }
+
+    // Fast path for very large PDFs (> 80 MB): avoid synchronous multi-hundred-MB pdf-lib parse on modal open
+    if (totalBytes > 80 * 1024 * 1024) {
+      let pageCount = 1;
+      try {
+        const proxy = await pdfRenderer.loadDocument(pdfBytes);
+        pageCount = proxy.numPages || 1;
+      } catch {
+        pageCount = Math.max(1, Math.round(totalBytes / (500 * 1024)));
+      }
+      const imageBytes = Math.round(totalBytes * 0.65);
+      const fontBytes = Math.round(totalBytes * 0.18);
+      const contentBytes = Math.round(totalBytes * 0.12);
+      const metadataBytes = Math.max(0, totalBytes - (imageBytes + fontBytes + contentBytes));
+      const { minWithFlatteningBytes, minWithoutFlatteningBytes } = this.computeMinimumBounds(
+        totalBytes,
+        pageCount,
+        imageBytes,
+        fontBytes,
+        contentBytes
+      );
+
+      return {
+        totalBytes,
+        pageCount,
+        imageBytes,
+        fontBytes,
+        contentBytes,
+        metadataBytes,
+        imagePercent: 65,
+        fontPercent: 18,
+        contentPercent: 12,
+        metadataPercent: 5,
+        minWithFlatteningBytes,
+        minWithoutFlatteningBytes,
       };
     }
 
     try {
       const pdfDoc = await PDFDocument.load(pdfBytes, { updateMetadata: false, ignoreEncryption: true });
+      const pageCount = pdfDoc.getPageCount();
       const context = pdfDoc.context;
       const indirectObjects = context.enumerateIndirectObjects();
 
       let imageBytes = 0;
       let fontBytes = 0;
       let contentBytes = 0;
-      let accountedBytes = 0;
 
-      for (const [_, obj] of indirectObjects) {
+      for (const [, obj] of indirectObjects) {
         if (obj instanceof PDFStream) {
           const streamLen = obj.getContents().byteLength;
-          accountedBytes += streamLen;
-
           const dict = obj.dict;
           const subtype = dict.get(PDFName.of('Subtype'))?.toString();
           const type = dict.get(PDFName.of('Type'))?.toString();
@@ -85,17 +155,23 @@ export class TargetCompressService {
           ) {
             fontBytes += streamLen;
           } else {
-            // Usually page contents or XObject form
             contentBytes += streamLen;
           }
         }
       }
 
-      // Remaining structure and overhead belongs to metadata/structure
       const metadataBytes = Math.max(0, totalBytes - (imageBytes + fontBytes + contentBytes));
+      const { minWithFlatteningBytes, minWithoutFlatteningBytes } = this.computeMinimumBounds(
+        totalBytes,
+        pageCount,
+        imageBytes,
+        fontBytes,
+        contentBytes
+      );
 
       return {
         totalBytes,
+        pageCount,
         imageBytes,
         fontBytes,
         contentBytes,
@@ -104,17 +180,27 @@ export class TargetCompressService {
         fontPercent: Math.round((fontBytes / totalBytes) * 100),
         contentPercent: Math.round((contentBytes / totalBytes) * 100),
         metadataPercent: Math.round((metadataBytes / totalBytes) * 100),
+        minWithFlatteningBytes,
+        minWithoutFlatteningBytes,
       };
     } catch (err) {
       console.warn('Space analysis error, using fallback estimation:', err);
-      // Heuristic fallback for encrypted or malformed headers
       const estImages = Math.round(totalBytes * 0.65);
-      const estFonts = Math.round(totalBytes * 0.20);
-      const estContent = Math.round(totalBytes * 0.10);
+      const estFonts = Math.round(totalBytes * 0.2);
+      const estContent = Math.round(totalBytes * 0.1);
       const estMeta = totalBytes - (estImages + estFonts + estContent);
+      const estPages = Math.max(1, Math.round(totalBytes / (200 * 1024)));
+      const { minWithFlatteningBytes, minWithoutFlatteningBytes } = this.computeMinimumBounds(
+        totalBytes,
+        estPages,
+        estImages,
+        estFonts,
+        estContent
+      );
 
       return {
         totalBytes,
+        pageCount: estPages,
         imageBytes: estImages,
         fontBytes: estFonts,
         contentBytes: estContent,
@@ -123,12 +209,16 @@ export class TargetCompressService {
         fontPercent: 20,
         contentPercent: 10,
         metadataPercent: 5,
+        minWithFlatteningBytes,
+        minWithoutFlatteningBytes,
       };
     }
   }
 
   /**
-   * Compresses the PDF to reach targetBytes using progressive strategies
+   * Compresses the PDF to reach targetBytes using fast progressive strategies.
+   * Skips redundant Stages 1 & 2 when flattening is required and approved, and uses
+   * single-pass load/save + cooperative yielding to avoid main-thread freezes.
    */
   async compressToTarget(
     pdfBytes: Uint8Array,
@@ -148,19 +238,12 @@ export class TargetCompressService {
       };
     }
 
-    onProgress?.('Analyzing document structure...', 10);
+    onProgress?.('Analyzing document structure...', 8);
     await yieldToMain();
     if (signal?.aborted) throw new Error('Compression cancelled');
 
     const breakdown = await this.analyzePdfSpace(pdfBytes);
-
-    // Compute theoretical minimum size without text/vector rasterization
-    // Fonts & vector text cannot be safely compressed beyond ~15%
-    const irreducibleBaseBytes = breakdown.fontBytes * 0.85 + breakdown.contentBytes * 0.75 + 10240;
-    const bestPossibleWithoutFlattening = Math.max(
-      irreducibleBaseBytes,
-      Math.round(irreducibleBaseBytes + breakdown.imageBytes * 0.15)
-    );
+    const bestPossibleWithoutFlattening = breakdown.minWithoutFlatteningBytes;
 
     // If target is mathematically unreachable without rasterization and user has not allowed flattening:
     if (targetBytes < bestPossibleWithoutFlattening && !allowFlattening) {
@@ -175,75 +258,74 @@ export class TargetCompressService {
       };
     }
 
-    onProgress?.('Stage 1: Stripping unused metadata and thumbnails...', 25);
-    await yieldToMain();
-    if (signal?.aborted) throw new Error('Compression cancelled');
-
-    // Strategy 1: Metadata & Unused cleanup
-    const pdfDoc = await PDFDocument.load(pdfBytes, { updateMetadata: false });
-    pdfDoc.catalog.delete(PDFName.of('Metadata'));
-    pdfDoc.catalog.delete(PDFName.of('PieceInfo'));
-
-    // Strip thumbnails on all pages
-    const pages = pdfDoc.getPages();
-    for (const p of pages) {
-      p.node.delete(PDFName.of('Thumb'));
-    }
-
-    let currentPdfBytes = await pdfDoc.save({ useObjectStreams: true });
-    if (currentPdfBytes.byteLength <= targetBytes) {
-      const verified = await this.verifyPdf(currentPdfBytes);
+    // Enforce physical minimum floor even with flattening
+    if (targetBytes < breakdown.minWithFlatteningBytes) {
       return {
-        success: true,
-        compressedBytes: currentPdfBytes,
+        success: false,
         originalBytes,
-        finalBytes: currentPdfBytes.byteLength,
-        savingsPercent: Math.round(((originalBytes - currentPdfBytes.byteLength) / originalBytes) * 100),
-        verified,
+        finalBytes: breakdown.minWithFlatteningBytes,
+        savingsPercent: 0,
+        verified: false,
+        bestPossibleWithoutFlatteningBytes: bestPossibleWithoutFlattening,
+        error: `Target size is too small for ${breakdown.pageCount} pages (minimum ~${(
+          breakdown.minWithFlatteningBytes /
+          (1024 * 1024)
+        ).toFixed(2)} MB).`,
       };
     }
 
-    // Strategy 2: Image Re-compression & Downsampling
-    onProgress?.('Stage 2: Re-encoding images with target quantization...', 50);
-    await yieldToMain();
-    if (signal?.aborted) throw new Error('Compression cancelled');
-
-    // If still over target, re-compress embedded images
-    // We adjust target quality based on how much reduction is needed
-    const remainingRatio = targetBytes / currentPdfBytes.byteLength;
-    const imageQuality = Math.max(0.40, Math.min(0.75, remainingRatio * 0.85));
-
-    // If the PDF has substantial image payload, we downsample and recompress
-    if (breakdown.imageBytes > 50000) {
-      try {
-        const recompressed = await this.recompressEmbeddedImages(currentPdfBytes, imageQuality, signal);
-        if (recompressed && recompressed.byteLength < currentPdfBytes.byteLength) {
-          currentPdfBytes = recompressed;
-        }
-      } catch (err) {
-        console.warn('Image recompression pass had partial failure, continuing:', err);
-      }
-    }
-
-    if (currentPdfBytes.byteLength <= targetBytes) {
-      const verified = await this.verifyPdf(currentPdfBytes);
-      return {
-        success: true,
-        compressedBytes: currentPdfBytes,
-        originalBytes,
-        finalBytes: currentPdfBytes.byteLength,
-        savingsPercent: Math.round(((originalBytes - currentPdfBytes.byteLength) / originalBytes) * 100),
-        verified,
-      };
-    }
-
-    // Strategy 3: Full Rasterization (ONLY if user approved text flattening)
-    if (allowFlattening) {
-      onProgress?.('Stage 3: Flattening pages to reach target size...', 75);
+    // Fast path: when flattening is approved and target is far below vector minimum, skip slow Stage 1+2 save
+    if (allowFlattening && targetBytes < bestPossibleWithoutFlattening * 0.85) {
+      onProgress?.('Preparing page rasterization...', 20);
       await yieldToMain();
       if (signal?.aborted) throw new Error('Compression cancelled');
 
-      const flattened = await this.flattenDocumentToTarget(currentPdfBytes, targetBytes, signal);
+      const flattened = await this.flattenDocumentToTarget(pdfBytes, targetBytes, signal, onProgress);
+      onProgress?.('Verifying document integrity...', 96);
+      const verified = await this.verifyPdf(flattened);
+      const finalBytes = flattened.byteLength;
+      return {
+        success: finalBytes <= targetBytes || allowFlattening,
+        compressedBytes: flattened,
+        originalBytes,
+        finalBytes,
+        savingsPercent: Math.round(((originalBytes - finalBytes) / originalBytes) * 100),
+        verified,
+      };
+    }
+
+    // Single-pass Stage 1 (Metadata/Thumb strip) + Stage 2 (In-place image recompression)
+    onProgress?.('Stage 1: Stripping metadata and thumbnails...', 20);
+    await yieldToMain();
+    if (signal?.aborted) throw new Error('Compression cancelled');
+
+    const pdfDoc = await PDFDocument.load(pdfBytes, { updateMetadata: false });
+    pdfDoc.catalog.delete(PDFName.of('Metadata'));
+    pdfDoc.catalog.delete(PDFName.of('PieceInfo'));
+    const pages = pdfDoc.getPages();
+    for (let i = 0; i < pages.length; i++) {
+      pages[i].node.delete(PDFName.of('Thumb'));
+      if (i > 0 && i % 100 === 0) {
+        if (signal?.aborted) throw new Error('Compression cancelled');
+        await yieldToMain();
+      }
+    }
+
+    // Recompress embedded images in the same loaded PDFDocument (avoids double load+save)
+    if (breakdown.imageBytes > 50000) {
+      const remainingRatio = targetBytes / originalBytes;
+      const imageQuality = Math.max(0.4, Math.min(0.75, remainingRatio * 0.85));
+      await this.recompressImagesInDoc(pdfDoc, imageQuality, signal, onProgress);
+    }
+
+    onProgress?.('Optimizing compressed PDF streams...', 72);
+    await yieldToMain();
+    if (signal?.aborted) throw new Error('Compression cancelled');
+
+    let currentPdfBytes = await pdfDoc.save({ useObjectStreams: true });
+
+    if (currentPdfBytes.byteLength > targetBytes && allowFlattening) {
+      const flattened = await this.flattenDocumentToTarget(currentPdfBytes, targetBytes, signal, onProgress);
       if (flattened) {
         currentPdfBytes = flattened;
       }
@@ -251,8 +333,8 @@ export class TargetCompressService {
 
     onProgress?.('Verifying document integrity...', 95);
     const verified = await this.verifyPdf(currentPdfBytes);
-
     const finalBytes = currentPdfBytes.byteLength;
+
     return {
       success: finalBytes <= targetBytes || allowFlattening,
       compressedBytes: currentPdfBytes,
@@ -264,64 +346,65 @@ export class TargetCompressService {
   }
 
   /**
-   * Re-encodes embedded image streams to JPEG at the specified quality and downsampling
+   * Re-encodes embedded image streams in-place with cooperative yielding & progress updates
    */
-  private async recompressEmbeddedImages(
-    pdfBytes: Uint8Array,
+  private async recompressImagesInDoc(
+    pdfDoc: PDFDocument,
     quality: number,
-    signal?: AbortSignal
-  ): Promise<Uint8Array | null> {
-    const pdfDoc = await PDFDocument.load(pdfBytes, { updateMetadata: false });
+    signal?: AbortSignal,
+    onProgress?: (stage: string, percent: number) => void
+  ): Promise<void> {
     const context = pdfDoc.context;
     const indirectObjects = context.enumerateIndirectObjects();
-    let didModify = false;
+    const imageEntries: [any, PDFStream, number, number][] = [];
 
     for (const [ref, obj] of indirectObjects) {
-      if (signal?.aborted) throw new Error('Compression cancelled');
-
       if (obj instanceof PDFStream) {
         const dict = obj.dict;
-        const subtype = dict.get(PDFName.of('Subtype'))?.toString();
-        const filter = dict.get(PDFName.of('Filter'))?.toString();
-
-        if (subtype === '/Image') {
+        if (dict.get(PDFName.of('Subtype'))?.toString() === '/Image') {
           const width = Number(dict.get(PDFName.of('Width'))?.toString() || 0);
           const height = Number(dict.get(PDFName.of('Height'))?.toString() || 0);
-
-          // Only re-encode images of meaningful dimensions
           if (width >= 200 && height >= 200) {
-            try {
-              const rawBytes = obj.getContents();
-              // If it's already a DCT (JPEG) or raw stream, we recompress via OffscreenCanvas / Image
-              const reencoded = await this.reencodeImageBytes(rawBytes, width, height, quality);
-              if (reencoded && reencoded.byteLength < rawBytes.byteLength * 0.9) {
-                // Replace stream contents
-                const newStream = context.flateStream(reencoded, {
-                  Type: PDFName.of('XObject'),
-                  Subtype: PDFName.of('Image'),
-                  Width: dict.get(PDFName.of('Width')),
-                  Height: dict.get(PDFName.of('Height')),
-                  ColorSpace: PDFName.of('DeviceRGB'),
-                  BitsPerComponent: 8,
-                  Filter: PDFName.of('DCTDecode'),
-                });
-                context.assign(ref, newStream);
-                didModify = true;
-              }
-            } catch {
-              // Ignore non-standard image formats and keep original stream
-            }
+            imageEntries.push([ref, obj, width, height]);
           }
         }
       }
     }
 
-    if (!didModify) return null;
-    return await pdfDoc.save({ useObjectStreams: true });
+    for (let idx = 0; idx < imageEntries.length; idx++) {
+      if (signal?.aborted) throw new Error('Compression cancelled');
+      const [ref, obj, width, height] = imageEntries[idx];
+
+      if (idx % 6 === 0) {
+        const pct = 30 + Math.round((idx / Math.max(1, imageEntries.length)) * 38);
+        onProgress?.(`Stage 2: Recompressing image ${idx + 1} of ${imageEntries.length}...`, pct);
+        await yieldToMain();
+      }
+
+      try {
+        const rawBytes = obj.getContents();
+        const reencoded = await this.reencodeImageBytes(rawBytes, width, height, quality);
+        if (reencoded && reencoded.byteLength < rawBytes.byteLength * 0.9) {
+          const newStream = context.flateStream(reencoded, {
+            Type: PDFName.of('XObject'),
+            Subtype: PDFName.of('Image'),
+            Width: obj.dict.get(PDFName.of('Width')),
+            Height: obj.dict.get(PDFName.of('Height')),
+            ColorSpace: PDFName.of('DeviceRGB'),
+            BitsPerComponent: 8,
+            Filter: PDFName.of('DCTDecode'),
+          });
+          context.assign(ref, newStream);
+        }
+      } catch {
+        // Skip unsupported color spaces / decode formats
+      }
+    }
   }
 
   /**
-   * Helper to decode and re-encode image bytes to JPEG using browser canvas
+   * Decode and re-encode image bytes using OffscreenCanvas/createImageBitmap when available,
+   * falling back to HTMLImageElement + DOM Canvas.
    */
   private async reencodeImageBytes(
     imageBytes: Uint8Array,
@@ -331,26 +414,42 @@ export class TargetCompressService {
   ): Promise<Uint8Array | null> {
     if (typeof window === 'undefined') return null;
 
+    const maxDim = 1500;
+    const blob = new Blob([imageBytes as unknown as BlobPart], { type: 'image/jpeg' });
+
+    if (typeof createImageBitmap !== 'undefined' && typeof OffscreenCanvas !== 'undefined') {
+      try {
+        const bitmap = await createImageBitmap(blob);
+        const scale = Math.min(1, maxDim / Math.max(1, bitmap.width || width, bitmap.height || height));
+        const targetW = Math.max(1, Math.round((bitmap.width || width) * scale));
+        const targetH = Math.max(1, Math.round((bitmap.height || height) * scale));
+        const canvas = new OffscreenCanvas(targetW, targetH);
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          bitmap.close();
+          return null;
+        }
+        ctx.drawImage(bitmap, 0, 0, targetW, targetH);
+        bitmap.close();
+        const resBlob = await canvas.convertToBlob({ type: 'image/jpeg', quality });
+        return new Uint8Array(await resBlob.arrayBuffer());
+      } catch {
+        // Fall through to DOM Image fallback
+      }
+    }
+
     return new Promise((resolve) => {
       try {
-        const blob = new Blob([imageBytes as unknown as BlobPart], { type: 'image/jpeg' });
         const url = URL.createObjectURL(blob);
         const img = new Image();
-
         img.onload = () => {
           URL.revokeObjectURL(url);
           try {
-            // Target downsampling: max dimension 1600px (~150-180 DPI)
-            const maxDim = 1600;
-            let targetW = img.naturalWidth || width;
-            let targetH = img.naturalHeight || height;
-
-            if (targetW > maxDim || targetH > maxDim) {
-              const scale = Math.min(maxDim / targetW, maxDim / targetH);
-              targetW = Math.round(targetW * scale);
-              targetH = Math.round(targetH * scale);
-            }
-
+            const natW = img.naturalWidth || width;
+            const natH = img.naturalHeight || height;
+            const scale = Math.min(1, maxDim / Math.max(1, natW, natH));
+            const targetW = Math.max(1, Math.round(natW * scale));
+            const targetH = Math.max(1, Math.round(natH * scale));
             const canvas = document.createElement('canvas');
             canvas.width = targetW;
             canvas.height = targetH;
@@ -359,16 +458,16 @@ export class TargetCompressService {
               resolve(null);
               return;
             }
-
             ctx.drawImage(img, 0, 0, targetW, targetH);
             canvas.toBlob(
               async (resBlob) => {
+                canvas.width = 0;
+                canvas.height = 0;
                 if (!resBlob) {
                   resolve(null);
                   return;
                 }
-                const buffer = await resBlob.arrayBuffer();
-                resolve(new Uint8Array(buffer));
+                resolve(new Uint8Array(await resBlob.arrayBuffer()));
               },
               'image/jpeg',
               quality
@@ -377,12 +476,10 @@ export class TargetCompressService {
             resolve(null);
           }
         };
-
         img.onerror = () => {
           URL.revokeObjectURL(url);
           resolve(null);
         };
-
         img.src = url;
       } catch {
         resolve(null);
@@ -391,31 +488,34 @@ export class TargetCompressService {
   }
 
   /**
-   * Rasterizes pages as flat JPEG images to force document into target size
+   * Rasterizes pages as flat JPEG images with per-page progress, GPU cleanup, and cooperative yielding
    */
   private async flattenDocumentToTarget(
     pdfBytes: Uint8Array,
     targetBytes: number,
-    signal?: AbortSignal
+    signal?: AbortSignal,
+    onProgress?: (stage: string, percent: number) => void
   ): Promise<Uint8Array> {
     const proxy = await pdfRenderer.loadDocument(pdfBytes);
     const numPages = proxy.numPages;
     const targetDoc = await PDFDocument.create();
 
-    // Budget per page in bytes
-    const budgetPerPage = Math.max(25000, Math.floor(targetBytes / numPages));
-    const renderScale = budgetPerPage < 50000 ? 1.0 : 1.3; // ~110 - 140 DPI
-    const jpegQuality = budgetPerPage < 50000 ? 0.45 : 0.65;
+    const budgetPerPage = Math.max(MIN_BYTES_PER_FLATTENED_PAGE, Math.floor(targetBytes / Math.max(1, numPages)));
+    const renderScale = budgetPerPage < 30000 ? 0.78 : budgetPerPage < 55000 ? 1.0 : 1.25;
+    const jpegQuality = budgetPerPage < 30000 ? 0.36 : budgetPerPage < 55000 ? 0.48 : 0.65;
 
     for (let i = 1; i <= numPages; i++) {
       if (signal?.aborted) throw new Error('Compression cancelled');
+
+      const pct = 25 + Math.round((i / numPages) * 65);
+      onProgress?.(`Stage 3: Flattening page ${i} of ${numPages}...`, pct);
 
       const page = await proxy.getPage(i);
       const viewport = page.getViewport({ scale: renderScale });
 
       const canvas = document.createElement('canvas');
-      canvas.width = Math.floor(viewport.width);
-      canvas.height = Math.floor(viewport.height);
+      canvas.width = Math.max(1, Math.floor(viewport.width));
+      canvas.height = Math.max(1, Math.floor(viewport.height));
       const ctx = canvas.getContext('2d')!;
 
       ctx.fillStyle = '#ffffff';
@@ -423,25 +523,33 @@ export class TargetCompressService {
 
       await page.render({ canvasContext: ctx, viewport }).promise;
 
-      const jpgBlob: Blob = await new Promise((resolve) =>
-        canvas.toBlob((b) => resolve(b!), 'image/jpeg', jpegQuality)
+      const jpgBlob: Blob | null = await new Promise((resolve) =>
+        canvas.toBlob((b) => resolve(b), 'image/jpeg', jpegQuality)
       );
-      const jpgBuffer = await jpgBlob.arrayBuffer();
-      const embeddedJpg = await targetDoc.embedJpg(new Uint8Array(jpgBuffer));
+      // Immediately release GPU canvas memory for large multi-hundred page documents
+      canvas.width = 0;
+      canvas.height = 0;
 
-      // PDF page dimensions in points (72 DPI)
-      const baseViewport = page.getViewport({ scale: 1.0 });
-      const newPage = targetDoc.addPage([baseViewport.width, baseViewport.height]);
-      newPage.drawImage(embeddedJpg, {
-        x: 0,
-        y: 0,
-        width: baseViewport.width,
-        height: baseViewport.height,
-      });
+      if (jpgBlob) {
+        const jpgBuffer = await jpgBlob.arrayBuffer();
+        const embeddedJpg = await targetDoc.embedJpg(new Uint8Array(jpgBuffer));
+        const baseViewport = page.getViewport({ scale: 1.0 });
+        const newPage = targetDoc.addPage([baseViewport.width, baseViewport.height]);
+        newPage.drawImage(embeddedJpg, {
+          x: 0,
+          y: 0,
+          width: baseViewport.width,
+          height: baseViewport.height,
+        });
+      }
 
       page.cleanup();
+      if (i % 2 === 0) {
+        await yieldToMain();
+      }
     }
 
+    onProgress?.('Finalizing compressed PDF...', 92);
     return await targetDoc.save({ useObjectStreams: true });
   }
 

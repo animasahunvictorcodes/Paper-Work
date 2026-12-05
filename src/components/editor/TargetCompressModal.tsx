@@ -33,10 +33,10 @@ export const TargetCompressModal: React.FC<TargetCompressModalProps> = ({
   onClose,
 }) => {
   const isPhone = useActiveShell() === 'phone';
-  const { pdfBytes, fileName, setDocument } = useEditorStore();
+  const { pdfBytes, fileName, setDocument, pages } = useEditorStore();
 
   const [breakdown, setBreakdown] = useState<SpaceBreakdown | null>(null);
-  const [selectedPreset, setSelectedPreset] = useState<'500k' | '1m' | '2m' | '5m' | 'custom'>('1m');
+  const [selectedPreset, setSelectedPreset] = useState<string>('p1');
   const [customValue, setCustomValue] = useState<string>('1.5');
   const [customUnit, setCustomUnit] = useState<'KB' | 'MB'>('MB');
   const [allowFlattening, setAllowFlattening] = useState(false);
@@ -53,28 +53,75 @@ export const TargetCompressModal: React.FC<TargetCompressModalProps> = ({
 
   const originalSizeBytes = pdfBytes ? pdfBytes.byteLength : 0;
   const originalSizeMb = (originalSizeBytes / (1024 * 1024)).toFixed(2);
+  const pageCount = breakdown?.pageCount || Math.max(1, pages.length);
+  const minAllowedBytes = Math.min(
+    originalSizeBytes,
+    breakdown?.minWithFlatteningBytes || Math.max(12 * 1024, pageCount * 16 * 1024)
+  );
+
+  const formatSizeLabel = (bytes: number): string => {
+    if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+    const mb = bytes / (1024 * 1024);
+    return mb >= 100 ? `${Math.round(mb)} MB` : `${mb.toFixed(1)} MB`;
+  };
+
+  // Document-aware presets: only physically possible sizes are selectable
+  const presets = React.useMemo(() => {
+    if (originalSizeBytes <= 10 * 1024 * 1024) {
+      const fixed = [
+        { id: '500k', label: '500 KB', bytes: 500 * 1024 },
+        { id: '1m', label: '1 MB', bytes: 1 * 1024 * 1024 },
+        { id: '2m', label: '2 MB', bytes: 2 * 1024 * 1024 },
+        { id: '5m', label: '5 MB', bytes: 5 * 1024 * 1024 },
+      ];
+      return fixed.map((p) => ({
+        ...p,
+        disabled: p.bytes < minAllowedBytes || p.bytes >= originalSizeBytes,
+      }));
+    }
+
+    const candidates = [
+      { id: 'min', bytes: minAllowedBytes },
+      { id: '25pct', bytes: Math.round(originalSizeBytes * 0.25) },
+      { id: '50pct', bytes: Math.round(originalSizeBytes * 0.5) },
+      { id: '75pct', bytes: Math.round(originalSizeBytes * 0.75) },
+    ];
+    const seen = new Set<number>();
+    return candidates
+      .map((c) => {
+        const clamped = Math.max(minAllowedBytes, Math.min(originalSizeBytes - 1024, c.bytes));
+        const roundedMb = Math.max(1, Math.round(clamped / (1024 * 1024)));
+        const bytes = Math.max(minAllowedBytes, roundedMb * 1024 * 1024);
+        const isDuplicate = seen.has(bytes);
+        seen.add(bytes);
+        return {
+          id: c.id,
+          label: formatSizeLabel(bytes),
+          bytes,
+          disabled: bytes < minAllowedBytes || bytes >= originalSizeBytes || isDuplicate,
+        };
+      });
+  }, [originalSizeBytes, minAllowedBytes]);
 
   // Calculate target bytes from chosen preset
   const getTargetBytes = useCallback((): number => {
-    switch (selectedPreset) {
-      case '500k':
-        return 500 * 1024;
-      case '1m':
-        return 1 * 1024 * 1024;
-      case '2m':
-        return 2 * 1024 * 1024;
-      case '5m':
-        return 5 * 1024 * 1024;
-      case 'custom': {
-        const num = parseFloat(customValue) || 1;
-        return customUnit === 'MB' ? Math.round(num * 1024 * 1024) : Math.round(num * 1024);
-      }
-      default:
-        return 1024 * 1024;
+    if (selectedPreset === 'custom') {
+      const num = parseFloat(customValue) || 0;
+      return customUnit === 'MB' ? Math.round(num * 1024 * 1024) : Math.round(num * 1024);
     }
-  }, [selectedPreset, customValue, customUnit]);
+    const found = presets.find((p) => p.id === selectedPreset && !p.disabled);
+    if (found) return found.bytes;
+    const firstValid = presets.find((p) => !p.disabled);
+    return firstValid ? firstValid.bytes : minAllowedBytes;
+  }, [selectedPreset, customValue, customUnit, presets, minAllowedBytes]);
 
-  // Pre-flight space analysis on open
+  const targetBytes = getTargetBytes();
+  const isTargetValid =
+    originalSizeBytes > 0 &&
+    targetBytes >= minAllowedBytes &&
+    targetBytes < originalSizeBytes;
+
+  // Pre-flight space analysis on open & auto-select first valid preset
   useEffect(() => {
     if (isOpen && pdfBytes) {
       setCompressResult(null);
@@ -82,9 +129,22 @@ export const TargetCompressModal: React.FC<TargetCompressModalProps> = ({
       setProgressPercent(0);
       targetCompressService.analyzePdfSpace(pdfBytes).then((data) => {
         setBreakdown(data);
+        const minMb = Math.max(0.1, Number((data.minWithFlatteningBytes / (1024 * 1024)).toFixed(1)));
+        setCustomValue(String(minMb));
+        setCustomUnit('MB');
       });
     }
   }, [isOpen, pdfBytes]);
+
+  useEffect(() => {
+    if (selectedPreset !== 'custom') {
+      const cur = presets.find((p) => p.id === selectedPreset);
+      if (!cur || cur.disabled) {
+        const firstValid = presets.find((p) => !p.disabled);
+        setSelectedPreset(firstValid ? firstValid.id : 'custom');
+      }
+    }
+  }, [presets, selectedPreset]);
 
   // Render sample preview canvas
   useEffect(() => {
@@ -254,62 +314,88 @@ export const TargetCompressModal: React.FC<TargetCompressModalProps> = ({
 
       {/* Target Size Presets */}
       <div className="space-y-2">
-        <label className="text-xs font-bold uppercase tracking-wider text-paper-600 dark:text-paper-400">
-          Target Size Presets
-        </label>
+        <div className="flex items-center justify-between gap-2">
+          <label className="text-xs font-bold uppercase tracking-wider text-paper-600 dark:text-paper-400">
+            Target Size Presets
+          </label>
+          <span className="text-[11px] font-sans text-paper-500">
+            Min possible: <strong className="text-paper-800 dark:text-paper-200">{formatSizeLabel(minAllowedBytes)}</strong> ({pageCount}p)
+          </span>
+        </div>
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-1.5">
-          {[
-            { id: '500k', label: '500 KB' },
-            { id: '1m', label: '1 MB' },
-            { id: '2m', label: '2 MB' },
-            { id: '5m', label: '5 MB' },
-            { id: 'custom', label: 'Custom' },
-          ].map((preset) => (
+          {presets.map((preset) => (
             <button
               key={preset.id}
-              onClick={() => setSelectedPreset(preset.id as any)}
+              type="button"
+              disabled={preset.disabled}
+              onClick={() => setSelectedPreset(preset.id)}
+              title={preset.disabled ? `Unavailable for ${pageCount}-page (${originalSizeMb} MB) PDF` : `Target ${preset.label}`}
               className={`py-2 px-3 text-xs rounded-lg border font-medium min-h-[44px] transition-colors ${
-                selectedPreset === preset.id
-                  ? 'border-accent bg-accent/10 text-accent font-bold'
-                  : 'border-paper-300 dark:border-paper-700 bg-white dark:bg-paper-900 text-paper-700 dark:text-paper-300'
+                preset.disabled
+                  ? 'opacity-40 cursor-not-allowed border-paper-200 dark:border-paper-800 bg-paper-100 dark:bg-paper-900 text-paper-400'
+                  : selectedPreset === preset.id
+                    ? 'border-accent bg-accent/10 text-accent font-bold'
+                    : 'border-paper-300 dark:border-paper-700 bg-white dark:bg-paper-900 text-paper-700 dark:text-paper-300'
               }`}
             >
               {preset.label}
             </button>
           ))}
+          <button
+            type="button"
+            onClick={() => setSelectedPreset('custom')}
+            className={`py-2 px-3 text-xs rounded-lg border font-medium min-h-[44px] transition-colors ${
+              selectedPreset === 'custom'
+                ? 'border-accent bg-accent/10 text-accent font-bold'
+                : 'border-paper-300 dark:border-paper-700 bg-white dark:bg-paper-900 text-paper-700 dark:text-paper-300'
+            }`}
+          >
+            Custom
+          </button>
         </div>
       </div>
 
       {/* Custom target input */}
       {selectedPreset === 'custom' && (
-        <div className="flex items-center gap-2 p-3 rounded-lg bg-paper-100 dark:bg-paper-800/60 border border-paper-200 dark:border-paper-700">
-          <Sliders className="w-4 h-4 text-paper-500 shrink-0" />
-          <input
-            type="number"
-            step="0.1"
-            min="0.1"
-            value={customValue}
-            onChange={(e) => setCustomValue(e.target.value)}
-            className="w-28 px-2.5 py-1.5 text-xs rounded bg-white dark:bg-paper-900 border border-paper-300 dark:border-paper-700 min-h-[44px]"
-          />
-          <div className="flex rounded border border-paper-300 dark:border-paper-700 overflow-hidden">
-            <button
-              onClick={() => setCustomUnit('KB')}
-              className={`px-3 py-1.5 text-xs font-sans font-bold min-h-[44px] ${
-                customUnit === 'KB' ? 'bg-accent text-white' : 'bg-white dark:bg-paper-900'
-              }`}
-            >
-              KB
-            </button>
-            <button
-              onClick={() => setCustomUnit('MB')}
-              className={`px-3 py-1.5 text-xs font-sans font-bold min-h-[44px] ${
-                customUnit === 'MB' ? 'bg-accent text-white' : 'bg-white dark:bg-paper-900'
-              }`}
-            >
-              MB
-            </button>
+        <div className="space-y-2 p-3 rounded-lg bg-paper-100 dark:bg-paper-800/60 border border-paper-200 dark:border-paper-700">
+          <div className="flex items-center gap-2">
+            <Sliders className="w-4 h-4 text-paper-500 shrink-0" />
+            <input
+              type="number"
+              step="0.5"
+              min={customUnit === 'MB' ? Number((minAllowedBytes / (1024 * 1024)).toFixed(1)) : Math.ceil(minAllowedBytes / 1024)}
+              value={customValue}
+              onChange={(e) => setCustomValue(e.target.value)}
+              className="w-28 px-2.5 py-1.5 text-xs rounded bg-white dark:bg-paper-900 border border-paper-300 dark:border-paper-700 min-h-[44px]"
+            />
+            <div className="flex rounded border border-paper-300 dark:border-paper-700 overflow-hidden">
+              <button
+                type="button"
+                onClick={() => setCustomUnit('KB')}
+                className={`px-3 py-1.5 text-xs font-sans font-bold min-h-[44px] ${
+                  customUnit === 'KB' ? 'bg-accent text-white' : 'bg-white dark:bg-paper-900'
+                }`}
+              >
+                KB
+              </button>
+              <button
+                type="button"
+                onClick={() => setCustomUnit('MB')}
+                className={`px-3 py-1.5 text-xs font-sans font-bold min-h-[44px] ${
+                  customUnit === 'MB' ? 'bg-accent text-white' : 'bg-white dark:bg-paper-900'
+                }`}
+              >
+                MB
+              </button>
+            </div>
           </div>
+          {!isTargetValid && (
+            <p className="text-[11px] font-sans text-amber-700 dark:text-amber-300">
+              {targetBytes < minAllowedBytes
+                ? `Minimum achievable size for ${pageCount} pages is ${formatSizeLabel(minAllowedBytes)}.`
+                : `Target must be smaller than the original ${originalSizeMb} MB file.`}
+            </p>
+          )}
         </div>
       )}
 
@@ -449,7 +535,7 @@ export const TargetCompressModal: React.FC<TargetCompressModalProps> = ({
       {!compressResult?.success && (
         <button
           onClick={handleStartCompress}
-          disabled={isCompressing}
+          disabled={isCompressing || !isTargetValid}
           className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-accent text-white font-bold text-sm shadow-sm hover:opacity-95 disabled:opacity-50 min-h-[48px] transition-all"
         >
           {isCompressing ? (

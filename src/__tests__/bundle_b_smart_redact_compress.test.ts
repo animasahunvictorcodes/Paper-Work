@@ -104,6 +104,20 @@ describe('Bundle B2: Target-Size Compress & Pre-Flight Breakdown', () => {
     expect(result.bestPossibleWithoutFlatteningBytes).toBeGreaterThan(50);
   });
 
+  it('rejects physically impossible target sizes below minWithFlatteningBytes even when flattening is enabled', async () => {
+    const breakdown = await targetCompressService.analyzePdfSpace(samplePdfBytes);
+    expect(breakdown.pageCount).toBe(1);
+    expect(breakdown.minWithFlatteningBytes).toBeGreaterThan(0);
+
+    const result = await targetCompressService.compressToTarget(samplePdfBytes, {
+      targetBytes: Math.max(1, breakdown.minWithFlatteningBytes - 1024),
+      allowFlattening: true,
+    });
+
+    expect(result.success).toBe(false);
+    expect(result.error).toContain('Target size is too small');
+  });
+
   it('passes target compression when target is reachable via metadata and stream optimization', async () => {
     // Current size is ~1KB - target 500KB is easily reachable
     const result = await targetCompressService.compressToTarget(samplePdfBytes, {
