@@ -36,41 +36,61 @@ export const INK_PALETTES: Record<
   },
 };
 
+export type DeviceClass = 'mobile' | 'desktop';
+
 const CURSOR_STYLE_KEY = 'paperwork_cursor_style';
 const PAPER_TONE_KEY = 'paperwork_paper_tone';
 const INK_ACCENT_KEY = 'paperwork_ink_accent';
 const PAPER_GRAIN_KEY = 'paperwork_paper_grain';
 export const PERSONALIZATION_EVENT = 'paperwork-personalization-changed';
 
-export function getCursorStyle(): CursorStyle {
-  if (typeof window === 'undefined') return 'system';
+export function getDeviceClass(): DeviceClass {
+  if (typeof window === 'undefined') return 'desktop';
+  const coarsePointer = typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches;
+  const mobileUa = typeof navigator !== 'undefined' && /android|iphone|ipad|ipod|mobile/i.test(navigator.userAgent || '');
+  return coarsePointer || mobileUa || window.innerWidth <= 768 ? 'mobile' : 'desktop';
+}
+
+export function getDeviceScopedItem(baseKey: string, device?: DeviceClass): string | null {
+  if (typeof window === 'undefined') return null;
+  const cls = device ?? getDeviceClass();
   try {
-    const val = window.localStorage.getItem(CURSOR_STYLE_KEY);
-    if (val === 'system' || val === 'ring' || val === 'nib') return val;
+    const scoped = window.localStorage.getItem(`${baseKey}:${cls}`);
+    if (scoped !== null) return scoped;
+    return window.localStorage.getItem(baseKey);
+  } catch {
+    return null;
+  }
+}
+
+export function setDeviceScopedItem(baseKey: string, value: string, device?: DeviceClass): void {
+  if (typeof window === 'undefined') return;
+  const cls = device ?? getDeviceClass();
+  try {
+    window.localStorage.setItem(`${baseKey}:${cls}`, value);
   } catch {
     // ignore storage errors
   }
+}
+
+export function getCursorStyle(): CursorStyle {
+  if (typeof window === 'undefined') return 'system';
+  if (getDeviceClass() === 'mobile') return 'system';
+  const val = getDeviceScopedItem(CURSOR_STYLE_KEY, 'desktop');
+  if (val === 'system' || val === 'ring' || val === 'nib') return val;
   return 'ring';
 }
 
 export function setCursorStyle(style: CursorStyle): void {
   if (typeof window === 'undefined') return;
-  try {
-    window.localStorage.setItem(CURSOR_STYLE_KEY, style);
-    window.dispatchEvent(new CustomEvent(PERSONALIZATION_EVENT));
-  } catch {
-    // ignore storage errors
-  }
+  setDeviceScopedItem(CURSOR_STYLE_KEY, style, 'desktop');
+  window.dispatchEvent(new CustomEvent(PERSONALIZATION_EVENT));
 }
 
 export function getPaperTone(): PaperTone {
   if (typeof window === 'undefined') return 'warm';
-  try {
-    const val = window.localStorage.getItem(PAPER_TONE_KEY);
-    if (val === 'warm' || val === 'crisp' || val === 'sepia') return val;
-  } catch {
-    // ignore storage errors
-  }
+  const val = getDeviceScopedItem(PAPER_TONE_KEY);
+  if (val === 'warm' || val === 'crisp' || val === 'sepia') return val;
   return 'warm';
 }
 
@@ -93,24 +113,16 @@ export function applyPaperToneToDocument(tone: PaperTone): void {
 
 export function setPaperTone(tone: PaperTone): void {
   if (typeof window === 'undefined') return;
-  try {
-    window.localStorage.setItem(PAPER_TONE_KEY, tone);
-    applyPaperToneToDocument(tone);
-    window.dispatchEvent(new CustomEvent(PERSONALIZATION_EVENT));
-  } catch {
-    // ignore storage errors
-  }
+  setDeviceScopedItem(PAPER_TONE_KEY, tone);
+  applyPaperToneToDocument(tone);
+  window.dispatchEvent(new CustomEvent(PERSONALIZATION_EVENT));
 }
 
 export function getInkAccent(): InkAccent {
   if (typeof window === 'undefined') return 'vermilion';
-  try {
-    const val = window.localStorage.getItem(INK_ACCENT_KEY);
-    if (val === 'vermilion' || val === 'forest' || val === 'cobalt' || val === 'ochre') {
-      return val;
-    }
-  } catch {
-    // ignore storage errors
+  const val = getDeviceScopedItem(INK_ACCENT_KEY);
+  if (val === 'vermilion' || val === 'forest' || val === 'cobalt' || val === 'ochre') {
+    return val;
   }
   return 'vermilion';
 }
@@ -128,23 +140,15 @@ export function applyInkAccentToDocument(accent: InkAccent): void {
 
 export function setInkAccent(accent: InkAccent): void {
   if (typeof window === 'undefined') return;
-  try {
-    window.localStorage.setItem(INK_ACCENT_KEY, accent);
-    applyInkAccentToDocument(accent);
-    window.dispatchEvent(new CustomEvent(PERSONALIZATION_EVENT));
-  } catch {
-    // ignore storage errors
-  }
+  setDeviceScopedItem(INK_ACCENT_KEY, accent);
+  applyInkAccentToDocument(accent);
+  window.dispatchEvent(new CustomEvent(PERSONALIZATION_EVENT));
 }
 
 export function getPaperGrain(): boolean {
   if (typeof window === 'undefined') return true;
-  try {
-    const val = window.localStorage.getItem(PAPER_GRAIN_KEY);
-    if (val === 'false') return false;
-  } catch {
-    // ignore storage errors
-  }
+  const val = getDeviceScopedItem(PAPER_GRAIN_KEY);
+  if (val === 'false') return false;
   return true;
 }
 
@@ -155,13 +159,9 @@ export function applyPaperGrainToDocument(enabled: boolean): void {
 
 export function setPaperGrain(enabled: boolean): void {
   if (typeof window === 'undefined') return;
-  try {
-    window.localStorage.setItem(PAPER_GRAIN_KEY, String(enabled));
-    applyPaperGrainToDocument(enabled);
-    window.dispatchEvent(new CustomEvent(PERSONALIZATION_EVENT));
-  } catch {
-    // ignore storage errors
-  }
+  setDeviceScopedItem(PAPER_GRAIN_KEY, String(enabled));
+  applyPaperGrainToDocument(enabled);
+  window.dispatchEvent(new CustomEvent(PERSONALIZATION_EVENT));
 }
 
 export function applyAllPersonalization(): void {

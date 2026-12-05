@@ -78,6 +78,9 @@ class PdfRendererService {
   }
 
   clearCache() {
+    for (const promise of this.docCache.values()) {
+      promise.then((doc) => doc.destroy?.()).catch(() => {});
+    }
     this.docCache.clear();
     thumbnailCache.clear();
   }
@@ -119,6 +122,15 @@ class PdfRendererService {
     });
 
     const promise = loadingTask.promise;
+    // Evict oldest cached document proxy when > 2 docs are cached to prevent worker OOM on large PDFs
+    if (this.docCache.size >= 2) {
+      const oldestKey = this.docCache.keys().next().value;
+      if (oldestKey !== undefined && oldestKey !== key) {
+        const oldestPromise = this.docCache.get(oldestKey);
+        this.docCache.delete(oldestKey);
+        oldestPromise?.then((doc) => doc.destroy?.()).catch(() => {});
+      }
+    }
     this.docCache.set(key, promise);
     return await promise;
   }

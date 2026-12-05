@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
+import { getDeviceScopedItem, setDeviceScopedItem } from '../services/personalization';
 
 const storageMap = new Map<string, string>();
 const mockLocalStorage = {
@@ -126,5 +127,13 @@ describe('Round 15 Phase 4: Clip Memory, Settings & Accessibility Rules', () => 
     );
     expect(suppressed.allowed).toBe(false);
     expect(suppressed.reason).toContain('Serious Mode');
+  });
+
+  it('scopes settings per device class so mobile and desktop apply independently', () => {
+    setDeviceScopedItem('paperwork_default_zoom', '1.5', 'desktop');
+    setDeviceScopedItem('paperwork_default_zoom', 'auto', 'mobile');
+
+    expect(getDeviceScopedItem('paperwork_default_zoom', 'desktop')).toBe('1.5');
+    expect(getDeviceScopedItem('paperwork_default_zoom', 'mobile')).toBe('auto');
   });
 });

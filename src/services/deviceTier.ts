@@ -8,6 +8,8 @@
  * - Manual mode override (Auto, Standard, Lite) persisted in localStorage
  */
 
+import { getDeviceScopedItem, setDeviceScopedItem } from './personalization';
+
 export type PerformanceModePreference = 'auto' | 'standard' | 'lite';
 export type DetectedTier = 'low' | 'standard' | 'high';
 
@@ -34,7 +36,7 @@ class DeviceTierService {
   constructor() {
     if (typeof window !== 'undefined') {
       try {
-        const saved = localStorage.getItem('paperwork_performance_mode') as PerformanceModePreference;
+        const saved = getDeviceScopedItem('paperwork_performance_mode') as PerformanceModePreference;
         if (saved && ['auto', 'standard', 'lite'].includes(saved)) {
           this.preference = saved;
         }
@@ -46,7 +48,7 @@ class DeviceTierService {
   }
 
   /**
-   * Run startup hardware analysis and ~200ms CPU micro-benchmark
+   * Run startup hardware analysis and fast ~10ms CPU micro-benchmark
    */
   public runDetection(): DetectedTier {
     if (typeof window === 'undefined') return 'standard';
@@ -57,20 +59,25 @@ class DeviceTierService {
     const concurrency = nav?.hardwareConcurrency || 2;
     const isMobile = window.innerWidth <= 768 || /android|iphone|ipad|ipod|mobile/i.test(nav?.userAgent || '');
 
-    // 200ms micro-benchmark: compute math iterations to estimate single-thread CPU speed
+    // Fast path: skip CPU loop when hardware signals already classify as low-tier
+    if (isSaveData || (memory !== undefined && memory <= 3) || (isMobile && concurrency <= 2)) {
+      this.cpuScore = 300;
+      this.detectedTier = 'low';
+      return this.detectedTier;
+    }
+
+    // Fast ~10ms micro-benchmark: estimate single-thread CPU speed without stalling startup
     const start = performance.now();
     let ops = 0;
-    while (performance.now() - start < 150) {
-      for (let i = 0; i < 2000; i++) {
+    while (performance.now() - start < 10) {
+      for (let i = 0; i < 1000; i++) {
         ops += Math.sqrt(i) * Math.sin(i);
       }
     }
-    const elapsed = performance.now() - start;
+    const elapsed = Math.max(0.1, performance.now() - start);
     this.cpuScore = Math.round(ops / elapsed);
 
-    // Classification criteria:
-    // Low: Save-Data enabled, OR memory <= 3GB, OR concurrency <= 2, OR CPU score < 500 ops/ms on mobile
-    if (isSaveData || (memory !== undefined && memory <= 3) || (isMobile && concurrency <= 2) || (this.cpuScore < 450 && isMobile)) {
+    if (this.cpuScore < 450 && isMobile) {
       this.detectedTier = 'low';
     } else if (memory !== undefined && memory >= 8 && concurrency >= 6 && this.cpuScore > 1200) {
       this.detectedTier = 'high';
@@ -109,11 +116,7 @@ class DeviceTierService {
    */
   public setPreference(pref: PerformanceModePreference): void {
     this.preference = pref;
-    if (typeof localStorage !== 'undefined') {
-      try {
-        localStorage.setItem('paperwork_performance_mode', pref);
-      } catch {}
-    }
+    setDeviceScopedItem('paperwork_performance_mode', pref);
     this.applyDomLiteMode();
     this.notify();
   }

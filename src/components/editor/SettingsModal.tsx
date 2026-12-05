@@ -13,10 +13,13 @@ import {
   InkAccent,
   PaperTone,
   getCursorStyle,
+  getDeviceClass,
+  getDeviceScopedItem,
   getInkAccent,
   getPaperGrain,
   getPaperTone,
   setCursorStyle as saveCursorStyle,
+  setDeviceScopedItem,
   setInkAccent as saveInkAccent,
   setPaperGrain as savePaperGrain,
   setPaperTone as savePaperTone,
@@ -68,10 +71,25 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, d
   const [clipMemoryCleared, setClipMemoryCleared] = useState(false);
 
   const [activeTab, setActiveTab] = useState<'general' | 'clip' | 'storage' | 'diagnostics'>(defaultTab);
+  const [isMobileDevice, setIsMobileDevice] = useState(() => getDeviceClass() === 'mobile');
+
+  useEffect(() => {
+    const syncDevice = () => setIsMobileDevice(getDeviceClass() === 'mobile');
+    window.addEventListener('resize', syncDevice);
+    return () => window.removeEventListener('resize', syncDevice);
+  }, []);
 
   useEffect(() => {
     if (isOpen) {
       setActiveTab(defaultTab);
+      setIsMobileDevice(getDeviceClass() === 'mobile');
+      setCursorStyleState(getCursorStyle());
+      setPaperToneState(getPaperTone());
+      setInkAccentState(getInkAccent());
+      setPaperGrainState(getPaperGrain());
+      setDefaultZoom(getDeviceScopedItem('paperwork_default_zoom') || 'auto');
+      setAutosaveEnabled(getDeviceScopedItem('paperwork_autosave_enabled') !== 'false');
+      setAskFileNameOnExport(getDeviceScopedItem('paperwork_ask_filename_export') !== 'false');
     }
   }, [isOpen, defaultTab]);
 
@@ -80,29 +98,15 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, d
   const [paperTone, setPaperToneState] = useState<PaperTone>(() => getPaperTone());
   const [inkAccent, setInkAccentState] = useState<InkAccent>(() => getInkAccent());
   const [paperGrain, setPaperGrainState] = useState<boolean>(() => getPaperGrain());
-  const [defaultZoom, setDefaultZoom] = useState(() => {
-    try {
-      return localStorage.getItem('paperwork_default_zoom') || 'auto';
-    } catch {
-      return 'auto';
-    }
-  });
+  const [defaultZoom, setDefaultZoom] = useState(() => getDeviceScopedItem('paperwork_default_zoom') || 'auto');
 
-  const [autosaveEnabled, setAutosaveEnabled] = useState(() => {
-    try {
-      return localStorage.getItem('paperwork_autosave_enabled') !== 'false';
-    } catch {
-      return true;
-    }
-  });
+  const [autosaveEnabled, setAutosaveEnabled] = useState(
+    () => getDeviceScopedItem('paperwork_autosave_enabled') !== 'false'
+  );
 
-  const [askFileNameOnExport, setAskFileNameOnExport] = useState(() => {
-    try {
-      return localStorage.getItem('paperwork_ask_filename_export') !== 'false';
-    } catch {
-      return true;
-    }
-  });
+  const [askFileNameOnExport, setAskFileNameOnExport] = useState(
+    () => getDeviceScopedItem('paperwork_ask_filename_export') !== 'false'
+  );
 
   // Storage tab state
   const [storageEstimate, setStorageEstimate] = useState<StorageEstimateInfo | null>(null);
@@ -199,25 +203,19 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, d
 
   const handleZoomChange = (val: string) => {
     setDefaultZoom(val);
-    try {
-      localStorage.setItem('paperwork_default_zoom', val);
-    } catch {}
+    setDeviceScopedItem('paperwork_default_zoom', val);
   };
 
   const handleAutosaveToggle = () => {
     const next = !autosaveEnabled;
     setAutosaveEnabled(next);
-    try {
-      localStorage.setItem('paperwork_autosave_enabled', String(next));
-    } catch {}
+    setDeviceScopedItem('paperwork_autosave_enabled', String(next));
   };
 
   const handleToggleAskFileName = () => {
     const next = !askFileNameOnExport;
     setAskFileNameOnExport(next);
-    try {
-      localStorage.setItem('paperwork_ask_filename_export', String(next));
-    } catch {}
+    setDeviceScopedItem('paperwork_ask_filename_export', String(next));
   };
 
   const handleToggleRecentFiles = () => {
@@ -284,7 +282,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, d
                 Settings
               </h2>
               <p className="text-xs font-sans text-paper-500">
-                Preferences stored 100% locally on this device.
+                {isMobileDevice ? 'Mobile settings' : 'Desktop settings'} — stored 100% locally on this device only.
               </p>
             </div>
           </div>
@@ -407,26 +405,28 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, d
               </button>
             </div>
 
-            <div className="flex items-center justify-between p-3 rounded-xl bg-paper-100 dark:bg-paper-800/60 border border-paper-200 dark:border-paper-800">
-              <div>
-                <div className="font-bold text-paper-900 dark:text-paper-100">Clip Haptics</div>
-                <p className="text-[11px] text-paper-500 mt-0.5">
-                  Subtle vibration on tap and long-press on supported mobile devices (off by default).
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={toggleHaptics}
-                role="switch"
-                aria-checked={hapticsEnabled}
-                className="min-w-[44px] min-h-[44px] flex items-center justify-center"
-                aria-label="Toggle Clip Haptics"
-              >
-                <div className={`w-11 h-6 rounded-full transition-colors relative p-0.5 ${hapticsEnabled ? 'bg-accent' : 'bg-paper-300 dark:bg-paper-700'}`}>
-                  <div className={`w-5 h-5 rounded-full bg-white transition-transform ${hapticsEnabled ? 'translate-x-5' : 'translate-x-0'}`} />
+            {isMobileDevice && (
+              <div className="flex items-center justify-between p-3 rounded-xl bg-paper-100 dark:bg-paper-800/60 border border-paper-200 dark:border-paper-800">
+                <div>
+                  <div className="font-bold text-paper-900 dark:text-paper-100">Clip Haptics</div>
+                  <p className="text-[11px] text-paper-500 mt-0.5">
+                    Subtle vibration on tap and long-press on supported mobile devices (off by default).
+                  </p>
                 </div>
-              </button>
-            </div>
+                <button
+                  type="button"
+                  onClick={toggleHaptics}
+                  role="switch"
+                  aria-checked={hapticsEnabled}
+                  className="min-w-[44px] min-h-[44px] flex items-center justify-center"
+                  aria-label="Toggle Clip Haptics"
+                >
+                  <div className={`w-11 h-6 rounded-full transition-colors relative p-0.5 ${hapticsEnabled ? 'bg-accent' : 'bg-paper-300 dark:bg-paper-700'}`}>
+                    <div className={`w-5 h-5 rounded-full bg-white transition-transform ${hapticsEnabled ? 'translate-x-5' : 'translate-x-0'}`} />
+                  </div>
+                </button>
+              </div>
+            )}
 
             <div className="flex items-center justify-between p-3 rounded-xl bg-paper-100 dark:bg-paper-800/60 border border-paper-200 dark:border-paper-800 opacity-65">
               <div>
@@ -449,35 +449,37 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, d
               </button>
             </div>
 
-            <div className="flex items-center justify-between p-3 rounded-xl bg-paper-100 dark:bg-paper-800/60 border border-paper-200 dark:border-paper-800">
-              <div>
-                <div className="font-bold text-paper-900 dark:text-paper-100">Clip Side</div>
-                <p className="text-[11px] text-paper-500 mt-0.5">
-                  Default screen edge for Clip on phones.
-                </p>
+            {isMobileDevice && (
+              <div className="flex items-center justify-between p-3 rounded-xl bg-paper-100 dark:bg-paper-800/60 border border-paper-200 dark:border-paper-800">
+                <div>
+                  <div className="font-bold text-paper-900 dark:text-paper-100">Clip Side</div>
+                  <p className="text-[11px] text-paper-500 mt-0.5">
+                    Default screen edge for Clip on phones.
+                  </p>
+                </div>
+                <div role="radiogroup" aria-label="Clip screen side" className="flex items-center gap-1 bg-paper-200 dark:bg-paper-900 p-1 rounded-lg">
+                  {(['left', 'right'] as const).map((side) => {
+                    const active = clipSide === side;
+                    return (
+                      <button
+                        key={side}
+                        type="button"
+                        role="radio"
+                        aria-checked={active}
+                        onClick={() => setClipSide(side)}
+                        className={`min-h-[36px] px-3 py-1 rounded text-xs font-bold capitalize transition-colors ${
+                          active
+                            ? 'bg-white dark:bg-paper-800 text-accent shadow-xs'
+                            : 'text-paper-600 dark:text-paper-400 hover:text-paper-900 dark:hover:text-paper-100'
+                        }`}
+                      >
+                        {side}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
-              <div role="radiogroup" aria-label="Clip screen side" className="flex items-center gap-1 bg-paper-200 dark:bg-paper-900 p-1 rounded-lg">
-                {(['left', 'right'] as const).map((side) => {
-                  const active = clipSide === side;
-                  return (
-                    <button
-                      key={side}
-                      type="button"
-                      role="radio"
-                      aria-checked={active}
-                      onClick={() => setClipSide(side)}
-                      className={`min-h-[36px] px-3 py-1 rounded text-xs font-bold capitalize transition-colors ${
-                        active
-                          ? 'bg-white dark:bg-paper-800 text-accent shadow-xs'
-                          : 'text-paper-600 dark:text-paper-400 hover:text-paper-900 dark:hover:text-paper-100'
-                      }`}
-                    >
-                      {side}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
+            )}
 
             <div className="flex items-center justify-between gap-3 p-3 rounded-xl bg-paper-100 dark:bg-paper-800/60 border border-paper-200 dark:border-paper-800">
               <div className="min-w-0">
@@ -584,40 +586,42 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, d
               </div>
             </div>
 
-            {/* 1c. Custom Pointer Cursor (Desktop Mouse) */}
-            <div className="flex items-center justify-between p-3 rounded-xl bg-paper-100 dark:bg-paper-800/60 border border-paper-200 dark:border-paper-800">
-              <div>
-                <div className="font-bold text-paper-900 dark:text-paper-100">Custom Cursor</div>
-                <p className="text-[11px] text-paper-500 mt-0.5">
-                  Multi-state pointer companion (disabled on touch &amp; reduced motion).
-                </p>
+            {/* 1c. Custom Pointer Cursor (Desktop Mouse Only) */}
+            {!isMobileDevice && (
+              <div className="flex items-center justify-between p-3 rounded-xl bg-paper-100 dark:bg-paper-800/60 border border-paper-200 dark:border-paper-800">
+                <div>
+                  <div className="font-bold text-paper-900 dark:text-paper-100">Custom Cursor</div>
+                  <p className="text-[11px] text-paper-500 mt-0.5">
+                    Multi-state pointer companion for desktop mouse.
+                  </p>
+                </div>
+                <div role="radiogroup" aria-label="Custom cursor style" className="flex items-center gap-1 bg-paper-200 dark:bg-paper-900 p-1 rounded-lg">
+                  {([
+                    { id: 'ring', label: 'Ring' },
+                    { id: 'nib', label: 'Nib' },
+                    { id: 'system', label: 'System' },
+                  ] as { id: CursorStyle; label: string }[]).map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={cursorStyle === opt.id}
+                      onClick={() => {
+                        setCursorStyleState(opt.id);
+                        saveCursorStyle(opt.id);
+                      }}
+                      className={`min-h-[36px] px-2.5 py-1 rounded font-bold transition-colors ${
+                        cursorStyle === opt.id
+                          ? 'bg-white dark:bg-paper-800 text-accent shadow-xs'
+                          : 'text-paper-600 dark:text-paper-400 hover:text-paper-900 dark:hover:text-paper-100'
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
               </div>
-              <div role="radiogroup" aria-label="Custom cursor style" className="flex items-center gap-1 bg-paper-200 dark:bg-paper-900 p-1 rounded-lg">
-                {([
-                  { id: 'ring', label: 'Ring' },
-                  { id: 'nib', label: 'Nib' },
-                  { id: 'system', label: 'System' },
-                ] as { id: CursorStyle; label: string }[]).map((opt) => (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    role="radio"
-                    aria-checked={cursorStyle === opt.id}
-                    onClick={() => {
-                      setCursorStyleState(opt.id);
-                      saveCursorStyle(opt.id);
-                    }}
-                    className={`min-h-[36px] px-2.5 py-1 rounded font-bold transition-colors ${
-                      cursorStyle === opt.id
-                        ? 'bg-white dark:bg-paper-800 text-accent shadow-xs'
-                        : 'text-paper-600 dark:text-paper-400 hover:text-paper-900 dark:hover:text-paper-100'
-                    }`}
-                  >
-                    {opt.label}
-                  </button>
-                ))}
-              </div>
-            </div>
+            )}
 
             {/* 1d. Studio Ink Accent */}
             <div className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-paper-100 dark:bg-paper-800/60 border border-paper-200 dark:border-paper-800">
