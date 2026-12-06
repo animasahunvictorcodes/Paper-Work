@@ -1330,8 +1330,10 @@ export const AnnotationLayer: React.FC<AnnotationLayerProps> = ({
       {primarySelectedAnno && (
         <div
           data-testid="annotation-context-toolbar"
+          onPointerDown={(e) => e.stopPropagation()}
+          onPointerUp={(e) => e.stopPropagation()}
           onClick={(e) => e.stopPropagation()}
-          className="absolute z-50 flex items-center gap-1.5 p-1.5 bg-paper-50 dark:bg-paper-900 border-2 border-paper-900 dark:border-paper-700 rounded-xl shadow-2xl text-xs font-sans select-none animate-float-up"
+          className="absolute z-50 flex flex-wrap items-center gap-1.5 max-w-[94%] p-1.5 bg-paper-50 dark:bg-paper-900 border-2 border-paper-900 dark:border-paper-700 rounded-xl shadow-2xl text-xs font-sans select-none animate-float-up"
           style={{
             left: `${Math.max(0.02, Math.min(0.70, primarySelectedAnno.x)) * 100}%`,
             top: `${

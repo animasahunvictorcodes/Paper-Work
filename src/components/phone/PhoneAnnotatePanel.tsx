@@ -129,7 +129,7 @@ export const PhoneAnnotatePanel: React.FC<PhoneAnnotatePanelProps> = ({ onClose 
         <span className="text-[12px] font-sans font-bold text-paper-700 dark:text-paper-300 uppercase tracking-wider px-1">
           Drawing & Markup
         </span>
-        <div className="grid grid-cols-4 gap-2">
+        <div className="grid grid-cols-4 gap-1.5">
           {toolsRow1.map((tool) => {
             const isActive = annotationSubTool === tool.id || (tool.id === 'rect' && ['rect', 'circle', 'line', 'arrow'].includes(annotationSubTool));
             return (
@@ -137,14 +137,14 @@ export const PhoneAnnotatePanel: React.FC<PhoneAnnotatePanelProps> = ({ onClose 
                 key={tool.id}
                 type="button"
                 onClick={() => handleSelectSubTool(tool.id)}
-                className={`min-h-[48px] p-2 rounded-xl border flex flex-col items-center justify-center gap-1 transition-all ${
+                className={`min-h-[48px] min-w-0 p-1.5 rounded-xl border flex flex-col items-center justify-center gap-1 transition-all ${
                   isActive
                     ? 'bg-accent/15 border-accent text-accent font-bold ring-1 ring-accent'
                     : 'bg-paper-50 dark:bg-paper-800 border-paper-200 dark:border-paper-700 text-paper-800 dark:text-paper-200'
                 }`}
               >
                 {tool.icon}
-                <span className="text-[11px] leading-tight font-sans whitespace-nowrap">{tool.label}</span>
+                <span className="text-[11px] leading-tight font-sans truncate max-w-full">{tool.label}</span>
               </button>
             );
           })}
@@ -156,7 +156,7 @@ export const PhoneAnnotatePanel: React.FC<PhoneAnnotatePanelProps> = ({ onClose 
         <span className="text-[12px] font-sans font-bold text-paper-700 dark:text-paper-300 uppercase tracking-wider px-1">
           Objects & Media
         </span>
-        <div className="grid grid-cols-4 gap-2">
+        <div className="grid grid-cols-4 gap-1.5">
           {toolsRow2.map((tool) => {
             const isActive = annotationSubTool === tool.id;
             return (
@@ -164,14 +164,14 @@ export const PhoneAnnotatePanel: React.FC<PhoneAnnotatePanelProps> = ({ onClose 
                 key={tool.id}
                 type="button"
                 onClick={() => handleSelectSubTool(tool.id)}
-                className={`min-h-[48px] p-2 rounded-xl border flex flex-col items-center justify-center gap-1 transition-all ${
+                className={`min-h-[48px] min-w-0 p-1.5 rounded-xl border flex flex-col items-center justify-center gap-1 transition-all ${
                   isActive
                     ? 'bg-accent/15 border-accent text-accent font-bold ring-1 ring-accent'
                     : 'bg-paper-50 dark:bg-paper-800 border-paper-200 dark:border-paper-700 text-paper-800 dark:text-paper-200'
                 }`}
               >
                 {tool.icon}
-                <span className="text-[11px] leading-tight font-sans whitespace-nowrap">{tool.label}</span>
+                <span className="text-[11px] leading-tight font-sans truncate max-w-full">{tool.label}</span>
               </button>
             );
           })}
@@ -182,25 +182,25 @@ export const PhoneAnnotatePanel: React.FC<PhoneAnnotatePanelProps> = ({ onClose 
       {['rect', 'circle', 'line', 'arrow'].includes(annotationSubTool) && (
         <div className="p-2.5 rounded-xl bg-paper-50 dark:bg-paper-800/80 border border-paper-200 dark:border-paper-700 space-y-1.5">
           <span className="text-[11px] font-sans uppercase text-paper-500 font-bold">Shape Type</span>
-          <div className="flex items-center gap-2">
+          <div className="grid grid-cols-2 gap-1.5">
             {[
-              { id: 'rect' as AnnotationSubTool, icon: <Square className="w-4 h-4" />, label: 'Box' },
-              { id: 'circle' as AnnotationSubTool, icon: <Circle className="w-4 h-4" />, label: 'Oval' },
-              { id: 'line' as AnnotationSubTool, icon: <Minus className="w-4 h-4" />, label: 'Line' },
-              { id: 'arrow' as AnnotationSubTool, icon: <ArrowRight className="w-4 h-4" />, label: 'Arrow' },
+              { id: 'rect' as AnnotationSubTool, icon: <Square className="w-4 h-4 shrink-0" />, label: 'Box' },
+              { id: 'circle' as AnnotationSubTool, icon: <Circle className="w-4 h-4 shrink-0" />, label: 'Oval' },
+              { id: 'line' as AnnotationSubTool, icon: <Minus className="w-4 h-4 shrink-0" />, label: 'Line' },
+              { id: 'arrow' as AnnotationSubTool, icon: <ArrowRight className="w-4 h-4 shrink-0" />, label: 'Arrow' },
             ].map((s) => (
               <button
                 key={s.id}
                 type="button"
                 onClick={() => setAnnotationSubTool(s.id)}
-                className={`min-h-[44px] flex-1 flex items-center justify-center gap-1 rounded-lg border text-xs font-sans ${
+                className={`min-h-[44px] min-w-0 px-2 flex items-center justify-center gap-1.5 rounded-lg border text-xs font-sans ${
                   annotationSubTool === s.id
                     ? 'bg-accent text-accent-contrast border-accent font-bold'
                     : 'bg-paper-100 dark:bg-paper-700 border-paper-300 dark:border-paper-600'
                 }`}
               >
                 {s.icon}
-                <span>{s.label}</span>
+                <span className="truncate">{s.label}</span>
               </button>
             ))}
           </div>
@@ -212,7 +212,7 @@ export const PhoneAnnotatePanel: React.FC<PhoneAnnotatePanelProps> = ({ onClose 
         <span className="text-[12px] font-sans font-bold text-paper-700 dark:text-paper-300 uppercase tracking-wider px-1">
           Color
         </span>
-        <div className="flex items-center justify-between gap-1.5 px-1">
+        <div className="flex flex-wrap items-center gap-1">
           {colors.map((c) => (
             <button
               key={c}
@@ -237,13 +237,13 @@ export const PhoneAnnotatePanel: React.FC<PhoneAnnotatePanelProps> = ({ onClose 
         <span className="text-[12px] font-sans font-bold text-paper-700 dark:text-paper-300 uppercase tracking-wider px-1">
           Stroke Thickness
         </span>
-        <div className="flex items-center gap-2 px-1">
+        <div className="grid grid-cols-4 gap-1.5">
           {strokeWidths.map((w) => (
             <button
               key={w}
               type="button"
               onClick={() => setStrokeWidth(w)}
-              className={`min-h-[44px] flex-1 flex items-center justify-center rounded-xl border text-xs font-sans font-bold ${
+              className={`min-h-[44px] min-w-0 flex items-center justify-center rounded-xl border text-xs font-sans font-bold ${
                 strokeWidth === w
                   ? 'bg-accent text-accent-contrast border-accent shadow-flat-sm'
                   : 'bg-paper-50 dark:bg-paper-800 border-paper-200 dark:border-paper-700 text-paper-800 dark:text-paper-200'
