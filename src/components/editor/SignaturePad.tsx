@@ -50,6 +50,9 @@ export const SignaturePad: React.FC<SignaturePadProps> = ({
   const streamRef = useRef<MediaStream | null>(null);
   const [cameraError, setCameraError] = useState<string | null>(null);
   const [isDrawing, setIsDrawing] = useState(false);
+  const isDrawingRef = useRef(false);
+  const lastPointRef = useRef<{ x: number; y: number } | null>(null);
+  const lastMidRef = useRef<{ x: number; y: number } | null>(null);
   const strokesRef = useRef<ImageData[]>([]);
 
   // Stop camera stream helper
@@ -132,41 +135,90 @@ export const SignaturePad: React.FC<SignaturePadProps> = ({
     strokesRef.current = [];
   };
 
+  const getCanvasPoint = (e: React.PointerEvent<HTMLCanvasElement>, canvas: HTMLCanvasElement) => {
+    const rect = canvas.getBoundingClientRect();
+    const scaleX = rect.width > 0 ? canvas.width / rect.width : 1;
+    const scaleY = rect.height > 0 ? canvas.height / rect.height : 1;
+    return {
+      x: (e.clientX - rect.left) * scaleX,
+      y: (e.clientY - rect.top) * scaleY,
+    };
+  };
+
   const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
+    e.preventDefault();
     saveStrokeState();
-    const rect = canvas.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
+    const pt = getCanvasPoint(e, canvas);
 
-    canvas.setPointerCapture(e.pointerId);
+    try {
+      canvas.setPointerCapture(e.pointerId);
+    } catch {
+      // ignore if synthetic event
+    }
+    isDrawingRef.current = true;
     setIsDrawing(true);
-    ctx.strokeStyle = penColor;
-    ctx.lineWidth = penWidth;
+    lastPointRef.current = pt;
+    lastMidRef.current = pt;
+
+    // Draw initial dot for crisp single-tap or stroke start
+    ctx.fillStyle = penColor;
     ctx.beginPath();
-    ctx.moveTo(x, y);
+    ctx.arc(pt.x, pt.y, penWidth / 2, 0, Math.PI * 2);
+    ctx.fill();
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    if (!isDrawing || !canvasRef.current) return;
-    const ctx = canvasRef.current.getContext('2d');
+    if (!isDrawingRef.current || !canvasRef.current) return;
+    const canvas = canvasRef.current;
+    const ctx = canvas.getContext('2d');
     if (!ctx) return;
-    const rect = canvasRef.current.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-    ctx.lineTo(x, y);
+
+    const pt = getCanvasPoint(e, canvas);
+    const last = lastPointRef.current ?? pt;
+    const lastMid = lastMidRef.current ?? last;
+    const mid = { x: (last.x + pt.x) / 2, y: (last.y + pt.y) / 2 };
+
+    ctx.strokeStyle = penColor;
+    ctx.lineWidth = penWidth;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(lastMid.x, lastMid.y);
+    ctx.quadraticCurveTo(last.x, last.y, mid.x, mid.y);
     ctx.stroke();
+
+    lastPointRef.current = pt;
+    lastMidRef.current = mid;
   };
 
   const handlePointerUp = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    if (isDrawing && canvasRef.current) {
-      canvasRef.current.releasePointerCapture(e.pointerId);
-      setIsDrawing(false);
+    if (!isDrawingRef.current || !canvasRef.current) return;
+    const canvas = canvasRef.current;
+    const ctx = canvas.getContext('2d');
+    if (ctx && lastPointRef.current && lastMidRef.current) {
+      ctx.strokeStyle = penColor;
+      ctx.lineWidth = penWidth;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(lastMidRef.current.x, lastMidRef.current.y);
+      ctx.lineTo(lastPointRef.current.x, lastPointRef.current.y);
+      ctx.stroke();
     }
+    try {
+      canvas.releasePointerCapture(e.pointerId);
+    } catch {
+      // ignore
+    }
+    isDrawingRef.current = false;
+    lastPointRef.current = null;
+    lastMidRef.current = null;
+    setIsDrawing(false);
   };
 
   // Pipeline for placing signature / mark onto document
@@ -174,10 +226,10 @@ export const SignaturePad: React.FC<SignaturePadProps> = ({
     if (rememberOnDevice) {
       saveSignature(dataUrl);
     }
-    setPendingSignature(dataUrl);
-    onSelectPending?.(dataUrl);
 
     if (!tapToPlace) {
+      // Clear any stale pendingSignature first so clicking/dragging on canvas won't drop a duplicate
+      setPendingSignature(null);
       // Directly place signature annotation onto the active page center
       addAnnotation({
         type: 'signature',
@@ -197,6 +249,8 @@ export const SignaturePad: React.FC<SignaturePadProps> = ({
         durationMs: 4000,
       });
     } else {
+      setPendingSignature(dataUrl);
+      onSelectPending?.(dataUrl);
       toastManager.show({
         message: 'Tap anywhere on the page to drop your signature.',
         type: 'info',
@@ -401,6 +455,7 @@ export const SignaturePad: React.FC<SignaturePadProps> = ({
               onPointerDown={handlePointerDown}
               onPointerMove={handlePointerMove}
               onPointerUp={handlePointerUp}
+              onPointerCancel={handlePointerUp}
               className="w-full h-36 block cursor-crosshair touch-none relative z-10"
               style={{ touchAction: 'none' }}
               data-testid="signature-canvas"
