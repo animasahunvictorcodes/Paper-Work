@@ -32,17 +32,41 @@ export function useVirtualWindow({
 }: VirtualWindowOptions): VirtualWindowResult {
   const [scrollTop, setScrollTop] = useState(0);
   const [viewportHeight, setViewportHeight] = useState(600);
+  const [measureVersion, setMeasureVersion] = useState(0);
   const measuredHeights = useRef<Record<number, number>>({});
+  const measureRafRef = useRef<number | null>(null);
 
-  // Record item height lazily
-  const setItemHeight = useCallback((index: number, height: number) => {
-    if (height > 0 && measuredHeights.current[index] !== height) {
-      measuredHeights.current[index] = height;
-    }
+  const scheduleMeasureFlush = useCallback(() => {
+    if (typeof window === 'undefined') return;
+    if (measureRafRef.current !== null) return;
+    measureRafRef.current = window.requestAnimationFrame(() => {
+      measureRafRef.current = null;
+      setMeasureVersion((v) => v + 1);
+    });
   }, []);
+
+  useEffect(() => {
+    return () => {
+      if (measureRafRef.current !== null && typeof window !== 'undefined') {
+        window.cancelAnimationFrame(measureRafRef.current);
+      }
+    };
+  }, []);
+
+  // Record item height lazily and trigger layout recomputation on next frame
+  const setItemHeight = useCallback(
+    (index: number, height: number) => {
+      if (height > 0 && Math.abs((measuredHeights.current[index] || 0) - height) > 1) {
+        measuredHeights.current[index] = height;
+        scheduleMeasureFlush();
+      }
+    },
+    [scheduleMeasureFlush]
+  );
 
   const resetMeasurements = useCallback(() => {
     measuredHeights.current = {};
+    setMeasureVersion((v) => v + 1);
   }, []);
 
   const getItemHeight = useCallback(
@@ -61,7 +85,7 @@ export function useVirtualWindow({
       running += getItemHeight(i);
     }
     return { offsets: offs, totalHeight: running };
-  }, [totalCount, getItemHeight]);
+  }, [totalCount, getItemHeight, measureVersion]);
 
   // Handle passive scroll & viewport resize listeners
   useEffect(() => {

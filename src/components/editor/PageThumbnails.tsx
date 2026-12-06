@@ -133,11 +133,19 @@ const ThumbnailCard = memo(
     const cardRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
-      if (cardRef.current && onMeasure) {
-        const h = cardRef.current.offsetHeight;
+      const el = cardRef.current;
+      if (!el || !onMeasure) return;
+      const measure = () => {
+        const h = el.offsetHeight;
         if (h > 0) onMeasure(index, h);
+      };
+      measure();
+      if (typeof ResizeObserver !== 'undefined') {
+        const ro = new ResizeObserver(measure);
+        ro.observe(el);
+        return () => ro.disconnect();
       }
-    }, [index, thumbUrl, thumbSize, page.rotation, onMeasure]);
+    }, [index, thumbUrl, thumbSize, page.rotation, isCurrent, isBatchSelected, onMeasure]);
 
     return (
       <div ref={cardRef} className="relative pb-2" style={{ contain: 'content' }}>
@@ -404,9 +412,9 @@ export const PageThumbnails: React.FC<PageThumbnailsProps> = ({
     (index: number) => {
       const p = pages[index];
       const isLandscape = p?.rotation === 90 || p?.rotation === 270;
-      if (thumbSize === 'S') return isLandscape ? 120 : 165;
-      if (thumbSize === 'L') return isLandscape ? 210 : 310;
-      return isLandscape ? 160 : 235;
+      if (thumbSize === 'S') return isLandscape ? 165 : 215;
+      if (thumbSize === 'L') return isLandscape ? 260 : 385;
+      return isLandscape ? 215 : 295;
     },
     [pages, thumbSize]
   );
