@@ -28,10 +28,15 @@ export const PwaInstallBanner: React.FC = () => {
     });
 
     const handleOpenInstallEvent = async () => {
-      if (pwaShareService.getInstallStatus() === 'can-install') {
+      const currentStatus = pwaShareService.getInstallStatus();
+      if (currentStatus === 'installed') return;
+      if (currentStatus === 'can-install') {
         const accepted = await pwaShareService.promptInstall();
         if (!accepted) {
           setShowManualGuide(true);
+        } else {
+          setCanInstall(false);
+          setShowManualGuide(false);
         }
       } else {
         setShowManualGuide(true);
@@ -51,6 +56,8 @@ export const PwaInstallBanner: React.FC = () => {
     const accepted = await pwaShareService.promptInstall();
     if (accepted) {
       setCanInstall(false);
+      setShowManualGuide(false);
+      setInstallStatus('installed');
     } else {
       setShowManualGuide(true);
     }

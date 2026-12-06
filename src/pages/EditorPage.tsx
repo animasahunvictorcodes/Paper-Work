@@ -1825,7 +1825,7 @@ export const EditorPage: React.FC = () => {
           <div className="flex items-center gap-2">
             <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
             <span>
-              Large document ({pages.length} pages). Some features run in a lighter mode to stay fast.
+              Large document ({pages.length} {pages.length === 1 ? 'page' : 'pages'}). Some features run in a lighter mode to stay fast.
             </span>
             <button
               onClick={() => setShowLargeDocDisclosure((prev) => !prev)}

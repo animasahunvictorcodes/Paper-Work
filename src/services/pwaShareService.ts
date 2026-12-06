@@ -80,6 +80,9 @@ class PwaShareService {
 
       window.addEventListener('appinstalled', () => {
         this.deferredPrompt = null;
+        try {
+          localStorage.setItem('paperwork_pwa_installed', 'true');
+        } catch {}
         this.notifyInstallListeners();
       });
 
@@ -188,6 +191,12 @@ class PwaShareService {
    * Determine current PWA installation status
    */
   getInstallStatus(): PwaInstallStatus {
+    try {
+      if (typeof localStorage !== 'undefined' && localStorage.getItem('paperwork_pwa_installed') === 'true') {
+        return 'installed';
+      }
+    } catch {}
+
     if (typeof window === 'undefined') return 'browser-only';
 
     // Check if running in standalone mode (installed PWA)
@@ -197,7 +206,12 @@ class PwaShareService {
       (window.navigator as any).standalone === true ||
       (hasDocument && document.referrer && document.referrer.includes('android-app://'));
 
-    if (isStandalone) return 'installed';
+    if (isStandalone) {
+      try {
+        localStorage.setItem('paperwork_pwa_installed', 'true');
+      } catch {}
+      return 'installed';
+    }
 
     // If beforeinstallprompt has fired, installation is supported natively
     if (this.deferredPrompt) return 'can-install';
@@ -260,9 +274,12 @@ class PwaShareService {
    * Should a gentle install prompt be presented?
    */
   canShowInstallPrompt(force = false): boolean {
-    if (this.getInstallStatus() === 'installed') return false;
+    const status = this.getInstallStatus();
+    if (status === 'installed') return false;
     if (force) return true;
-    if (this.getExportCount() < 2) return false;
+    // Alert immediately when browser signals native installability ('can-install'),
+    // or after 2 exports for manual install guidance ('browser-only')
+    if (status !== 'can-install' && this.getExportCount() < 2) return false;
 
     try {
       const dismissed = localStorage.getItem('paperwork_install_dismissed');
@@ -296,6 +313,11 @@ class PwaShareService {
       this.deferredPrompt.prompt();
       const choice = await this.deferredPrompt.userChoice;
       this.deferredPrompt = null;
+      if (choice.outcome === 'accepted') {
+        try {
+          localStorage.setItem('paperwork_pwa_installed', 'true');
+        } catch {}
+      }
       this.notifyInstallListeners();
       return choice.outcome === 'accepted';
     } catch (err) {

@@ -59,6 +59,16 @@ describe('Bundle D: Reach and Convenience', () => {
       expect(pwaShareService.canShowInstallPrompt()).toBe(false);
     });
 
+    it('stops install alerts once PWA has been installed', () => {
+      pwaShareService.recordSuccessfulExport();
+      pwaShareService.recordSuccessfulExport();
+      expect(pwaShareService.canShowInstallPrompt()).toBe(true);
+
+      (globalThis as any).localStorage.setItem('paperwork_pwa_installed', 'true');
+      expect(pwaShareService.getInstallStatus()).toBe('installed');
+      expect(pwaShareService.canShowInstallPrompt()).toBe(false);
+    });
+
     it('checks online network state reliably', () => {
       const isOnline = pwaShareService.isOnline();
       expect(typeof isOnline).toBe('boolean');
