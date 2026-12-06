@@ -13,6 +13,7 @@ import {
   Stamp,
   Image as ImageIcon,
   Eraser,
+  MousePointer2,
 } from 'lucide-react';
 
 interface PhoneAnnotatePanelProps {
@@ -51,7 +52,11 @@ export const PhoneAnnotatePanel: React.FC<PhoneAnnotatePanelProps> = ({ onClose 
 
   const handleSelectSubTool = (subTool: AnnotationSubTool) => {
     setAnnotationSubTool(subTool);
-    setTouchMode('draw');
+    if (subTool === 'select') {
+      setTouchMode('pan');
+    } else {
+      setTouchMode('draw');
+    }
     if (subTool === 'image') {
       fileInputRef.current?.click();
     } else {
@@ -93,6 +98,31 @@ export const PhoneAnnotatePanel: React.FC<PhoneAnnotatePanelProps> = ({ onClose 
         accept="image/png,image/jpeg,image/webp"
         className="hidden"
       />
+
+      {/* Select / Move & Eraser Quick Mode Switch */}
+      <div className="grid grid-cols-2 gap-2">
+        {[
+          { id: 'select' as AnnotationSubTool, label: 'Select / Move', icon: <MousePointer2 className="w-4 h-4 shrink-0" /> },
+          { id: 'eraser' as AnnotationSubTool, label: 'Eraser', icon: <Eraser className="w-4 h-4 shrink-0" /> },
+        ].map((mode) => {
+          const isActive = annotationSubTool === mode.id;
+          return (
+            <button
+              key={mode.id}
+              type="button"
+              onClick={() => handleSelectSubTool(mode.id)}
+              className={`min-h-[44px] px-2.5 py-1.5 rounded-xl border flex items-center justify-center gap-1.5 text-xs font-sans transition-all ${
+                isActive
+                  ? 'bg-accent/15 border-accent text-accent font-bold ring-1 ring-accent'
+                  : 'bg-paper-50 dark:bg-paper-800 border-paper-200 dark:border-paper-700 text-paper-800 dark:text-paper-200'
+              }`}
+            >
+              {mode.icon}
+              <span>{mode.label}</span>
+            </button>
+          );
+        })}
+      </div>
 
       {/* Row 1: Pen, Highlight, Underline, Shapes (Reachable without scrollbar) */}
       <div className="space-y-1.5">

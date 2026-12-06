@@ -14,6 +14,7 @@ import { RedactPanel } from '../components/editor/RedactPanel';
 import { CompressPanel } from '../components/editor/CompressPanel';
 import { ConvertPanel } from '../components/editor/ConvertPanel';
 import { OrganizePanel } from '../components/editor/OrganizePanel';
+import { PhoneAnnotatePanel } from '../components/phone/PhoneAnnotatePanel';
 import { ExportModal } from '../components/editor/ExportModal';
 import { ErrorBoundary } from '../components/common/ErrorBoundary';
 import { PerfDebugOverlay } from '../components/common/PerfDebugOverlay';
@@ -1991,11 +1992,9 @@ export const EditorPage: React.FC = () => {
               {activeTool === 'annotate' && (
                 <div data-clip-target="annotate-subtools" className="p-4 space-y-3">
                   <div className="text-xs font-heading font-bold uppercase tracking-wider text-accent">
-                    Annotation Tool
+                    Annotation Tools
                   </div>
-                  <p className="text-xs text-paper-600 dark:text-paper-400 leading-relaxed">
-                    Select freehand pen, highlighter, text stamps, rectangles, or arrows from the toolbar above.
-                  </p>
+                  <PhoneAnnotatePanel />
                 </div>
               )}
               {activeTool === 'edit-text' && (
