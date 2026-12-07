@@ -340,7 +340,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   pages: [],
   currentPageIndex: 0,
   zoom: 1.0,
-  viewMode: 'single',
+  viewMode: 'continuous',
   selectedPageIndices: [],
 
   activeTool: 'organize',
@@ -518,7 +518,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       pages: newPages,
       currentPageIndex: 0,
       selectedPageIndices: [],
-      viewMode: 'single', // Always single in large document mode or initial load
+      viewMode: isLarge ? 'single' : 'continuous',
       isLargeDocument: isLarge,
       dismissLargeDocBanner: false,
       annotations: {},
@@ -1252,7 +1252,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       pages: [],
       currentPageIndex: 0,
       selectedPageIndices: [],
-      viewMode: 'single',
+      viewMode: 'continuous',
       annotations: {},
       redactions: {},
   redactTouchMode: 'draw',

@@ -1117,21 +1117,19 @@ export const EditorToolbar: React.FC<EditorToolbarProps> = ({
           </button>
         )}
 
-        {/* View Mode Toggle (collapsed if <1440px) */}
-        {showViewToggles && (
-          <button
-            onClick={() => setViewMode(viewMode === 'single' ? 'continuous' : 'single')}
-            className={`hidden md:flex p-1.5 rounded border border-paper-300 dark:border-paper-700 text-xs transition-colors focus-visible:ring-2 focus-visible:ring-accent ${
-              viewMode === 'continuous'
-                ? 'bg-paper-900 text-white dark:bg-paper-100 dark:text-paper-900 font-bold'
-                : 'hover:bg-paper-200 dark:hover:bg-paper-800 text-paper-700 dark:text-paper-300'
-            }`}
-            title={viewMode === 'single' ? 'Switch to Continuous Scroll View' : 'Switch to Single Page View'}
-            aria-label="Toggle view mode"
-          >
-            {viewMode === 'continuous' ? <ScrollText className="w-3.5 h-3.5" /> : <Square className="w-3.5 h-3.5" />}
-          </button>
-        )}
+        {/* View Mode Toggle (Single vs Continuous Scroll) */}
+        <button
+          onClick={() => setViewMode(viewMode === 'single' ? 'continuous' : 'single')}
+          className={`hidden md:flex p-1.5 rounded border border-paper-300 dark:border-paper-700 text-xs transition-colors focus-visible:ring-2 focus-visible:ring-accent ${
+            viewMode === 'continuous'
+              ? 'bg-paper-900 text-white dark:bg-paper-100 dark:text-paper-900 font-bold'
+              : 'hover:bg-paper-200 dark:hover:bg-paper-800 text-paper-700 dark:text-paper-300'
+          }`}
+          title={viewMode === 'single' ? 'Switch to Continuous Scroll View' : 'Switch to Single Page View'}
+          aria-label="Toggle view mode"
+        >
+          {viewMode === 'continuous' ? <ScrollText className="w-3.5 h-3.5" /> : <Square className="w-3.5 h-3.5" />}
+        </button>
 
         {/* Zoom Popover with Fit to Width / Fit to Page & Presets (collapsed if <1200px) */}
         {showZoomControls && (

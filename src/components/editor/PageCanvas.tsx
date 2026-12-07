@@ -775,7 +775,7 @@ export const PageCanvas: React.FC = () => {
   }
 
   // Continuous multi-page vertical scroll mode (Item 5: at most 3 mounted pages)
-  if (viewMode === 'continuous' && !isLargeDocument) {
+  if (viewMode === 'continuous') {
     const mountedStart = Math.max(0, currentPageIndex - 1);
     const mountedEnd = Math.min(pages.length - 1, currentPageIndex + 1);
     const estPageH = (canvasDimensions.height || Math.round(842 * zoom)) + 32;
