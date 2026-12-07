@@ -1243,7 +1243,7 @@ export const EditorToolbar: React.FC<EditorToolbarProps> = ({
           aria-label="Find in Document"
         >
           <AppIcon name="search" className="w-3.5 h-3.5 text-paper-700 dark:text-paper-300" />
-          <span className={showRightActionLabels ? 'inline' : 'hidden'}>Find in doc</span>
+          <span className={showRightActionLabels ? 'inline' : 'hidden'}>{t('editor.findInDoc')}</span>
         </button>
 
         {/* Changes Badge Button (P2.7) */}
@@ -1254,7 +1254,7 @@ export const EditorToolbar: React.FC<EditorToolbarProps> = ({
           aria-label={`View session changes (${sessionChanges.length})`}
         >
           <AppIcon name="changes" className="w-3.5 h-3.5 text-accent" />
-          <span className={showRightActionLabels ? 'inline' : 'hidden'}>Changes</span>
+          <span className={showRightActionLabels ? 'inline' : 'hidden'}>{t('editor.changes')}</span>
           {sessionChanges.length > 0 && (
             <span className="px-1.5 py-0.2 rounded-full bg-accent text-white text-[10px] font-bold">
               {sessionChanges.length}
@@ -1275,7 +1275,7 @@ export const EditorToolbar: React.FC<EditorToolbarProps> = ({
           {isExporting ? (
             <>
               <Loader2 className="w-3.5 h-3.5 animate-spin" />
-              <span>Exporting...</span>
+              <span>{t('editor.exporting')}</span>
             </>
           ) : (
             <>

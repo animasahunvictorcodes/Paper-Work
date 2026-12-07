@@ -49,7 +49,7 @@ export const Footer: React.FC = () => {
           {/* Col 2: Organize */}
           <div className="space-y-3">
             <h3 className="text-xs font-heading font-bold uppercase tracking-wider text-paper-900 dark:text-paper-100">
-              Organize
+              {t('footer.organize')}
             </h3>
             <ul className="space-y-2 text-sm">
               {organizeTools.map((tool) => (
@@ -68,7 +68,7 @@ export const Footer: React.FC = () => {
           {/* Col 3: Edit & Security */}
           <div className="space-y-3">
             <h3 className="text-xs font-heading font-bold uppercase tracking-wider text-paper-900 dark:text-paper-100">
-              Edit &amp; Sign
+              {t('footer.editSign')}
             </h3>
             <ul className="space-y-2 text-sm">
               {editSecurityTools.map((tool) => (
@@ -88,7 +88,7 @@ export const Footer: React.FC = () => {
           <div className="space-y-6">
             <div className="space-y-3">
               <h3 className="text-xs font-heading font-bold uppercase tracking-wider text-paper-900 dark:text-paper-100">
-                Convert &amp; Compress
+                {t('footer.convertCompress')}
               </h3>
               <ul className="space-y-2 text-sm">
                 {convertTools.map((tool) => (
@@ -107,7 +107,7 @@ export const Footer: React.FC = () => {
             {/* One clean Legal group (Privacy, Terms, Security Model) */}
             <div className="space-y-3 pt-3 border-t border-paper-200 dark:border-paper-800">
               <h3 className="text-xs font-heading font-bold uppercase tracking-wider text-paper-900 dark:text-paper-100">
-                Legal &amp; Trust
+                {t('footer.legalTrust')}
               </h3>
               <ul className="space-y-2 text-sm">
                 <li>
@@ -127,7 +127,7 @@ export const Footer: React.FC = () => {
                 </li>
                 <li>
                   <Link to="/licenses" className="hover:text-accent transition-colors">
-                    Third-Party Licenses
+                    {t('footer.licenses')}
                   </Link>
                 </li>
               </ul>
@@ -151,7 +151,7 @@ export const Footer: React.FC = () => {
               title={hushClip ? 'Click to re-enable Clip animations & speech' : 'Click to mute Clip animations & speech'}
             >
               {hushClip ? <VolumeX className="w-3.5 h-3.5 text-accent" /> : <Volume2 className="w-3.5 h-3.5" />}
-              <span>{hushClip ? 'Clip: Hushed' : 'Hush Clip'}</span>
+              <span>{hushClip ? t('footer.clipHushed') : t('footer.hushClip')}</span>
             </button>
           </div>
         </div>

@@ -479,7 +479,7 @@ export const LandingPage: React.FC = () => {
                   className="inline-flex items-center gap-2 px-5 py-3.5 text-sm font-semibold text-paper-900 dark:text-paper-100 hover:bg-paper-200 dark:hover:bg-paper-800 border-2 border-paper-300 dark:border-paper-700 rounded-lg transition-colors focus-visible:ring-2 focus-visible:ring-accent"
                 >
                   <Sparkles className="w-4 h-4 text-accent" />
-                  <span>{loadingSample ? 'Creating sample...' : 'Try sample contract'}</span>
+                  <span>{loadingSample ? 'Creating sample...' : t('landing.trySample')}</span>
                 </button>
 
                 <Link
@@ -498,7 +498,7 @@ export const LandingPage: React.FC = () => {
               {/* Smallpdf-style Popular Tools Quick Pills Bar */}
               <div className="animate-float-up-delay-4 pt-1">
                 <div className="text-[11px] font-heading font-bold uppercase tracking-wider text-paper-500 dark:text-paper-400 mb-2">
-                  Popular Tools:
+                  {t('landing.popularTools')}
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                   {[
@@ -770,7 +770,7 @@ export const LandingPage: React.FC = () => {
                 All 14 tools
               </span>
               <h2 className="text-3xl sm:text-4xl font-black tracking-tight text-paper-900 dark:text-paper-100 mt-1">
-                Everything in one workspace.
+                {t('landing.sectionTools')}
               </h2>
               <p className="text-base text-paper-600 dark:text-paper-400 max-w-xl mt-2 leading-relaxed">
                 Open your document once. Organize, annotate, sign, edit text, redact, and compress without re-uploading between tasks.
@@ -942,7 +942,7 @@ export const LandingPage: React.FC = () => {
               How it works
             </span>
             <h2 className="text-3xl sm:text-4xl font-black text-paper-900 dark:text-paper-100">
-              Three steps. No drama.
+              {t('landing.sectionSteps')}
             </h2>
             <p className="text-base text-paper-600 dark:text-paper-400">
               No server queues. No email verification required to receive your document.
@@ -991,7 +991,7 @@ export const LandingPage: React.FC = () => {
               What you get
             </span>
             <h2 className="text-3xl sm:text-4xl font-black text-paper-900 dark:text-paper-100">
-              Engineered for genuine document work.
+              {t('landing.sectionEngineered')}
             </h2>
             <p className="text-base text-paper-600 dark:text-paper-400">
               Traditional web PDF editors are lead-capture funnels with artificial limits. We built a fast, client-side utility instead.
@@ -1317,7 +1317,7 @@ export const LandingPage: React.FC = () => {
               FAQ
             </span>
             <h2 className="text-3xl sm:text-4xl font-black text-paper-900 dark:text-paper-100">
-              Straight answers.
+              {t('landing.sectionFaq')}
             </h2>
           </div>
 
@@ -1375,7 +1375,7 @@ export const LandingPage: React.FC = () => {
           </div>
 
           <h2 className="text-3xl sm:text-5xl font-black text-paper-900 dark:text-paper-100 tracking-tight">
-            Ready to get this paperwork done?
+            {t('landing.sectionReady')}
           </h2>
 
           <p className="text-base text-paper-600 dark:text-paper-400 max-w-md mx-auto leading-relaxed">

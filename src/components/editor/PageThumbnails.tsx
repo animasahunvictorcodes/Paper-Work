@@ -26,6 +26,7 @@ import { renderScheduler } from '../../services/renderScheduler';
 import { thumbnailCache } from '../../services/lruCache';
 import { useVirtualWindow } from '../../hooks/useVirtualWindow';
 import { EditorContextMenu } from './EditorContextMenu';
+import { useI18n } from '../../services/i18n';
 import * as pdfjsLib from 'pdfjs-dist';
 
 interface PageThumbnailsProps {
@@ -342,6 +343,7 @@ export const PageThumbnails: React.FC<PageThumbnailsProps> = ({
   onCollapse,
   width,
 }) => {
+  const { t } = useI18n();
   const {
     pages,
     currentPageIndex,
@@ -593,7 +595,7 @@ export const PageThumbnails: React.FC<PageThumbnailsProps> = ({
                   : 'text-paper-600 dark:text-paper-400 hover:text-paper-900'
               }`}
             >
-              Pages ({pages.length})
+              {t('editor.pages')} ({pages.length})
             </button>
             <button
               onClick={() => setSidebarTab('outline')}
@@ -605,7 +607,7 @@ export const PageThumbnails: React.FC<PageThumbnailsProps> = ({
               title="Document Outline & Bookmarks"
             >
               <Bookmark className="w-3 h-3 text-paper-500 shrink-0" />
-              <span className="truncate">Outline{outlineItems.length > 0 ? ` (${outlineItems.length})` : ''}</span>
+              <span className="truncate">{t('editor.outline')}{outlineItems.length > 0 ? ` (${outlineItems.length})` : ''}</span>
             </button>
           </div>
 
@@ -624,7 +626,7 @@ export const PageThumbnails: React.FC<PageThumbnailsProps> = ({
         {/* Thumbnail-size segmented control row */}
         <div className="flex items-center justify-between gap-2 min-w-0">
           <span className="text-[11px] font-sans font-semibold text-paper-600 dark:text-paper-400 truncate">
-            Thumbnails
+            {t('editor.thumbnails')}
           </span>
           <div
             className="flex items-center bg-paper-200/90 dark:bg-paper-800/90 p-0.5 rounded-lg text-xs font-sans h-8 shrink-0"
@@ -669,33 +671,33 @@ export const PageThumbnails: React.FC<PageThumbnailsProps> = ({
           className="w-full flex items-center justify-center gap-1.5 py-2 px-3 text-xs font-bold font-sans rounded-lg border-2 border-dashed border-paper-400 dark:border-paper-700 hover:border-paper-900 dark:hover:border-paper-300 bg-paper-50/50 dark:bg-paper-950/40 text-paper-900 dark:text-paper-100 transition-colors"
         >
           <Plus className="w-3.5 h-3.5" />
-          <span>Merge another PDF</span>
+          <span>{t('editor.mergeAnother')}</span>
         </button>
 
         {/* Quick Batch Selection Labeled Chips (P2.5: 4.5:1 contrast and 44px hit areas) */}
         <div className="flex items-center justify-between pt-1 text-xs font-sans text-paper-700 dark:text-paper-300">
-          <span className="font-semibold text-paper-900 dark:text-paper-100">Select:</span>
+          <span className="font-semibold text-paper-900 dark:text-paper-100">{t('editor.select')}</span>
           <div className="flex items-center gap-1">
             <button
               onClick={selectAllPages}
               className="min-h-[44px] px-3 flex items-center justify-center rounded-lg font-bold text-xs bg-paper-200 dark:bg-paper-800 text-paper-900 dark:text-paper-100 hover:bg-paper-300 dark:hover:bg-paper-700 transition-colors"
               aria-label="Select all pages"
             >
-              All
+              {t('editor.all')}
             </button>
             <button
               onClick={selectOddPages}
               className="min-h-[44px] px-3 flex items-center justify-center rounded-lg font-bold text-xs bg-paper-200 dark:bg-paper-800 text-paper-900 dark:text-paper-100 hover:bg-paper-300 dark:hover:bg-paper-700 transition-colors"
               aria-label="Select odd pages"
             >
-              Odd
+              {t('editor.odd')}
             </button>
             <button
               onClick={selectEvenPages}
               className="min-h-[44px] px-3 flex items-center justify-center rounded-lg font-bold text-xs bg-paper-200 dark:bg-paper-800 text-paper-900 dark:text-paper-100 hover:bg-paper-300 dark:hover:bg-paper-700 transition-colors"
               aria-label="Select even pages"
             >
-              Even
+              {t('editor.even')}
             </button>
           </div>
         </div>

@@ -104,7 +104,7 @@ export const Header: React.FC = () => {
                     {/* Column 1: Organize & Optimize */}
                     <div className="space-y-2">
                       <div className="text-[11px] font-heading font-bold uppercase tracking-wider text-accent border-b border-paper-200 dark:border-paper-800 pb-1">
-                        Organize &amp; Optimize
+                        {t('header.colOrganize')}
                       </div>
                       <div className="space-y-1">
                         {[
@@ -252,14 +252,14 @@ export const Header: React.FC = () => {
               to="/faq"
               className="text-paper-700 dark:text-paper-300 hover:text-paper-950 dark:hover:text-paper-50 transition-colors"
             >
-              FAQ
+              {t('nav.faq')}
             </Link>
 
             <Link
               to="/about"
               className="text-paper-700 dark:text-paper-300 hover:text-paper-950 dark:hover:text-paper-50 transition-colors"
             >
-              About
+              {t('nav.about')}
             </Link>
 
             <button
@@ -284,7 +284,7 @@ export const Header: React.FC = () => {
               title="Quick actions (Ctrl+K or '/')"
             >
               <Search className="w-3.5 h-3.5 text-accent" />
-              <span>Quick actions</span>
+              <span>{t('nav.quickActions')}</span>
               <kbd className="px-1.5 py-0.5 text-[10px] bg-paper-200 dark:bg-paper-800 rounded font-bold border border-paper-300 dark:border-paper-700 text-paper-600 dark:text-paper-400">
                 Ctrl+K
               </kbd>
