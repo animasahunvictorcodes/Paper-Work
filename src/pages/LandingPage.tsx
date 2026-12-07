@@ -14,6 +14,7 @@ import { toolsData } from '../data/tools';
 import { useEditorStore } from '../store/editorStore';
 import { updateClipSituation, useClipSituation } from '../clip/situationStore';
 import { useClipCommandRunner } from '../clip/commandRunner';
+import { useI18n } from '../services/i18n';
 import {
   FileSpreadsheet,
   Scissors,
@@ -106,6 +107,7 @@ const FAQItem: React.FC<{ q: string; a: string }> = ({ q, a }) => {
 export const LandingPage: React.FC = () => {
   const navigate = useNavigate();
   const { setDocument, resetEditor } = useEditorStore();
+  const { t, lang } = useI18n();
   const clipSituation = useClipSituation();
   const runClipCommand = useClipCommandRunner();
   const [searchQuery, setSearchQuery] = useState('');
@@ -437,15 +439,21 @@ export const LandingPage: React.FC = () => {
 
               {/* Crisp Flat Heading: No red/cyan shadow */}
               <h1 className="animate-float-up-delay-1 text-[clamp(1.85rem,5.5vw,3.75rem)] font-black tracking-tight text-paper-900 dark:text-paper-100 leading-[1.08]">
-                PDF tools that{' '}
-                <span className="text-accent underline decoration-wavy decoration-accent/40 decoration-2">
-                  mind their own business.
-                </span>
+                {lang === 'en' ? (
+                  <>
+                    PDF tools that{' '}
+                    <span className="text-accent underline decoration-wavy decoration-accent/40 decoration-2">
+                      mind their own business.
+                    </span>
+                  </>
+                ) : (
+                  t('brand.tagline')
+                )}
               </h1>
 
               {/* Privacy Promise Location 1 */}
               <p className="animate-float-up-delay-2 text-base sm:text-lg text-paper-600 dark:text-paper-400 max-w-xl leading-relaxed">
-                Every tool runs directly in your browser. No accounts. No uploads. No server ever touches your document.
+                {t('brand.subheading')}
               </p>
 
               <div className="animate-float-up-delay-3 flex flex-wrap items-center gap-4 pt-1">
@@ -459,7 +467,7 @@ export const LandingPage: React.FC = () => {
                   data-clip-explain="Launch the full studio editor to organize, edit, annotate, and export."
                   className="inline-flex items-center gap-2 px-7 py-3.5 text-base font-black text-white bg-accent hover:bg-accent-hover rounded-lg shadow-flat active:translate-x-0.5 active:translate-y-0.5 transition-all focus-visible:ring-2 focus-visible:ring-accent"
                 >
-                  <span>Open the editor</span>
+                  <span>{t('btn.openEditor')}</span>
                   <ArrowRight className="w-5 h-5" />
                 </Link>
 
@@ -478,13 +486,13 @@ export const LandingPage: React.FC = () => {
                   to="/how-it-works"
                   className="text-sm font-sans text-paper-600 dark:text-paper-400 hover:text-paper-900 dark:hover:text-paper-100 underline decoration-dotted"
                 >
-                  See how it works
+                  {t('nav.howItWorks')}
                 </Link>
               </div>
 
               <div className="animate-float-up-delay-4 flex items-center gap-2 text-xs font-sans text-paper-500 dark:text-paper-400">
                 <ShieldCheck className="w-4 h-4 text-accent" />
-                <span>Files never leave your device. Works offline too.</span>
+                <span>{t('offline.reassurance')}</span>
               </div>
 
               {/* Smallpdf-style Popular Tools Quick Pills Bar */}

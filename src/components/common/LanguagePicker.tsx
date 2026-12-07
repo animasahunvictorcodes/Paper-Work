@@ -5,11 +5,13 @@ import { Globe, Check } from 'lucide-react';
 interface LanguagePickerProps {
   className?: string;
   variant?: 'compact' | 'full';
+  dropDirection?: 'up' | 'down';
 }
 
 export const LanguagePicker: React.FC<LanguagePickerProps> = ({
   className = '',
   variant = 'compact',
+  dropDirection = 'up',
 }) => {
   const { lang, setLanguage } = useI18n();
   const [isOpen, setIsOpen] = useState(false);
@@ -46,7 +48,9 @@ export const LanguagePicker: React.FC<LanguagePickerProps> = ({
         <div
           role="listbox"
           aria-label="Languages"
-          className="absolute bottom-full mb-1 sm:bottom-auto sm:top-full sm:mt-1 right-0 w-48 bg-white dark:bg-paper-800 rounded-xl border border-paper-200 dark:border-paper-700 shadow-xl py-1 z-50 transition-all duration-150"
+          className={`absolute ${
+            dropDirection === 'up' ? 'bottom-full mb-1.5' : 'top-full mt-1.5'
+          } right-0 w-48 max-h-72 overflow-y-auto bg-white dark:bg-paper-800 rounded-xl border border-paper-200 dark:border-paper-700 shadow-xl py-1 z-50 transition-all duration-150`}
         >
           {SUPPORTED_LANGUAGES.map((item) => {
             const isSelected = item.code === lang;

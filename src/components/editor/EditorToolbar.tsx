@@ -49,6 +49,7 @@ import { sounds } from '../../services/soundEffects';
 import { DocumentPropertiesModal } from './DocumentPropertiesModal';
 import { AppIcon, IconKey } from '../common/iconMap';
 import { ChangesPanel, getSessionChanges } from './ChangesPanel';
+import { useI18n } from '../../services/i18n';
 const SettingsModal = React.lazy(() =>
   import('./SettingsModal').then((m) => ({ default: m.SettingsModal }))
 );
@@ -109,6 +110,7 @@ export const EditorToolbar: React.FC<EditorToolbarProps> = ({
   } = useEditorStore();
 
   const { hushClip, toggleHushClip, emit, openClipMenu } = useMascot();
+  const { t } = useI18n();
 
   const toolbarContainerRef = useRef<HTMLDivElement>(null);
   const [toolbarWidth, setToolbarWidth] = useState<number>(() =>
@@ -1278,8 +1280,8 @@ export const EditorToolbar: React.FC<EditorToolbarProps> = ({
           ) : (
             <>
               <AppIcon name="export" className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Export PDF</span>
-              <span className="sm:hidden">Export</span>
+              <span className="hidden sm:inline">{t('btn.export')}</span>
+              <span className="sm:hidden">{t('btn.export')}</span>
             </>
           )}
         </button>

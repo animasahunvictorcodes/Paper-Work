@@ -34,10 +34,12 @@ import { useTheme } from '../../context/ThemeContext';
 import { useMascot } from '../../context/MascotContext';
 import { toolsData } from '../../data/tools';
 import { Logo } from '../brand/Logo';
+import { useI18n } from '../../services/i18n';
 
 export const Header: React.FC = () => {
   const { theme, toggleTheme } = useTheme();
   const { openQuickActions, openClipMenu } = useMascot();
+  const { t } = useI18n();
   const [toolsOpen, setToolsOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -88,7 +90,7 @@ export const Header: React.FC = () => {
                 aria-haspopup="true"
                 className="flex items-center gap-1.5 text-paper-700 dark:text-paper-300 hover:text-paper-950 dark:hover:text-paper-50 py-2 transition-colors focus:outline-none"
               >
-                <span>Tools</span>
+                <span>{t('nav.tools')}</span>
                 <ChevronDown className={`w-4 h-4 transition-transform duration-150 ${toolsOpen ? 'rotate-180' : ''}`} />
               </button>
 
@@ -243,7 +245,7 @@ export const Header: React.FC = () => {
               to="/how-it-works"
               className="text-paper-700 dark:text-paper-300 hover:text-paper-950 dark:hover:text-paper-50 transition-colors"
             >
-              How it works
+              {t('nav.howItWorks')}
             </Link>
 
             <Link
@@ -267,7 +269,7 @@ export const Header: React.FC = () => {
               title="Install Paper Work as a fast offline app"
             >
               <Download className="w-3.5 h-3.5 text-accent" />
-              <span>Install App</span>
+              <span>{t('btn.install')}</span>
             </button>
           </nav>
 
@@ -310,7 +312,7 @@ export const Header: React.FC = () => {
                 data-clip-explain="Launch the full studio editor to organize, edit, annotate, and export."
                 className="hidden sm:inline-flex items-center justify-center px-4 py-2 text-sm font-bold text-white bg-accent hover:bg-accent-hover dark:bg-accent dark:hover:bg-accent-hover rounded shadow-flat-sm active:translate-x-0.5 active:translate-y-0.5 transition-all"
               >
-                Open editor
+                {t('btn.openEditor')}
               </Link>
             ) : (
               <Link

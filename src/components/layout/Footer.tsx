@@ -6,9 +6,11 @@ import { toolsData } from '../../data/tools';
 import { Logo } from '../brand/Logo';
 import { useMascot } from '../../context/MascotContext';
 import { LanguagePicker } from '../common/LanguagePicker';
+import { useI18n } from '../../services/i18n';
 
 export const Footer: React.FC = () => {
   const { hushClip, toggleHushClip } = useMascot();
+  const { t, lang } = useI18n();
 
   const organizeTools = toolsData.filter((t) =>
     ['organize-pdf', 'merge-pdf', 'split-pdf', 'rotate-pdf', 'crop-pdf'].includes(t.slug)
@@ -36,11 +38,11 @@ export const Footer: React.FC = () => {
               <Logo size="sm" />
             </Link>
             <p className="text-base text-paper-600 dark:text-paper-400 max-w-sm leading-relaxed">
-              {copy.brand.tagline} {copy.brand.subheading}
+              {t('brand.tagline')} {t('brand.subheading')}
             </p>
             <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded bg-paper-200 dark:bg-paper-800 text-xs font-sans font-medium text-paper-900 dark:text-paper-100 border border-paper-300 dark:border-paper-700">
               <ShieldCheck className="w-4 h-4 text-accent shrink-0" />
-              <span>{copy.brand.footerNote}</span>
+              <span>{lang === 'en' ? copy.brand.footerNote : t('offline.reassurance')}</span>
             </div>
           </div>
 
@@ -110,17 +112,17 @@ export const Footer: React.FC = () => {
               <ul className="space-y-2 text-sm">
                 <li>
                   <Link to="/privacy" className="hover:text-accent transition-colors">
-                    Privacy Policy
+                    {t('nav.privacy')}
                   </Link>
                 </li>
                 <li>
                   <Link to="/terms" className="hover:text-accent transition-colors">
-                    Terms of Use
+                    {t('nav.terms')}
                   </Link>
                 </li>
                 <li>
                   <Link to="/security-model" className="hover:text-accent transition-colors">
-                    Security Model
+                    {t('nav.security')}
                   </Link>
                 </li>
                 <li>
@@ -136,11 +138,11 @@ export const Footer: React.FC = () => {
         {/* Bottom bar without duplicate links, with LanguagePicker and Hush Clip toggle */}
         <div className="pt-8 border-t border-paper-300 dark:border-paper-800 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-sans text-paper-600 dark:text-paper-400">
           <div>
-            &copy; 2026 {copy.brand.name}. Zero servers. All document processing runs locally in your browser.
+            &copy; 2026 {t('brand.name')}. {t('offline.reassurance')}
           </div>
 
           <div className="flex items-center gap-3 flex-wrap">
-            <LanguagePicker variant="full" />
+            <LanguagePicker variant="full" dropDirection="up" />
 
             {/* Hush Clip Toggle in footer */}
             <button
