@@ -1172,6 +1172,7 @@ export class PdfExporter {
       const blob = new Blob([bytes as unknown as BlobPart], { type: 'application/pdf' });
       const url = URL.createObjectURL(blob);
       window.open(url, '_blank');
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
       return {
         method: 'open-tab',
         destinationMessage: 'Opened document in new browser tab',

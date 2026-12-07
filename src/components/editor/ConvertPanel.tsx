@@ -20,6 +20,23 @@ import { PDFDocument, rgb, StandardFonts } from 'pdf-lib';
 import { pdfRenderer } from '../../services/pdfRenderer';
 import { convertImagesToPdf } from '../../services/imageToPdf';
 
+const triggerBlobDownload = (blob: Blob, downloadName: string) => {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = downloadName;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+};
+
+const escapeHtml = (text: string): string =>
+  text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+
 export const ConvertPanel: React.FC = () => {
   const {
     pages,
@@ -123,6 +140,8 @@ export const ConvertPanel: React.FC = () => {
 
         const mime = imageFormat === 'png' ? 'image/png' : 'image/jpeg';
         const blob = await new Promise<Blob | null>((res) => canvas.toBlob(res, mime, 0.95));
+        canvas.width = 0;
+        canvas.height = 0;
         if (blob) {
           zip.file(`page_${String(i + 1).padStart(2, '0')}.${imageFormat === 'png' ? 'png' : 'jpg'}`, blob);
         }
@@ -130,10 +149,7 @@ export const ConvertPanel: React.FC = () => {
 
       setStatusMessage('Creating ZIP archive...');
       const zipBlob = await zip.generateAsync({ type: 'blob' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(zipBlob);
-      a.download = `${fileName ? fileName.replace('.pdf', '') : 'document'}_images.zip`;
-      a.click();
+      triggerBlobDownload(zipBlob, `${fileName ? fileName.replace('.pdf', '') : 'document'}_images.zip`);
     } catch (err) {
       console.warn('Export all images zip error:', err);
     } finally {
@@ -176,10 +192,7 @@ export const ConvertPanel: React.FC = () => {
         fullText += `--- PAGE ${i + 1} ---\n\n${pageText}\n\n`;
       }
       const blob = new Blob([fullText], { type: 'text/plain;charset=utf-8' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `${fileName ? fileName.replace('.pdf', '') : 'document'}_text.txt`;
-      a.click();
+      triggerBlobDownload(blob, `${fileName ? fileName.replace('.pdf', '') : 'document'}_text.txt`);
     } catch (err) {
       console.warn('Export text error:', err);
     } finally {
@@ -194,7 +207,7 @@ export const ConvertPanel: React.FC = () => {
     setIsProcessing(true);
     setStatusMessage('Extracting document structure for Word...');
     try {
-      let docHtml = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${fileName || 'Document'}</title>
+      let docHtml = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${escapeHtml(fileName || 'Document')}</title>
 <style>
   body { font-family: 'Calibri', 'Segoe UI', Arial, sans-serif; font-size: 11pt; line-height: 1.5; color: #111; margin: 1in; }
   h1 { font-size: 18pt; margin-bottom: 12pt; color: #0f172a; border-bottom: 2px solid #e2e8f0; padding-bottom: 4pt; }
@@ -235,9 +248,9 @@ export const ConvertPanel: React.FC = () => {
           const trimmed = line.trim();
           if (!trimmed) continue;
           if (trimmed.length < 50 && (trimmed.toUpperCase() === trimmed || /^[0-9]+\.\s+[A-Z]/.test(trimmed))) {
-            docHtml += `<h2>${trimmed}</h2>`;
+            docHtml += `<h2>${escapeHtml(trimmed)}</h2>`;
           } else {
-            docHtml += `<p>${trimmed}</p>`;
+            docHtml += `<p>${escapeHtml(trimmed)}</p>`;
           }
         }
         docHtml += `</div>`;
@@ -248,10 +261,7 @@ export const ConvertPanel: React.FC = () => {
 
       docHtml += `</body></html>`;
       const blob = new Blob([docHtml], { type: 'application/msword;charset=utf-8' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `${fileName ? fileName.replace('.pdf', '') : 'document'}_word.doc`;
-      a.click();
+      triggerBlobDownload(blob, `${fileName ? fileName.replace('.pdf', '') : 'document'}_word.doc`);
     } catch (err) {
       console.warn('Export Word error:', err);
     } finally {
@@ -293,10 +303,7 @@ export const ConvertPanel: React.FC = () => {
       }
 
       const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `${fileName ? fileName.replace('.pdf', '') : 'document'}.md`;
-      a.click();
+      triggerBlobDownload(blob, `${fileName ? fileName.replace('.pdf', '') : 'document'}.md`);
     } catch (err) {
       console.warn('Export Markdown error:', err);
     } finally {
@@ -336,10 +343,7 @@ export const ConvertPanel: React.FC = () => {
       }
 
       const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `${fileName ? fileName.replace('.pdf', '') : 'document'}_data.csv`;
-      a.click();
+      triggerBlobDownload(blob, `${fileName ? fileName.replace('.pdf', '') : 'document'}_data.csv`);
     } catch (err) {
       console.warn('Export CSV error:', err);
     } finally {
@@ -613,6 +617,8 @@ export const ConvertPanel: React.FC = () => {
         );
 
         const imgData = canvas.toDataURL('image/jpeg', 0.92);
+        canvas.width = 0;
+        canvas.height = 0;
         const embedded = await outPdf.embedJpg(imgData);
         const newPage = outPdf.addPage([embedded.width / scale, embedded.height / scale]);
         newPage.drawImage(embedded, {
@@ -625,10 +631,7 @@ export const ConvertPanel: React.FC = () => {
 
       const bytes = await outPdf.save();
       const blob = new Blob([bytes.buffer as ArrayBuffer], { type: 'application/pdf' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `${fileName ? fileName.replace('.pdf', '') : 'document'}_flattened.pdf`;
-      a.click();
+      triggerBlobDownload(blob, `${fileName ? fileName.replace('.pdf', '') : 'document'}_flattened.pdf`);
     } catch (err) {
       console.warn('Flatten PDF error:', err);
     } finally {
