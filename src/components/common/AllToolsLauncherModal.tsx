@@ -97,6 +97,16 @@ export const AllToolsLauncherModal: React.FC<AllToolsLauncherModalProps> = ({
       return;
     }
 
+    if (tool.id === 'validate-repair' || tool.id === 'image-tools' || tool.id === 'html-to-pdf') {
+      window.dispatchEvent(new CustomEvent('open-pdf-utilities', { detail: { tab: tool.id } }));
+      return;
+    }
+
+    if (tool.id === 'text-tools') {
+      window.dispatchEvent(new CustomEvent('open-text-tools'));
+      return;
+    }
+
     if (tool.editorToolId) {
       setActiveTool(tool.editorToolId as EditorTool);
     } else if (tool.marketingRoute) {

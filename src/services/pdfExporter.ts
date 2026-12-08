@@ -271,9 +271,15 @@ export class PdfExporter {
       }
 
       // Apply page number (C5: never stamp over existing text silently if collision unconfirmed)
-      if (pageNumbers && (!pageNumbers.hasCollision || pageNumbers.confirmedCollision)) {
-        const pnFont = await fontManager.getFont('monospace');
-        this.applyPageNumber(page, pageNumbers, i + 1, totalPages, pnFont);
+      const hasHeaderOrFooter = Boolean(pageNumbers?.headerText?.trim() || pageNumbers?.footerText?.trim());
+      if (pageNumbers?.enabled || hasHeaderOrFooter) {
+        if (pageNumbers && (!pageNumbers.hasCollision || pageNumbers.confirmedCollision)) {
+          const pnFont = await fontManager.getFont('monospace');
+          this.applyPageNumber(page, pageNumbers, i + 1, totalPages, pnFont);
+        } else if (pageNumbers && hasHeaderOrFooter) {
+          const pnFont = await fontManager.getFont('monospace');
+          this.applyPageNumber(page, pageNumbers, i + 1, totalPages, pnFont);
+        }
       }
     }
 
@@ -502,9 +508,9 @@ export class PdfExporter {
       viewport: viewport,
     }).promise;
 
-    // Burn redactions into the pixels
-    ctx.fillStyle = '#000000';
+    // Burn redactions / whiteouts into the pixels
     for (const r of redactions) {
+      ctx.fillStyle = (r as any).color || '#000000';
       const rx = r.x * canvas.width;
       const ry = r.y * canvas.height;
       const rw = r.width * canvas.width;
@@ -1064,13 +1070,6 @@ export class PdfExporter {
     total: number,
     font: any
   ) {
-    if (pageNum < config.startPage) return;
-
-    const actualNumber = pageNum - config.startPage + config.startNumber;
-    const label = config.format
-      .replace('{total}', String(total))
-      .replace('1', String(actualNumber));
-
     const cropBox = page.getCropBox() || { x: 0, y: 0, width: page.getWidth(), height: page.getHeight() };
     const mediaBox = page.getMediaBox() || { x: 0, y: 0, width: page.getWidth(), height: page.getHeight() };
     const rotation = page.getRotation().angle || 0;
@@ -1083,36 +1082,64 @@ export class PdfExporter {
       rotation,
     };
 
-    // Normalized screen position for page number
-    let u = 0.5;
-    let v = 0.96; // default bottom-center
+    if (config.enabled && (!config.hasCollision || config.confirmedCollision) && pageNum >= config.startPage) {
+      const actualNumber = pageNum - config.startPage + config.startNumber;
+      const label = config.format
+        .replace('{total}', String(total))
+        .replace('1', String(actualNumber));
 
-    if (config.position.includes('top')) {
-      v = 0.04;
-    }
-    if (config.position.includes('left')) {
-      u = 0.05;
-    } else if (config.position.includes('right')) {
-      u = 0.95;
+      // Normalized screen position for page number
+      let u = 0.5;
+      let v = 0.96; // default bottom-center
+
+      if (config.position.includes('top')) {
+        v = 0.04;
+      }
+      if (config.position.includes('left')) {
+        u = 0.05;
+      } else if (config.position.includes('right')) {
+        u = 0.95;
+      }
+
+      const targetPt = CoordinateService.screenToPdfPoint({ u, v }, geom);
+      const textWidth = font.widthOfTextAtSize(label, config.fontSize);
+      let drawX = targetPt.x;
+      if (config.position.includes('center')) {
+        drawX -= textWidth / 2;
+      } else if (config.position.includes('right')) {
+        drawX -= textWidth;
+      }
+
+      page.drawText(label, {
+        x: drawX,
+        y: targetPt.y,
+        size: config.fontSize,
+        font,
+        color: this.hexToRgb(config.color || '#333333'),
+        rotate: degrees(rotation),
+      });
     }
 
-    const targetPt = CoordinateService.screenToPdfPoint({ u, v }, geom);
-    const textWidth = font.widthOfTextAtSize(label, config.fontSize);
-    let drawX = targetPt.x;
-    if (config.position.includes('center')) {
-      drawX -= textWidth / 2;
-    } else if (config.position.includes('right')) {
-      drawX -= textWidth;
-    }
+    const drawExtraLabel = (rawText: string | undefined, vPos: number) => {
+      const trimmed = rawText?.trim();
+      if (!trimmed) return;
+      const resolved = trimmed
+        .replace(/\{page\}/gi, String(pageNum))
+        .replace(/\{total\}/gi, String(total));
+      const pt = CoordinateService.screenToPdfPoint({ u: 0.5, v: vPos }, geom);
+      const w = font.widthOfTextAtSize(resolved, config.fontSize);
+      page.drawText(resolved, {
+        x: pt.x - w / 2,
+        y: pt.y,
+        size: config.fontSize,
+        font,
+        color: this.hexToRgb(config.color || '#333333'),
+        rotate: degrees(rotation),
+      });
+    };
 
-    page.drawText(label, {
-      x: drawX,
-      y: targetPt.y,
-      size: config.fontSize,
-      font,
-      color: this.hexToRgb(config.color || '#333333'),
-      rotate: degrees(rotation),
-    });
+    drawExtraLabel(config.headerText, 0.04);
+    drawExtraLabel(config.footerText, 0.96);
   }
 
   private static parsePageList(input: string, total: number): number[] {

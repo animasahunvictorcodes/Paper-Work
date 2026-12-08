@@ -999,7 +999,7 @@ export const PageCanvas: React.FC = () => {
           return (
             <div
               key={r.id}
-              className={`absolute bg-black z-30 select-none ${
+              className={`absolute ${r.color === '#ffffff' ? 'bg-white border border-paper-300' : 'bg-black'} z-30 select-none ${
                 activeTool === 'redact'
                   ? isSelected
                     ? 'ring-2 ring-accent shadow-md cursor-move'
@@ -1307,7 +1307,7 @@ export const PageCanvas: React.FC = () => {
         )}
 
         {/* Live Page Number Preview (C5: Never stamp over existing text silently if collision unconfirmed) */}
-        {pageNumbers && (!pageNumbers.hasCollision || pageNumbers.confirmedCollision) && (
+        {pageNumbers?.enabled && pageNumbers && (!pageNumbers.hasCollision || pageNumbers.confirmedCollision) && (
           <div
             className="absolute pointer-events-none z-10 font-sans text-xs select-none"
             style={{

@@ -126,7 +126,7 @@ export function getSessionChanges(
   }
 
   // 6. Page Numbers
-  if (pageNumbers && pageNumbers.format) {
+  if (pageNumbers && pageNumbers.enabled !== false && pageNumbers.format) {
     list.push({
       id: 'doc_page_numbers',
       pageIndex: 0,
@@ -134,7 +134,7 @@ export function getSessionChanges(
       title: 'Page Numbers',
       summary: `Format: ${pageNumbers.format}`,
       revert: () => {
-        useEditorStore.getState().updatePageNumbers({ format: '' as any });
+        useEditorStore.getState().updatePageNumbers({ enabled: false });
       },
     });
   }

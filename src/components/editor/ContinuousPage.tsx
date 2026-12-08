@@ -212,7 +212,7 @@ export const ContinuousPage: React.FC<ContinuousPageProps> = ({
         )}
 
         {/* Page Number Preview (C5: Never stamp over existing text silently if collision unconfirmed) */}
-        {pageNumbers && (!pageNumbers.hasCollision || pageNumbers.confirmedCollision) && (
+        {pageNumbers?.enabled && (!pageNumbers.hasCollision || pageNumbers.confirmedCollision) && (
           <div
             className="absolute pointer-events-none z-10 font-sans text-xs select-none"
             style={{

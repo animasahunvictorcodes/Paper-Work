@@ -298,6 +298,29 @@ export const StampsPanel: React.FC = () => {
           )}
         </div>
 
+        <div className="pt-2 border-t border-paper-200 dark:border-paper-800 space-y-2">
+          <div>
+            <label className="block text-xs font-sans text-paper-500 mb-1">Header Text (Optional)</label>
+            <input
+              type="text"
+              value={pageNumbers.headerText || ''}
+              onChange={(e) => updatePageNumbers({ headerText: e.target.value })}
+              placeholder="e.g. Confidential · {page}/{total}"
+              className="w-full px-2.5 py-1.5 text-xs rounded border border-paper-300 dark:border-paper-700 bg-white dark:bg-paper-950 font-sans"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-sans text-paper-500 mb-1">Footer Text (Optional)</label>
+            <input
+              type="text"
+              value={pageNumbers.footerText || ''}
+              onChange={(e) => updatePageNumbers({ footerText: e.target.value })}
+              placeholder="e.g. Internal Review"
+              className="w-full px-2.5 py-1.5 text-xs rounded border border-paper-300 dark:border-paper-700 bg-white dark:bg-paper-950 font-sans"
+            />
+          </div>
+        </div>
+
         <div className="pt-2 text-xs font-sans text-paper-400">
           {copy.stampsAndMarks.previewNote}
         </div>
@@ -308,9 +331,24 @@ export const StampsPanel: React.FC = () => {
   if (activeTool === 'page-numbers') {
     return (
       <div className="p-4 bg-paper-50 dark:bg-paper-900 border-l border-paper-300 dark:border-paper-800 w-full lg:w-80 flex flex-col h-full text-sm select-none space-y-4">
-        <div className="flex items-center gap-2 font-bold text-paper-900 dark:text-paper-100">
-          <ListOrdered className="w-4 h-4 text-accent" />
-          <span>{copy.stampsAndMarks.pageNumbersTitle}</span>
+        <div className="flex items-center justify-between gap-2 font-bold text-paper-900 dark:text-paper-100">
+          <div className="flex items-center gap-2">
+            <ListOrdered className="w-4 h-4 text-accent" />
+            <span>{copy.stampsAndMarks.pageNumbersTitle}</span>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={Boolean(pageNumbers.enabled)}
+            onClick={() => updatePageNumbers({ enabled: !pageNumbers.enabled })}
+            className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-colors ${
+              pageNumbers.enabled
+                ? 'bg-accent text-white'
+                : 'bg-paper-200 dark:bg-paper-800 text-paper-600 dark:text-paper-400'
+            }`}
+          >
+            {pageNumbers.enabled ? 'On' : 'Off'}
+          </button>
         </div>
 
         {/* C5: Existing numbering warning: "These pages seem to be numbered already. Add anyway?" */}
@@ -373,7 +411,7 @@ export const StampsPanel: React.FC = () => {
           <label className="block text-xs font-sans text-paper-500 mb-1">Format</label>
           <select
             value={pageNumbers.format}
-            onChange={(e) => updatePageNumbers({ format: e.target.value as any })}
+            onChange={(e) => updatePageNumbers({ enabled: true, format: e.target.value as any })}
             className="w-full px-2.5 py-1.5 text-xs rounded border border-paper-300 dark:border-paper-700 bg-white dark:bg-paper-950 font-sans"
           >
             <option value="Page 1 of {total}">Page 1 of {'{total}'}</option>
@@ -387,7 +425,7 @@ export const StampsPanel: React.FC = () => {
           <label className="block text-xs font-sans text-paper-500 mb-1">Position</label>
           <select
             value={pageNumbers.position}
-            onChange={(e) => updatePageNumbers({ position: e.target.value as any })}
+            onChange={(e) => updatePageNumbers({ enabled: true, position: e.target.value as any })}
             className="w-full px-2.5 py-1.5 text-xs rounded border border-paper-300 dark:border-paper-700 bg-white dark:bg-paper-950 font-sans"
           >
             <option value="bottom-center">Bottom Center</option>
@@ -406,7 +444,7 @@ export const StampsPanel: React.FC = () => {
               type="number"
               min="1"
               value={pageNumbers.startPage}
-              onChange={(e) => updatePageNumbers({ startPage: parseInt(e.target.value) || 1 })}
+              onChange={(e) => updatePageNumbers({ enabled: true, startPage: parseInt(e.target.value) || 1 })}
               className="w-full px-2.5 py-1 text-xs rounded border border-paper-300 dark:border-paper-700 bg-white dark:bg-paper-950 font-sans"
             />
           </div>
@@ -416,7 +454,7 @@ export const StampsPanel: React.FC = () => {
               type="number"
               min="1"
               value={pageNumbers.startNumber}
-              onChange={(e) => updatePageNumbers({ startNumber: parseInt(e.target.value) || 1 })}
+              onChange={(e) => updatePageNumbers({ enabled: true, startNumber: parseInt(e.target.value) || 1 })}
               className="w-full px-2.5 py-1 text-xs rounded border border-paper-300 dark:border-paper-700 bg-white dark:bg-paper-950 font-sans"
             />
           </div>
@@ -431,9 +469,32 @@ export const StampsPanel: React.FC = () => {
             min="9"
             max="18"
             value={pageNumbers.fontSize}
-            onChange={(e) => updatePageNumbers({ fontSize: parseInt(e.target.value) })}
+            onChange={(e) => updatePageNumbers({ enabled: true, fontSize: parseInt(e.target.value) })}
             className="w-full accent-accent"
           />
+        </div>
+
+        <div className="pt-2 border-t border-paper-200 dark:border-paper-800 space-y-2">
+          <div>
+            <label className="block text-xs font-sans text-paper-500 mb-1">Header Text (Optional)</label>
+            <input
+              type="text"
+              value={pageNumbers.headerText || ''}
+              onChange={(e) => updatePageNumbers({ headerText: e.target.value })}
+              placeholder="e.g. Confidential · {page}/{total}"
+              className="w-full px-2.5 py-1.5 text-xs rounded border border-paper-300 dark:border-paper-700 bg-white dark:bg-paper-950 font-sans"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-sans text-paper-500 mb-1">Footer Text (Optional)</label>
+            <input
+              type="text"
+              value={pageNumbers.footerText || ''}
+              onChange={(e) => updatePageNumbers({ footerText: e.target.value })}
+              placeholder="e.g. Internal Review"
+              className="w-full px-2.5 py-1.5 text-xs rounded border border-paper-300 dark:border-paper-700 bg-white dark:bg-paper-950 font-sans"
+            />
+          </div>
         </div>
 
         <div className="pt-2 text-xs font-sans text-paper-400">

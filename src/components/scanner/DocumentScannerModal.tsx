@@ -550,6 +550,7 @@ export const DocumentScannerModal: React.FC<DocumentScannerModalProps> = ({
                 {(
                   [
                     { id: 'bw', label: 'Clean B&W', icon: <Sparkles className="w-3.5 h-3.5" /> },
+                    { id: 'shadow-remove', label: 'No Shadow', icon: <Sun className="w-3.5 h-3.5" /> },
                     { id: 'color', label: 'Color Boost', icon: <Sun className="w-3.5 h-3.5" /> },
                     { id: 'grayscale', label: 'Grayscale', icon: <Sliders className="w-3.5 h-3.5" /> },
                     { id: 'original', label: 'Original', icon: <Camera className="w-3.5 h-3.5" /> },

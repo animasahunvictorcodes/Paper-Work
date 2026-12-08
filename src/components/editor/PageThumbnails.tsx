@@ -363,8 +363,12 @@ export const PageThumbnails: React.FC<PageThumbnailsProps> = ({
     batchRotateSelected,
     batchDeleteSelected,
     batchDuplicateSelected,
+    replacePageWithSource,
     isLargeDocument,
   } = useEditorStore();
+
+  const replaceInputRef = useRef<HTMLInputElement>(null);
+  const replaceTargetIndexRef = useRef<number>(0);
 
   const [sidebarTab, setSidebarTab] = useState<'pages' | 'outline'>('pages');
   const [thumbSize, setThumbSize] = useState<'S' | 'M' | 'L'>('M');
@@ -665,6 +669,32 @@ export const PageThumbnails: React.FC<PageThumbnailsProps> = ({
             }
           }}
         />
+        <input
+          ref={replaceInputRef}
+          type="file"
+          accept="application/pdf"
+          className="hidden"
+          onChange={async (e) => {
+            const file = e.target.files?.[0];
+            e.target.value = '';
+            if (!file) return;
+            try {
+              const buffer = await file.arrayBuffer();
+              const bytes = new Uint8Array(buffer);
+              const proxy = await pdfRenderer.loadDocument(bytes);
+              const docId = `replace_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+              const replacementPages = Array.from({ length: proxy.numPages }, (_, idx) => ({
+                id: `${docId}_p${idx}`,
+                sourceDocId: docId,
+                sourcePageIndex: idx,
+                rotation: 0,
+              }));
+              replacePageWithSource(replaceTargetIndexRef.current, docId, bytes, replacementPages);
+            } catch (err) {
+              console.warn('Replace page failed:', err);
+            }
+          }}
+        />
 
         <button
           onClick={() => fileInputRef.current?.click()}
@@ -884,6 +914,15 @@ export const PageThumbnails: React.FC<PageThumbnailsProps> = ({
               icon: <Copy className="w-3.5 h-3.5" />,
               dividerBefore: true,
               onSelect: () => duplicatePage(thumbContextMenu.index),
+            },
+            {
+              id: 'replace-page',
+              label: 'Replace Page with PDF...',
+              icon: <Plus className="w-3.5 h-3.5" />,
+              onSelect: () => {
+                replaceTargetIndexRef.current = thumbContextMenu.index;
+                replaceInputRef.current?.click();
+              },
             },
             {
               id: 'move-up',

@@ -10,7 +10,7 @@ export interface Quad {
   bl: Point;
 }
 
-export type ScanFilterType = 'bw' | 'color' | 'grayscale' | 'original';
+export type ScanFilterType = 'bw' | 'color' | 'shadow-remove' | 'grayscale' | 'original';
 
 class DocumentScannerService {
   /**
@@ -402,6 +402,53 @@ class DocumentScannerService {
         d[i] = Math.min(255, Math.pow(d[i] / 255, 0.88) * 270);
         d[i + 1] = Math.min(255, Math.pow(d[i + 1] / 255, 0.88) * 270);
         d[i + 2] = Math.min(255, Math.pow(d[i + 2] / 255, 0.88) * 270);
+      }
+    }
+
+    // Filter 2b: Shadow Remover (Color-preserving local illumination normalization)
+    if (filter === 'shadow-remove') {
+      const W = out.width;
+      const H = out.height;
+      const stride = W + 1;
+      const integral = new Float64Array(stride * (H + 1));
+      const lum = new Float32Array(W * H);
+
+      for (let y = 0; y < H; y++) {
+        let rowSum = 0;
+        const rowOff = y * W;
+        const intOff = (y + 1) * stride;
+        const prevOff = y * stride;
+        for (let x = 0; x < W; x++) {
+          const i = (rowOff + x) * 4;
+          const g = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+          lum[rowOff + x] = g;
+          rowSum += g;
+          integral[intOff + x + 1] = integral[prevOff + x + 1] + rowSum;
+        }
+      }
+
+      const r = Math.max(12, Math.round(Math.min(W, H) * 0.04));
+      for (let y = 0; y < H; y++) {
+        const y0 = Math.max(0, y - r);
+        const y1 = Math.min(H - 1, y + r);
+        const rowOff = y * W;
+        for (let x = 0; x < W; x++) {
+          const x0 = Math.max(0, x - r);
+          const x1 = Math.min(W - 1, x + r);
+          const area = (x1 - x0 + 1) * (y1 - y0 + 1);
+          const localMean =
+            (integral[(y1 + 1) * stride + (x1 + 1)] -
+              integral[y0 * stride + (x1 + 1)] -
+              integral[(y1 + 1) * stride + x0] +
+              integral[y0 * stride + x0]) /
+            area;
+          const bg = Math.max(45, localMean);
+          const gain = Math.min(3.2, 245 / bg);
+          const idx = (rowOff + x) * 4;
+          d[idx] = Math.min(255, Math.round(d[idx] * gain));
+          d[idx + 1] = Math.min(255, Math.round(d[idx + 1] * gain));
+          d[idx + 2] = Math.min(255, Math.round(d[idx + 2] * gain));
+        }
       }
     }
 

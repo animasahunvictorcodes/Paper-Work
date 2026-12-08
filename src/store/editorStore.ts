@@ -115,12 +115,15 @@ export interface WatermarkConfig {
 }
 
 export interface PageNumberConfig {
+  enabled?: boolean;
   format: '1' | 'Page 1' | 'Page 1 of {total}' | '1 / {total}';
   position: 'bottom-center' | 'bottom-right' | 'bottom-left' | 'top-center' | 'top-right' | 'top-left';
   startNumber: number;
   startPage: number;
   fontSize: number;
   color: string;
+  headerText?: string;
+  footerText?: string;
   hasCollision?: boolean;
   confirmedCollision?: boolean;
 }
@@ -185,10 +188,12 @@ export interface EditorState {
   watermark: WatermarkConfig;
   pageNumbers: PageNumberConfig;
 
-  // Redactions
-  redactions: Record<number, { id: string; x: number; y: number; width: number; height: number }[]>;
+  // Redactions & Whiteout
+  redactions: Record<number, { id: string; x: number; y: number; width: number; height: number; color?: string }[]>;
   redactTouchMode: 'draw' | 'pan';
   setRedactTouchMode: (mode: 'draw' | 'pan') => void;
+  redactColor: '#000000' | '#ffffff';
+  setRedactColor: (color: '#000000' | '#ffffff') => void;
 
   // Password / Unlock
   isEncrypted: boolean;
@@ -302,7 +307,8 @@ export interface EditorState {
   toggleLockAnnotation: (id: string) => void;
 
   // Redaction
-  addRedaction: (pageIndex: number, box: { x: number; y: number; width: number; height: number }) => void;
+  addRedaction: (pageIndex: number, box: { x: number; y: number; width: number; height: number; color?: string }) => void;
+  replacePageWithSource: (targetIndex: number, docId: string, bytes: Uint8Array, replacementPages: PageItem[]) => void;
   updateRedaction: (pageIndex: number, id: string, updates: Partial<{ x: number; y: number; width: number; height: number }>) => void;
   removeRedaction: (pageIndex: number, id: string) => void;
   clearRedactions: (pageIndex?: number) => void;
@@ -395,6 +401,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   },
 
   pageNumbers: {
+    enabled: false,
     format: 'Page 1 of {total}',
     position: 'bottom-center',
     startNumber: 1,
@@ -406,6 +413,8 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   redactions: {},
   redactTouchMode: 'draw',
   setRedactTouchMode: (mode) => set({ redactTouchMode: mode }),
+  redactColor: '#000000',
+  setRedactColor: (color) => set({ redactColor: color }),
 
   isEncrypted: false,
   passwordRequired: false,
@@ -1085,13 +1094,29 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   addRedaction: (pageIndex, box) => {
     get().pushHistory();
     const id = 'redact_' + Date.now() + '_' + Math.random().toString(36).substring(2, 7);
-    const { redactions } = get();
+    const { redactions, redactColor } = get();
     const list = redactions[pageIndex] || [];
     set({
       redactions: {
         ...redactions,
-        [pageIndex]: [...list, { ...box, id }],
+        [pageIndex]: [...list, { ...box, color: box.color || redactColor, id }],
       },
+    });
+  },
+
+  replacePageWithSource: (targetIndex, docId, bytes, replacementPages) => {
+    get().pushHistory();
+    const { pages, sourceDocs } = get();
+    if (targetIndex < 0 || targetIndex >= pages.length || replacementPages.length === 0) return;
+    const nextPages = [
+      ...pages.slice(0, targetIndex),
+      ...replacementPages,
+      ...pages.slice(targetIndex + 1),
+    ];
+    set({
+      sourceDocs: { ...sourceDocs, [docId]: bytes },
+      pages: nextPages,
+      selectedPageIndices: [],
     });
   },
 
@@ -1257,6 +1282,8 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       redactions: {},
   redactTouchMode: 'draw',
   setRedactTouchMode: (mode) => set({ redactTouchMode: mode }),
+  redactColor: '#000000',
+  setRedactColor: (color) => set({ redactColor: color }),
       formFieldValues: {},
       formFieldsByPage: {},
       historyPast: [],

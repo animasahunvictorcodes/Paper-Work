@@ -14,6 +14,8 @@ export const RedactPanel: React.FC<RedactPanelProps> = ({ isPeek = false }) => {
     clearRedactions,
     redactTouchMode,
     setRedactTouchMode,
+    redactColor,
+    setRedactColor,
     undo,
     historyPast,
     pages,
@@ -173,6 +175,34 @@ export const RedactPanel: React.FC<RedactPanelProps> = ({ isPeek = false }) => {
             <span>Pan</span>
           </button>
         </div>
+      </div>
+
+      {/* Black Redact vs Whiteout Mode */}
+      <div className="grid grid-cols-2 gap-1.5 bg-paper-200 dark:bg-paper-800 p-1 rounded-lg border border-paper-300 dark:border-paper-700 font-sans text-xs">
+        <button
+          type="button"
+          onClick={() => setRedactColor('#000000')}
+          className={`min-h-[36px] px-2.5 py-1 rounded-md font-bold flex items-center justify-center gap-1.5 transition-colors ${
+            redactColor === '#000000'
+              ? 'bg-paper-900 text-white shadow-xs'
+              : 'text-paper-700 dark:text-paper-300'
+          }`}
+        >
+          <span className="w-2.5 h-2.5 rounded-full bg-black border border-white/40 shrink-0" />
+          <span>Blackout</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setRedactColor('#ffffff')}
+          className={`min-h-[36px] px-2.5 py-1 rounded-md font-bold flex items-center justify-center gap-1.5 transition-colors ${
+            redactColor === '#ffffff'
+              ? 'bg-white text-paper-900 shadow-xs border border-paper-300'
+              : 'text-paper-700 dark:text-paper-300'
+          }`}
+        >
+          <span className="w-2.5 h-2.5 rounded-full bg-white border border-paper-400 shrink-0" />
+          <span>Whiteout</span>
+        </button>
       </div>
 
       {/* Smart Redact (Find & Blackout) trigger */}

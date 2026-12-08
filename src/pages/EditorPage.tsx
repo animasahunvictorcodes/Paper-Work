@@ -61,6 +61,12 @@ const PasswordProtectModal = React.lazy(() =>
 const RecentFilesModal = React.lazy(() =>
   import('../components/editor/RecentFilesModal').then((m) => ({ default: m.RecentFilesModal }))
 );
+const TextToolsModal = React.lazy(() =>
+  import('../components/editor/TextToolsModal').then((m) => ({ default: m.TextToolsModal }))
+);
+const PdfUtilitiesModal = React.lazy(() =>
+  import('../components/editor/PdfUtilitiesModal').then((m) => ({ default: m.PdfUtilitiesModal }))
+);
 import { UnlockModal } from '../components/editor/UnlockModal';
 import { EditorPanelHeader } from '../components/editor/EditorPanelHeader';
 import { EditorStatusBar } from '../components/editor/EditorStatusBar';
@@ -218,6 +224,8 @@ export const EditorPage: React.FC = () => {
   const [isBatesOpen, setIsBatesOpen] = useState(false);
   const [isProtectOpen, setIsProtectOpen] = useState(false);
   const [isRecentFilesOpen, setIsRecentFilesOpen] = useState(false);
+  const [isTextToolsOpen, setIsTextToolsOpen] = useState(false);
+  const [pdfUtilitiesTab, setPdfUtilitiesTab] = useState<'validate-repair' | 'image-tools' | 'html-to-pdf' | null>(null);
   const hasConfirmedRedactExportRef = useRef(false);
   const closedDocBackupRef = useRef<{ fileName: string; pdfBytes: Uint8Array; pageCount: number } | null>(null);
   const lastActivePassword = useRef<string | undefined>(undefined);
@@ -262,6 +270,11 @@ export const EditorPage: React.FC = () => {
     const handleOpenBates = () => setIsBatesOpen(true);
     const handleOpenProtect = () => setIsProtectOpen(true);
     const handleOpenRecent = () => setIsRecentFilesOpen(true);
+    const handleOpenTextTools = () => setIsTextToolsOpen(true);
+    const handleOpenPdfUtilities = (e: Event) => {
+      const tab = (e as CustomEvent<{ tab?: 'validate-repair' | 'image-tools' | 'html-to-pdf' }>).detail?.tab;
+      setPdfUtilitiesTab(tab || 'validate-repair');
+    };
 
     window.addEventListener('open-ask-clip', handleOpenAskClip);
     window.addEventListener('open-document-scanner', handleOpenScanner);
@@ -276,6 +289,8 @@ export const EditorPage: React.FC = () => {
     window.addEventListener('open-bates', handleOpenBates);
     window.addEventListener('open-protect', handleOpenProtect);
     window.addEventListener('open-recent', handleOpenRecent);
+    window.addEventListener('open-text-tools', handleOpenTextTools);
+    window.addEventListener('open-pdf-utilities', handleOpenPdfUtilities);
 
     const handleOpenShortcuts = () => setHelpOpen(true);
     const handleOpenSample = async () => {
@@ -387,6 +402,8 @@ export const EditorPage: React.FC = () => {
       window.removeEventListener('open-bates', handleOpenBates);
       window.removeEventListener('open-protect', handleOpenProtect);
       window.removeEventListener('open-recent', handleOpenRecent);
+      window.removeEventListener('open-text-tools', handleOpenTextTools);
+      window.removeEventListener('open-pdf-utilities', handleOpenPdfUtilities);
       window.removeEventListener('open-shortcuts-modal', handleOpenShortcuts);
       window.removeEventListener('open-sample-pdf', handleOpenSample);
       window.removeEventListener('editor-switch-tool', handleSwitchTool);
@@ -2545,6 +2562,23 @@ export const EditorPage: React.FC = () => {
         <CleanDocumentModal
           isOpen={isCleanDocOpen}
           onClose={() => setIsCleanDocOpen(false)}
+        />
+      </React.Suspense>
+
+      {/* Text Utilities Modal */}
+      <React.Suspense fallback={null}>
+        <TextToolsModal
+          isOpen={isTextToolsOpen}
+          onClose={() => setIsTextToolsOpen(false)}
+        />
+      </React.Suspense>
+
+      {/* Validate & Repair, Image Compress/Resize, HTML to PDF Modal */}
+      <React.Suspense fallback={null}>
+        <PdfUtilitiesModal
+          isOpen={pdfUtilitiesTab !== null}
+          initialTab={pdfUtilitiesTab || 'validate-repair'}
+          onClose={() => setPdfUtilitiesTab(null)}
         />
       </React.Suspense>
 
