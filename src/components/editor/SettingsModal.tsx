@@ -70,6 +70,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, d
   const { hushClip, toggleHushClip, hapticsEnabled, toggleHaptics, clipSide, setClipSide } = useMascot();
   const clipSituation = useClipSituation();
   const [clipMemoryCleared, setClipMemoryCleared] = useState(false);
+  const [confirmClearOpen, setConfirmClearOpen] = useState(false);
 
   const [activeTab, setActiveTab] = useState<'general' | 'clip' | 'storage' | 'diagnostics'>(defaultTab);
   const [isMobileDevice, setIsMobileDevice] = useState(() => getDeviceClass() === 'mobile');
@@ -235,8 +236,6 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, d
     storageManager.setOcrLanguageInstalled(code, !currentInstalled);
     setOcrLangs(storageManager.getOcrLanguages());
   };
-
-  const [confirmClearOpen, setConfirmClearOpen] = useState(false);
 
   const handleClearLocalData = () => {
     setConfirmClearOpen(true);
