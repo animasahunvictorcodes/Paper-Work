@@ -303,7 +303,7 @@ export async function convertHtmlToPdf(
   html: string,
   options: TextLayoutOptions = {}
 ): Promise<ConvertPdfResult> {
-  // Strictly strip scripts, styles, iframes, and objects — zero execution, zero network egress
+  // Strictly strip scripts, styles, iframes, and objects (zero execution, zero network egress)
   const sanitized = html
     .replace(/<script[\s\S]*?<\/script>/gi, '')
     .replace(/<style[\s\S]*?<\/style>/gi, '')

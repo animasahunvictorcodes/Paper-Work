@@ -65,7 +65,7 @@ export const EditorStatusBar: React.FC<EditorStatusBarProps> = ({
         <div className="relative group cursor-help hidden sm:flex items-center gap-1.5 px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 font-bold border border-emerald-500/20 text-[11px]">
           <span
             className={`w-1.5 h-1.5 rounded-full ${
-              bytesSent > 0 ? 'bg-amber-500' : 'bg-emerald-500 animate-pulse'
+              bytesSent > 0 ? 'bg-amber-600' : 'bg-emerald-600'
             }`}
           />
           <span>{bytesSent === 0 ? '0 B sent (100% private)' : `${formatBytes(bytesSent)} sent`}</span>

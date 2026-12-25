@@ -12,20 +12,20 @@ export default {
           DEFAULT: 'rgb(var(--a)/<alpha-value>)',
           hover: 'var(--ah)',
           light: 'var(--al)',
-          dark: '#e0533f',
+          dark: '#e05343',
         },
         paper: {
-          50: '#faf9f6',
-          100: '#f5f3ef',
-          200: '#ece7df',
-          300: '#ded7cb',
-          400: '#a39785', // WCAG AA high-contrast secondary on dark
-          500: '#5c5448', // WCAG AA high-contrast secondary on light (6.8:1)
-          600: '#453f36',
-          700: '#332e27',
-          800: '#22201d',
-          900: '#171614',
-          950: '#0e0d0c',
+          50: '#f7f8fa',
+          100: '#eef0f4',
+          200: '#dce1e8',
+          300: '#c5cdd8',
+          400: '#94a3b8', // WCAG AA secondary on dark slate
+          500: '#475569', // WCAG AA secondary on light slate
+          600: '#334155',
+          700: '#293245',
+          800: '#1c2331',
+          900: '#141923',
+          950: '#0d1117',
         }
       },
       fontFamily: {

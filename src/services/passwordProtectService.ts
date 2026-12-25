@@ -775,7 +775,7 @@ export class PasswordProtectService {
     // Encrypt a known padding block or use Web Crypto by appending a valid PKCS#7 padding block?
     // Simpler: decrypting AES-CBC without padding in Web Crypto is not directly exposed for arbitrary blocks,
     // EXCEPT for single/double blocks we can't forge the padding block without knowing plaintext.
-    // Instead, use a tiny pure-TS AES-256 block decrypt OR compute via subtle? No — subtle requires valid PKCS#7!
+    // Instead, use a tiny pure-TS AES-256 block decrypt OR compute via subtle? No, subtle requires valid PKCS#7!
     // Wait: we have keyBytes and ciphertext. Let's check: for UE/OE (32 bytes) with zero IV,
     // we can decrypt block-by-block? No, subtle.decrypt checks the last block's padding!
     // So let's implement a compact, constant-time-clean AES block decrypt (AES-256) for 16-byte blocks (32-byte UE/OE = 2 blocks)!

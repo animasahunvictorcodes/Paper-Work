@@ -205,7 +205,7 @@ const ThumbnailCard = memo(
               <GripVertical className="w-3.5 h-3.5 cursor-grab active:cursor-grabbing text-paper-400 shrink-0" />
               <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-paper-100 dark:bg-paper-800 border border-paper-300 dark:border-paper-700 text-[11px] font-sans font-bold text-paper-800 dark:text-paper-200 whitespace-nowrap shrink-0">
                 {isCurrent && (
-                  <span className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse shrink-0" title="Current active page" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-accent shrink-0" title="Current active page" />
                 )}
                 <span>{index + 1}</span>
               </span>

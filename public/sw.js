@@ -1,7 +1,7 @@
 // Paper Work - Production Service Worker
 // Offline Precache, Web Share Target Level 2, and Instant Cache Fallback
 
-const CACHE_NAME = 'paperwork-v1.1.1';
+const CACHE_NAME = 'paperwork-v1.2.0';
 const SHARED_FILES_CACHE = 'paperwork-shared-files';
 const OCR_CACHE = 'paperwork-offline-ocr';
 

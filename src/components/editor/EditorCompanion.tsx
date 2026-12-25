@@ -5,13 +5,13 @@ import { ShieldCheck, X, HelpCircle, Sparkles } from 'lucide-react';
 
 const TOOL_TIPS: Record<EditorTool, { title: string; tip: string }> = {
   organize:     { title: 'Organize', tip: 'Drag thumbnails to reorder. Click the rotation arrows to fix sideways pages.' },
-  annotate:     { title: 'Annotate', tip: 'Draw, highlight, add shapes. All markup stays local — nothing leaves your browser.' },
+  annotate:     { title: 'Annotate', tip: 'Draw, highlight, add shapes. All markup stays local; nothing leaves your browser.' },
   sign:         { title: 'Sign & Fill', tip: 'Draw or type your signature, then drag it onto the page. No printer required.' },
   'edit-text':  { title: 'Edit Text', tip: 'Click any highlighted word to replace it. Increase the Mask Width if any letters remain visible.' },
   crop:         { title: 'Crop', tip: 'Drag the handles to frame the page. Apply to this page or all pages at once.' },
   watermark:    { title: 'Watermark', tip: 'Set your text, opacity, and rotation. Live preview shows exactly what gets printed.' },
   'page-numbers': { title: 'Page Numbers', tip: 'Choose Page 1 of {total} or a custom format. Adjust the starting number freely.' },
-  redact:       { title: 'Redact', tip: 'Draw black boxes over sensitive content. Redacted pages become flat images on export — permanently.' },
+  redact:       { title: 'Redact', tip: 'Draw black boxes over sensitive content. Redacted pages become flat images on export, permanently.' },
   compress:     { title: 'Compress', tip: 'Balanced is best for email. Strong mode rasterizes pages for maximum size reduction.' },
   convert:      { title: 'Convert', tip: 'PDF to PNG/JPG at any DPI, or convert JPG/PNG images into a new PDF document.' },
 };

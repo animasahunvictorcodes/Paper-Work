@@ -34,7 +34,7 @@ export const AskClipModal: React.FC<AskClipModalProps> = ({
     {
       id: 'welcome',
       role: 'assistant',
-      content: `Ask a question or enter keywords for **${fileName || 'this document'}** to find matching passages and page links.\n\nRuns **100% on your device** — nothing leaves your browser.`,
+      content: `Ask a question or enter keywords for **${fileName || 'this document'}** to find matching passages and page links.\n\nRuns **100% on your device**. Nothing leaves your browser.`,
       timestamp: Date.now(),
     },
   ]);
@@ -113,7 +113,7 @@ export const AskClipModal: React.FC<AskClipModalProps> = ({
     { label: 'Summarize document', icon: <FileText className="w-3.5 h-3.5 text-blue-500" /> },
     { label: 'Find amounts & fees', icon: <DollarSign className="w-3.5 h-3.5 text-emerald-500" /> },
     { label: 'Key dates & deadlines', icon: <Calendar className="w-3.5 h-3.5 text-amber-500" /> },
-    { label: 'Termination & renewal', icon: <ShieldAlert className="w-3.5 h-3.5 text-purple-500" /> },
+    { label: 'Termination & renewal', icon: <ShieldAlert className="w-3.5 h-3.5 text-paper-500 dark:text-paper-400" /> },
   ];
 
   return (

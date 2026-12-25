@@ -286,7 +286,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, d
                 Settings
               </h2>
               <p className="text-xs font-sans text-paper-500">
-                {isMobileDevice ? 'Mobile settings' : 'Desktop settings'} — stored 100% locally on this device only.
+                {isMobileDevice ? 'Mobile settings' : 'Desktop settings'}. Stored 100% locally on this device only.
               </p>
             </div>
           </div>

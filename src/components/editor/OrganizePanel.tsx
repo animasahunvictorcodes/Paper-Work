@@ -378,7 +378,7 @@ export const OrganizePanel: React.FC<OrganizePanelProps> = ({
                 } else {
                   setSelectedPageIndices(blanks);
                   toastManager.show({
-                    message: `Selected ${blanks.length} blank page${blanks.length === 1 ? '' : 's'} — click Delete to remove.`,
+                    message: `Selected ${blanks.length} blank page${blanks.length === 1 ? '' : 's'}. Click Delete to remove.`,
                     type: 'success',
                   });
                 }

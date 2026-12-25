@@ -39,11 +39,17 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   useEffect(() => {
     if (!hasHydratedTheme) return;
     const root = document.documentElement;
+    const bg = theme === 'dark' ? '#0d1117' : '#f7f8fa';
     if (theme === 'dark') {
       root.classList.add('dark');
+      root.style.colorScheme = 'dark';
     } else {
       root.classList.remove('dark');
+      root.style.colorScheme = 'light';
     }
+    root.style.backgroundColor = bg;
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) metaTheme.setAttribute('content', bg);
     applyPaperToneToDocument(getPaperTone());
     try {
       localStorage.setItem('pw_theme', theme);
