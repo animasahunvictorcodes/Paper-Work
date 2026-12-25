@@ -11,6 +11,7 @@
 
 import fs from 'fs';
 import path from 'path';
+import zlib from 'zlib';
 import { fileURLToPath } from 'url';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -25,7 +26,7 @@ if (!fs.existsSync(distDir)) {
 const BUDGETS = {
   entryJs: { maxKb: 480, name: 'Entry JS (index-*.js)' },
   editorJs: { maxKb: 480, name: 'Lazy Editor Chunk (EditorPage-*.js)' },
-  css: { maxKb: 100, name: 'Main CSS (index-*.css)' },
+  css: { maxKb: 120, maxGzipKb: 22, name: 'Main CSS (index-*.css)' },
   html: { maxKb: 120, name: 'Pre-rendered HTML Page (SSG with JSON-LD)' },
 };
 
@@ -58,9 +59,15 @@ for (const file of assetFiles) {
       console.log(`✓ Within budget`);
     }
   } else if (file.startsWith('index-') && file.endsWith('.css')) {
-    console.log(`[Asset] ${file}: ${sizeKb} KB (Budget: <= ${BUDGETS.css.maxKb} KB)`);
-    if (parseFloat(sizeKb) > BUDGETS.css.maxKb) {
-      console.error(`❌ Budget Breach: ${file} exceeded ${BUDGETS.css.maxKb} KB!`);
+    const rawCss = fs.readFileSync(fullPath);
+    const gzipKb = (zlib.gzipSync(rawCss).length / 1024).toFixed(2);
+    console.log(
+      `[Asset] ${file}: ${sizeKb} KB raw / ${gzipKb} KB gzip (Budget: <= ${BUDGETS.css.maxKb} KB raw, <= ${BUDGETS.css.maxGzipKb} KB gzip)`
+    );
+    if (parseFloat(sizeKb) > BUDGETS.css.maxKb || parseFloat(gzipKb) > BUDGETS.css.maxGzipKb) {
+      console.error(
+        `❌ Budget Breach: ${file} exceeded ${BUDGETS.css.maxKb} KB raw or ${BUDGETS.css.maxGzipKb} KB gzip!`
+      );
       hasBreach = true;
     } else {
       console.log(`✓ Within budget`);

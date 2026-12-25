@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, useId, useCallback } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
+import { ConfirmDialog } from '../ui/ConfirmDialog';
 import {
   FileSpreadsheet,
   Scissors,
@@ -424,6 +425,7 @@ export const QuickActionsPalette: React.FC = () => {
 
   const [query, setQuery] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(0);
+  const [confirmClearOpen, setConfirmClearOpen] = useState(false);
   const [recents, setRecents] = useState<string[]>([]);
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
@@ -550,10 +552,8 @@ export const QuickActionsPalette: React.FC = () => {
           const clearBtn = document.getElementById('btn-clear-local-data');
           if (clearBtn) {
             clearBtn.click();
-          } else if (window.confirm('Clear all local saved documents and cache?')) {
-            localStorage.clear();
-            indexedDB.deleteDatabase('PaperWork_DB');
-            window.location.reload();
+          } else {
+            setConfirmClearOpen(true);
           }
         },
       };
@@ -760,6 +760,23 @@ export const QuickActionsPalette: React.FC = () => {
           </button>
         </div>
       </div>
+
+      <ConfirmDialog
+        isOpen={confirmClearOpen}
+        title="Clear local saved data"
+        message="Clear all local saved documents and cache? This cannot be undone."
+        confirmLabel="Clear data"
+        cancelLabel="Cancel"
+        destructive
+        historyKey="confirmClearQuickActionsData"
+        onConfirm={() => {
+          setConfirmClearOpen(false);
+          localStorage.clear();
+          indexedDB.deleteDatabase('PaperWork_DB');
+          window.location.reload();
+        }}
+        onCancel={() => setConfirmClearOpen(false)}
+      />
     </div>
   );
 };

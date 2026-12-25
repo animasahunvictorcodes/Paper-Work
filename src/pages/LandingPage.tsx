@@ -111,6 +111,7 @@ export const LandingPage: React.FC = () => {
   const clipSituation = useClipSituation();
   const runClipCommand = useClipCommandRunner();
   const [searchQuery, setSearchQuery] = useState('');
+  const [activeCategory, setActiveCategory] = useState<'all' | 'organize' | 'security' | 'convert'>('all');
   const [heroArrivalWave, setHeroArrivalWave] = useState(() => !clipSituation.reducedMotion && !clipSituation.hushClip);
   const [playgroundState, setPlaygroundState] = useState<MascotExpression>('idle');
   const [playgroundProp, setPlaygroundProp] = useState<MascotProp>('none');
@@ -397,17 +398,38 @@ export const LandingPage: React.FC = () => {
     }
   };
 
-  // Group tools by categories (Requirement 8)
+  // Group all 20 tools by category (Requirement 8)
   const organizeTools = useMemo(
-    () => toolsData.filter((t) => ['merge-pdf', 'split-pdf', 'organize-pdf', 'rotate-pdf', 'crop-pdf', 'edit-pdf'].includes(t.slug)),
+    () =>
+      toolsData.filter((t) =>
+        [
+          'merge-pdf',
+          'split-pdf',
+          'organize-pdf',
+          'rotate-pdf',
+          'crop-pdf',
+          'edit-pdf',
+          'delete-pdf-pages',
+          'extract-pdf-pages',
+          'add-page-numbers',
+        ].includes(t.slug)
+      ),
     []
   );
   const securityTools = useMemo(
-    () => toolsData.filter((t) => ['sign-pdf', 'redact-pdf', 'watermark-pdf', 'unlock-pdf', 'add-page-numbers'].includes(t.slug)),
+    () =>
+      toolsData.filter((t) =>
+        ['sign-pdf', 'redact-pdf', 'watermark-pdf', 'protect-pdf', 'unlock-pdf'].includes(t.slug)
+      ),
     []
   );
   const convertTools = useMemo(
-    () => toolsData.filter((t) => ['compress-pdf', 'image-to-pdf', 'pdf-to-image'].includes(t.slug)),
+    () =>
+      toolsData.filter((t) =>
+        ['compress-pdf', 'image-to-pdf', 'pdf-to-image', 'flatten-pdf', 'pdf-to-text', 'txt-to-pdf'].includes(
+          t.slug
+        )
+      ),
     []
   );
 
@@ -419,9 +441,12 @@ export const LandingPage: React.FC = () => {
     );
   };
 
-  const filteredOrganize = filterList(organizeTools);
-  const filteredSecurity = filterList(securityTools);
-  const filteredConvert = filterList(convertTools);
+  const filteredOrganize =
+    activeCategory === 'all' || activeCategory === 'organize' ? filterList(organizeTools) : [];
+  const filteredSecurity =
+    activeCategory === 'all' || activeCategory === 'security' ? filterList(securityTools) : [];
+  const filteredConvert =
+    activeCategory === 'all' || activeCategory === 'convert' ? filterList(convertTools) : [];
 
   return (
     <div className="flex flex-col w-full">
@@ -495,7 +520,7 @@ export const LandingPage: React.FC = () => {
                 <span>{t('offline.reassurance')}</span>
               </div>
 
-              {/* Smallpdf-style Popular Tools Quick Pills Bar */}
+              {/* Popular Tools Quick Pills Bar */}
               <div className="animate-float-up-delay-4 pt-1">
                 <div className="text-[11px] font-heading font-bold uppercase tracking-wider text-paper-500 dark:text-paper-400 mb-2">
                   {t('landing.popularTools')}
@@ -767,7 +792,7 @@ export const LandingPage: React.FC = () => {
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-paper-200 dark:border-paper-800 pb-8">
             <div>
               <span className="text-xs font-heading font-semibold text-accent">
-                All 14 tools
+                All {toolsData.length} tools
               </span>
               <h2 className="text-3xl sm:text-4xl font-black tracking-tight text-paper-900 dark:text-paper-100 mt-1">
                 {t('landing.sectionTools')}
@@ -797,6 +822,29 @@ export const LandingPage: React.FC = () => {
                 </button>
               )}
             </div>
+          </div>
+
+          {/* Category Filter Chips */}
+          <div className="flex flex-wrap items-center gap-2">
+            {[
+              { id: 'all' as const, label: `All Tools (${toolsData.length})` },
+              { id: 'organize' as const, label: `Organize & Edit (${organizeTools.length})` },
+              { id: 'security' as const, label: `Sign & Security (${securityTools.length})` },
+              { id: 'convert' as const, label: `Convert & Compress (${convertTools.length})` },
+            ].map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveCategory(tab.id)}
+                className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all border ${
+                  activeCategory === tab.id
+                    ? 'bg-accent text-white border-accent shadow-flat-sm'
+                    : 'bg-white dark:bg-paper-900 border-paper-300 dark:border-paper-700 text-paper-700 dark:text-paper-300 hover:border-paper-900 dark:hover:border-paper-300'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
           </div>
 
           {/* Group 1: Organize & Edit */}
@@ -925,6 +973,46 @@ export const LandingPage: React.FC = () => {
                     </div>
                     <div className="mt-4 pt-3 border-t border-paper-200 dark:border-paper-800 flex items-center justify-end text-paper-400 group-hover:text-accent">
                       <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Studio Pro Workflows Strip */}
+          {!searchQuery.trim() && activeCategory === 'all' && (
+            <div className="pt-6 border-t border-paper-200 dark:border-paper-800 space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <span className="w-2.5 h-2.5 rounded-full bg-accent" />
+                  <h3 className="font-sans font-bold text-sm uppercase tracking-wider text-paper-900 dark:text-paper-100">
+                    Pro Studio Workflows
+                  </h3>
+                </div>
+                <span className="text-xs text-paper-500">
+                  Launch directly in the browser workspace
+                </span>
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                {[
+                  { tool: 'compare', name: 'Compare PDFs', desc: 'Visual slider & word diff' },
+                  { tool: 'ocr', name: 'OCR Text Scan', desc: 'Make scans searchable' },
+                  { tool: 'make-fillable', name: 'Form Builder', desc: 'Create AcroForm fields' },
+                  { tool: 'bates', name: 'Bates Stamp', desc: 'Legal exhibit numbering' },
+                  { tool: 'smart-redact', name: 'Smart Redact', desc: 'Auto-detect SSN & emails' },
+                  { tool: 'clean-doc', name: 'Sanitize PDF', desc: 'Scrub metadata & scripts' },
+                ].map((pro) => (
+                  <Link
+                    key={pro.tool}
+                    to={`/editor?tool=${pro.tool}&sample=1`}
+                    className="p-3.5 rounded-xl border border-paper-300 dark:border-paper-800 bg-white dark:bg-paper-900/60 hover:border-accent transition-all group"
+                  >
+                    <div className="text-xs font-black text-paper-900 dark:text-paper-100 group-hover:text-accent transition-colors">
+                      {pro.name}
+                    </div>
+                    <div className="text-[11px] text-paper-500 mt-0.5 leading-snug">
+                      {pro.desc}
                     </div>
                   </Link>
                 ))}
@@ -1115,7 +1203,7 @@ export const LandingPage: React.FC = () => {
             </div>
           </div>
 
-          {/* Smallpdf / Cloud Converters vs Paper Work Comparison Table */}
+          {/* Local vs Cloud PDF Tools Comparison Table */}
           <div className="p-6 sm:p-8 rounded-2xl border-2 border-paper-900 dark:border-paper-700 bg-white dark:bg-paper-950 shadow-flat space-y-5">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-paper-200 dark:border-paper-800 pb-4">
               <div>
@@ -1123,7 +1211,7 @@ export const LandingPage: React.FC = () => {
                   How We Compare
                 </span>
                 <h3 className="text-xl sm:text-2xl font-black text-paper-900 dark:text-paper-100 mt-0.5">
-                  Paper Work vs. Cloud Converters (Smallpdf &amp; iLovePDF)
+                  Paper Work vs. Cloud PDF Tools
                 </h3>
               </div>
               <span className="px-2.5 py-1 text-[11px] font-sans font-bold rounded bg-accent/10 text-accent border border-accent/20 shrink-0 self-start sm:self-auto">
@@ -1137,7 +1225,7 @@ export const LandingPage: React.FC = () => {
                   <tr className="border-b border-paper-200 dark:border-paper-800 text-paper-500 uppercase tracking-wider">
                     <th className="py-2.5 pr-4">Dimension</th>
                     <th className="py-2.5 px-4 text-accent font-bold">Paper Work</th>
-                    <th className="py-2.5 pl-4 text-paper-600 dark:text-paper-400">Smallpdf / Cloud Tools</th>
+                    <th className="py-2.5 pl-4 text-paper-600 dark:text-paper-400">Typical Cloud Tools</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-paper-200 dark:divide-paper-800">

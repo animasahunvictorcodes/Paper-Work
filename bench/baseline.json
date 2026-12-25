@@ -1,0 +1,43 @@
+{
+  "timestamp": "2026-12-25T10:07:50.301Z",
+  "nodeVersion": "v26.5.0",
+  "platform": "win32",
+  "engine": "pdf-lib 1.17.1 (host Node baseline)",
+  "results": [
+    {
+      "operation": "merge_2x20p",
+      "runs": 5,
+      "p50Ms": 32.2,
+      "p95Ms": 53.7,
+      "outputKb": 13.3
+    },
+    {
+      "operation": "split_200p_to_single",
+      "runs": 3,
+      "p50Ms": 371,
+      "p95Ms": 444.2,
+      "outputKb": 113.5
+    },
+    {
+      "operation": "rotate_1332p",
+      "runs": 3,
+      "p50Ms": 566,
+      "p95Ms": 592.5,
+      "outputKb": 17.6
+    },
+    {
+      "operation": "delete_10p_from_1332p",
+      "runs": 3,
+      "p50Ms": 581.8,
+      "p95Ms": 658.9,
+      "outputKb": 17.4
+    },
+    {
+      "operation": "optimize_save_30p_images",
+      "runs": 5,
+      "p50Ms": 79,
+      "p95Ms": 206.5,
+      "outputKb": 13.4
+    }
+  ]
+}

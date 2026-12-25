@@ -15,10 +15,14 @@ import { CompressPanel } from '../components/editor/CompressPanel';
 import { ConvertPanel } from '../components/editor/ConvertPanel';
 import { OrganizePanel } from '../components/editor/OrganizePanel';
 import { PhoneAnnotatePanel } from '../components/phone/PhoneAnnotatePanel';
+import { AnnotatePanel } from '../components/editor/AnnotatePanel';
+import { EditTextPanel } from '../components/editor/EditTextPanel';
+import { CropPanel } from '../components/editor/CropPanel';
 import { ExportModal } from '../components/editor/ExportModal';
 import { ErrorBoundary } from '../components/common/ErrorBoundary';
 import { PerfDebugOverlay } from '../components/common/PerfDebugOverlay';
 import { DebugOverlay } from '../components/common/DebugOverlay';
+import { ConfirmDialog } from '../components/ui/ConfirmDialog';
 import { ToastContainer } from '../components/common/ToastContainer';
 import { toastManager } from '../services/toastManager';
 import { useActiveShell } from '../hooks/useActiveShell';
@@ -531,9 +535,17 @@ export const EditorPage: React.FC = () => {
     };
   }, [desktopThumbnailsOpen, rightPanelOpen, sidebarWidth, rightPanelWidth]);
 
-  // Recompute Fit width whenever a panel opens, closes, or resizes (C4)
+  // Recompute Fit width whenever a panel opens, closes, or resizes after initial mount (C4)
+  const panelFitSyncInitRef = useRef(false);
   useEffect(() => {
-    window.dispatchEvent(new CustomEvent('recompute-fit-width'));
+    if (!panelFitSyncInitRef.current) {
+      panelFitSyncInitRef.current = true;
+      return;
+    }
+    const frame = requestAnimationFrame(() => {
+      window.dispatchEvent(new CustomEvent('recompute-fit-width'));
+    });
+    return () => cancelAnimationFrame(frame);
   }, [desktopThumbnailsOpen, rightPanelOpen, sidebarWidth, rightPanelWidth]);
 
   const startSidebarResize = (e: React.PointerEvent) => {
@@ -774,6 +786,24 @@ export const EditorPage: React.FC = () => {
         setIsFormBuilderOpen(true);
       } else if (toolParam === 'bates') {
         setIsBatesOpen(true);
+      } else if (toolParam === 'ocr') {
+        setIsOcrOpen(true);
+      } else if (toolParam === 'smart-redact') {
+        setIsSmartRedactOpen(true);
+      } else if (toolParam === 'clean-doc' || toolParam === 'sanitize') {
+        setIsCleanDocOpen(true);
+      } else if (toolParam === 'scan') {
+        setIsScannerOpen(true);
+      } else if (toolParam === 'target-compress') {
+        setIsTargetCompressOpen(true);
+      } else if (toolParam === 'pdf-utilities' || toolParam === 'repair' || toolParam === 'validate-repair') {
+        setPdfUtilitiesTab('validate-repair');
+      } else if (toolParam === 'image-tools') {
+        setPdfUtilitiesTab('image-tools');
+      } else if (toolParam === 'html-to-pdf') {
+        setPdfUtilitiesTab('html-to-pdf');
+      } else if (toolParam === 'all') {
+        setIsAllToolsOpen(true);
       } else {
         setActiveTool(toolParam as EditorTool);
       }
@@ -887,25 +917,6 @@ export const EditorPage: React.FC = () => {
     pageNumbers,
     formFieldValues,
   ]);
-
-  // Keyboard shortcuts (Ctrl+Z, Ctrl+Y, Ctrl+S)
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key === 'z') {
-        e.preventDefault();
-        undo();
-      } else if ((e.ctrlKey || e.metaKey) && (e.key === 'y' || (e.shiftKey && e.key === 'Z'))) {
-        e.preventDefault();
-        redo();
-      } else if ((e.ctrlKey || e.metaKey) && e.key === 's') {
-        e.preventDefault();
-        handleExport();
-      }
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [undo, redo, pdfBytes, pages]);
 
   // Warn on tab close/reload if there are unsaved edits (Item 20)
   useEffect(() => {
@@ -1264,13 +1275,16 @@ export const EditorPage: React.FC = () => {
     setSavedSession(null);
   };
 
-  // Clear all local data
-  const handleClearAllData = async () => {
-    if (window.confirm(copy.clearData.confirmation)) {
-      await clearAllLocalData();
-      resetEditor();
-      setSavedSession(null);
-    }
+  // Clear all local data (confirmed via in-app ConfirmDialog)
+  const [confirmClearDataOpen, setConfirmClearDataOpen] = useState(false);
+  const handleClearAllData = () => {
+    setConfirmClearDataOpen(true);
+  };
+  const executeClearAllData = async () => {
+    setConfirmClearDataOpen(false);
+    await clearAllLocalData();
+    resetEditor();
+    setSavedSession(null);
   };
 
   // Split by range
@@ -1324,25 +1338,90 @@ export const EditorPage: React.FC = () => {
     }
   };
 
-  // Split every page into separate PDF files
+  // Split every page into a single organized ZIP archive
   const handleSplitAll = async () => {
     setIsExporting(true);
     try {
-      for (let i = 0; i < pages.length; i++) {
-        const singlePage = [pages[i]];
+      if (pages.length <= 1) {
         const exportedBytes = await PdfExporter.exportPdf({
-          pages: singlePage,
+          pages,
           sourceDocs,
           annotations,
           redactions,
         });
-        downloadBytes(
-          exportedBytes,
-          `${fileName.replace('.pdf', '')}_page_${String(i + 1).padStart(2, '0')}.pdf`
-        );
+        downloadBytes(exportedBytes, `${fileName.replace(/\.pdf$/i, '')}_page_01.pdf`);
+        triggerExportDoneStamp();
+        return;
       }
+
+      const { default: JSZip } = await import('jszip');
+      const zip = new JSZip();
+      const baseName = (fileName || 'document').replace(/\.pdf$/i, '');
+
+      for (let i = 0; i < pages.length; i++) {
+        const exportedBytes = await PdfExporter.exportPdf({
+          pages: [pages[i]],
+          sourceDocs,
+          annotations: annotations[i] ? { 0: annotations[i] } : {},
+          redactions: redactions[i] ? { 0: redactions[i] } : {},
+        });
+        zip.file(`${baseName}_page_${String(i + 1).padStart(2, '0')}.pdf`, exportedBytes);
+      }
+
+      const zipBytes = await zip.generateAsync({ type: 'uint8array', compression: 'DEFLATE' });
+      downloadBytes(zipBytes, `${baseName}_split_pages.zip`);
+      toastManager.show({
+        message: `Exported ${pages.length} split PDFs into ${baseName}_split_pages.zip`,
+        type: 'success',
+      });
       triggerExportDoneStamp();
     } catch (err) {
+      setError(copy.errors.generic);
+    } finally {
+      setIsExporting(false);
+    }
+  };
+
+  // Split pages into chunks of N pages packaged as a ZIP archive
+  const handleSplitEveryN = async (chunkSize: number) => {
+    const n = Math.max(1, Math.min(pages.length, Math.floor(chunkSize)));
+    setIsExporting(true);
+    try {
+      const { default: JSZip } = await import('jszip');
+      const zip = new JSZip();
+      const baseName = (fileName || 'document').replace(/\.pdf$/i, '');
+
+      let partIdx = 1;
+      for (let start = 0; start < pages.length; start += n) {
+        const end = Math.min(pages.length, start + n);
+        const chunkPages = pages.slice(start, end);
+        const chunkAnnos: Record<number, any[]> = {};
+        const chunkRedacts: Record<number, any[]> = {};
+        for (let offset = 0; offset < chunkPages.length; offset++) {
+          if (annotations[start + offset]) chunkAnnos[offset] = annotations[start + offset];
+          if (redactions[start + offset]) chunkRedacts[offset] = redactions[start + offset];
+        }
+        const exportedBytes = await PdfExporter.exportPdf({
+          pages: chunkPages,
+          sourceDocs,
+          annotations: chunkAnnos,
+          redactions: chunkRedacts,
+        });
+        zip.file(
+          `${baseName}_part_${String(partIdx).padStart(2, '0')}_p${start + 1}-${end}.pdf`,
+          exportedBytes
+        );
+        partIdx++;
+      }
+
+      const zipBytes = await zip.generateAsync({ type: 'uint8array', compression: 'DEFLATE' });
+      downloadBytes(zipBytes, `${baseName}_split_every_${n}.zip`);
+      toastManager.show({
+        message: `Exported ${partIdx - 1} PDF chunks into ZIP.`,
+        type: 'success',
+      });
+      triggerExportDoneStamp();
+    } catch {
       setError(copy.errors.generic);
     } finally {
       setIsExporting(false);
@@ -1557,6 +1636,7 @@ export const EditorPage: React.FC = () => {
     activeTool === 'redact' ||
     activeTool === 'compress' ||
     activeTool === 'convert' ||
+    activeTool === 'crop' ||
     activeTool === 'edit-text';
 
   // Active Document Workspace (Phone Shell vs Desktop Shell - Requirement M1.1)
@@ -2003,35 +2083,23 @@ export const EditorPage: React.FC = () => {
                     onAddFiles={handleAddMergeFiles}
                     onSplitRange={handleSplitRange}
                     onSplitAll={handleSplitAll}
+                    onSplitEveryN={handleSplitEveryN}
                   />
                 </div>
               )}
               {activeTool === 'annotate' && (
-                <div data-clip-target="annotate-subtools" className="p-4 space-y-3">
-                  <div className="text-xs font-heading font-bold uppercase tracking-wider text-accent">
-                    Annotation Tools
-                  </div>
-                  <PhoneAnnotatePanel />
+                <div data-clip-target="annotate-subtools">
+                  <AnnotatePanel />
                 </div>
               )}
               {activeTool === 'edit-text' && (
-                <div data-clip-target="text-edit-canvas" className="p-4 space-y-3">
-                  <div className="text-xs font-heading font-bold uppercase tracking-wider text-accent">
-                    Text Edit Tool
-                  </div>
-                  <p className="text-xs text-paper-600 dark:text-paper-400 leading-relaxed">
-                    Click on any text line on the document page to edit words directly in-place.
-                  </p>
+                <div data-clip-target="text-edit-canvas">
+                  <EditTextPanel onOpenSearch={() => setIsSearchOpen(true)} />
                 </div>
               )}
               {activeTool === 'crop' && (
-                <div data-clip-target="crop-controls" className="p-4 space-y-3">
-                  <div className="text-xs font-heading font-bold uppercase tracking-wider text-accent">
-                    Crop Tool
-                  </div>
-                  <p className="text-xs text-paper-600 dark:text-paper-400 leading-relaxed">
-                    Adjust the framing box on the canvas page to trim margins across individual or all pages.
-                  </p>
+                <div data-clip-target="crop-controls">
+                  <CropPanel />
                 </div>
               )}
             </div>
@@ -2289,10 +2357,10 @@ export const EditorPage: React.FC = () => {
         </div>
       )}
 
-      {/* Mobile Contextual Properties Bottom Sheet (Requirement A.1 & A.2) */}
+      {/* Mobile Contextual Properties Bottom Sheet (< md only; tablets >= md use the slide-over drawer) */}
       {hasActivePanel && (
         <div
-          className={`lg:hidden fixed inset-x-0 bottom-12 z-40 bg-paper-50 dark:bg-paper-900 border-t-2 border-paper-900 dark:border-paper-700 shadow-2xl rounded-t-2xl flex flex-col transition-all duration-200 ${
+          className={`md:hidden fixed inset-x-0 bottom-12 z-40 bg-paper-50 dark:bg-paper-900 border-t-2 border-paper-900 dark:border-paper-700 shadow-2xl rounded-t-2xl flex flex-col transition-all duration-200 ${
             sheetSnap === 'peek'
               ? 'h-[76px]'
               : sheetSnap === 'half'
@@ -2380,6 +2448,7 @@ export const EditorPage: React.FC = () => {
               {activeTool === 'redact' && <RedactPanel isPeek={false} />}
               {activeTool === 'compress' && <CompressPanel />}
               {activeTool === 'convert' && <ConvertPanel />}
+              {activeTool === 'crop' && <CropPanel />}
             </div>
           )}
         </div>
@@ -2679,6 +2748,18 @@ export const EditorPage: React.FC = () => {
 
       {/* Unified Non-Layout-Pushing Toast Container (Requirement M0.4) */}
       <ToastContainer />
+
+      <ConfirmDialog
+        isOpen={confirmClearDataOpen}
+        title="Clear local data"
+        message={copy.clearData.confirmation}
+        confirmLabel="Clear all data"
+        cancelLabel="Cancel"
+        destructive
+        historyKey="confirmClearEditorData"
+        onConfirm={executeClearAllData}
+        onCancel={() => setConfirmClearDataOpen(false)}
+      />
     </div>
   );
 };

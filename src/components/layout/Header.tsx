@@ -209,7 +209,7 @@ export const Header: React.FC = () => {
                         </div>
                       </div>
 
-                      {/* Smallpdf killer callout: All in 1 studio */}
+                      {/* All-in-one studio callout */}
                       <Link
                         to="/editor"
                         className="p-3 rounded-xl border border-accent/30 bg-accent/5 dark:bg-accent/10 hover:bg-accent/10 transition-colors block text-left group mt-2"
@@ -376,7 +376,7 @@ export const Header: React.FC = () => {
                     Organize &amp; Optimize
                   </div>
                   <div className="grid grid-cols-2 gap-1">
-                    {['merge-pdf', 'split-pdf', 'compress-pdf', 'rotate-pdf', 'crop-pdf', 'organize-pdf'].map((slug) => {
+                    {['merge-pdf', 'split-pdf', 'compress-pdf', 'rotate-pdf', 'crop-pdf', 'organize-pdf', 'delete-pdf-pages', 'extract-pdf-pages'].map((slug) => {
                       const t = toolsData.find((x) => x.slug === slug);
                       if (!t) return null;
                       return (
@@ -397,7 +397,7 @@ export const Header: React.FC = () => {
                     Sign &amp; Security
                   </div>
                   <div className="grid grid-cols-2 gap-1">
-                    {['sign-pdf', 'redact-pdf', 'unlock-pdf', 'watermark-pdf', 'add-page-numbers'].map((slug) => {
+                    {['sign-pdf', 'redact-pdf', 'protect-pdf', 'unlock-pdf', 'watermark-pdf', 'add-page-numbers'].map((slug) => {
                       const t = toolsData.find((x) => x.slug === slug);
                       if (!t) return null;
                       return (
@@ -418,7 +418,7 @@ export const Header: React.FC = () => {
                     Convert &amp; Edit
                   </div>
                   <div className="grid grid-cols-2 gap-1">
-                    {['edit-pdf', 'image-to-pdf', 'pdf-to-image'].map((slug) => {
+                    {['edit-pdf', 'flatten-pdf', 'image-to-pdf', 'pdf-to-image', 'pdf-to-text', 'txt-to-pdf'].map((slug) => {
                       const t = toolsData.find((x) => x.slug === slug);
                       if (!t) return null;
                       return (

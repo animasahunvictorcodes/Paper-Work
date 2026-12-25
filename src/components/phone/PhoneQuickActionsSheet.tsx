@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useId, useCallback } from 'react';
+import { ConfirmDialog } from '../ui/ConfirmDialog';
 import {
   FileSpreadsheet,
   Scissors,
@@ -95,6 +96,7 @@ export const PhoneQuickActionsSheet: React.FC<PhoneQuickActionsSheetProps> = ({
 
   const [query, setQuery] = useState('');
   const [dangerZoneOpen, setDangerZoneOpen] = useState(false);
+  const [confirmClearOpen, setConfirmClearOpen] = useState(false);
   const [recents, setRecents] = useState<string[]>([]);
   const [pokeCount, setPokeCount] = useState(0);
   const [pokeSpeech, setPokeSpeech] = useState<string | null>(null);
@@ -808,14 +810,7 @@ export const PhoneQuickActionsSheet: React.FC<PhoneQuickActionsSheetProps> = ({
                   <div className="space-y-1.5 pt-1">
                     <button
                       type="button"
-                      onClick={() => {
-                        if (window.confirm('Clear all local saved data and caches? This cannot be undone.')) {
-                          localStorage.clear();
-                          sessionStorage.clear();
-                          indexedDB.deleteDatabase('PaperWork_DB');
-                          window.location.reload();
-                        }
-                      }}
+                      onClick={() => setConfirmClearOpen(true)}
                       className="w-full min-h-[48px] px-3 py-2 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/60 text-red-600 dark:text-red-400 font-sans text-xs font-bold flex items-center gap-2"
                     >
                       <Trash2 className="w-4 h-4" />
@@ -828,6 +823,24 @@ export const PhoneQuickActionsSheet: React.FC<PhoneQuickActionsSheetProps> = ({
           )}
         </div>
       </div>
+
+      <ConfirmDialog
+        isOpen={confirmClearOpen}
+        title="Clear local saved data"
+        message="Clear all local saved data and caches? This cannot be undone."
+        confirmLabel="Clear data"
+        cancelLabel="Cancel"
+        destructive
+        historyKey="confirmClearPhoneData"
+        onConfirm={() => {
+          setConfirmClearOpen(false);
+          localStorage.clear();
+          sessionStorage.clear();
+          indexedDB.deleteDatabase('PaperWork_DB');
+          window.location.reload();
+        }}
+        onCancel={() => setConfirmClearOpen(false)}
+      />
     </div>
   );
 };

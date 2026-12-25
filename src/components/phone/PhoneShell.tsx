@@ -16,6 +16,7 @@ import { TextEditModal } from '../editor/TextEditModal';
 import { StampsPanel } from '../editor/StampsPanel';
 import { CompressPanel } from '../editor/CompressPanel';
 import { ConvertPanel } from '../editor/ConvertPanel';
+import { CropPanel } from '../editor/CropPanel';
 import { SettingsModal } from '../editor/SettingsModal';
 import { UnlockModal } from '../editor/UnlockModal';
 import { DocumentSearchBar } from '../editor/DocumentSearchBar';
@@ -166,7 +167,7 @@ export const PhoneShell: React.FC<PhoneShellProps> = ({
     } else {
       setActiveTool(tool);
       // For tools requiring dedicated controls or panels, open tool sheet
-      if (['organize', 'annotate', 'sign', 'watermark', 'page-numbers', 'compress', 'convert'].includes(tool)) {
+      if (['organize', 'annotate', 'sign', 'crop', 'watermark', 'page-numbers', 'compress', 'convert'].includes(tool)) {
         setToolSheetOpen(true);
       } else {
         setToolSheetOpen(false);
@@ -229,6 +230,8 @@ export const PhoneShell: React.FC<PhoneShellProps> = ({
         return 'Page Numbering';
       case 'compress':
         return 'Compress PDF';
+      case 'crop':
+        return 'Crop Pages';
       case 'convert':
         return 'Convert PDF';
       default:
@@ -344,7 +347,11 @@ export const PhoneShell: React.FC<PhoneShellProps> = ({
           <ConvertPanel />
         )}
 
-        {!['sign', 'annotate', 'redact', 'organize', 'watermark', 'page-numbers', 'compress', 'convert'].includes(activeTool) && (
+        {activeTool === 'crop' && (
+          <CropPanel />
+        )}
+
+        {!['sign', 'annotate', 'redact', 'organize', 'crop', 'watermark', 'page-numbers', 'compress', 'convert'].includes(activeTool) && (
           <div className="p-4 text-center text-sm font-sans text-paper-700 dark:text-paper-300">
             Options for {activeTool.replace('-', ' ')} are ready in the context bar above.
           </div>

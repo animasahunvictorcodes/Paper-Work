@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Sheet, Dialog, Stack, Row, Banner, Chip } from '../ui';
 import { comparePdfService, ComparisonResult, PageDiffSummary } from '../../services/comparePdfService';
+import { pdfRenderer } from '../../services/pdfRenderer';
 import { generateSamplePdf } from '../../services/sampleDoc';
-import { Shield, Upload, Download, ChevronRight } from 'lucide-react';
+import { Shield, Upload, Download, ChevronRight, Eye } from 'lucide-react';
 
 interface ComparePdfModalProps {
   isOpen: boolean;
@@ -32,6 +33,13 @@ export const ComparePdfModal: React.FC<ComparePdfModalProps> = ({
   const [viewMode, setViewMode] = useState<DiffViewMode>('side-by-side');
   const [sliderPosition, setSliderPosition] = useState(50); // 0-100%
   const [isExporting, setIsExporting] = useState(false);
+  const [showVisualDiffOverlay, setShowVisualDiffOverlay] = useState(true);
+  const [isRenderingPreviews, setIsRenderingPreviews] = useState(false);
+  const [pagePreviews, setPagePreviews] = useState<{
+    aUrl: string | null;
+    bUrl: string | null;
+    diffUrl: string | null;
+  }>({ aUrl: null, bUrl: null, diffUrl: null });
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -42,8 +50,117 @@ export const ComparePdfModal: React.FC<ComparePdfModalProps> = ({
       setSecondaryBytes(null);
       setSecondaryFileName('');
       setActivePageIndex(0);
+      setPagePreviews({ aUrl: null, bUrl: null, diffUrl: null });
     }
   }, [isOpen]);
+
+  // Render real visual canvases + pixel diff heatmap whenever page changes in visual modes
+  useEffect(() => {
+    if (!isOpen || !result || !activePdfBytes || !secondaryBytes) return;
+    let cancelled = false;
+
+    const renderComparisonVisuals = async () => {
+      setIsRenderingPreviews(true);
+      try {
+        const pageNum = activePageIndex + 1;
+        const docA = await pdfRenderer.loadDocument(
+          activePdfBytes,
+          `compare_a_${activeFileName}_${activePdfBytes.byteLength}`
+        );
+        const docB = await pdfRenderer.loadDocument(
+          secondaryBytes,
+          `compare_b_${secondaryFileName}_${secondaryBytes.byteLength}`
+        );
+
+        let aUrl: string | null = null;
+        let bUrl: string | null = null;
+        let diffUrl: string | null = null;
+
+        let canvasA: HTMLCanvasElement | null = null;
+        let canvasB: HTMLCanvasElement | null = null;
+
+        if (pageNum <= docA.numPages) {
+          canvasA = document.createElement('canvas');
+          await pdfRenderer.renderPageToCanvas(docA, pageNum, canvasA, 1.1, 0);
+          aUrl = canvasA.toDataURL('image/png');
+        }
+        if (pageNum <= docB.numPages) {
+          canvasB = document.createElement('canvas');
+          await pdfRenderer.renderPageToCanvas(docB, pageNum, canvasB, 1.1, 0);
+          bUrl = canvasB.toDataURL('image/png');
+        }
+
+        if (canvasA && canvasB) {
+          const w = Math.max(canvasA.width, canvasB.width);
+          const h = Math.max(canvasA.height, canvasB.height);
+          const normA = document.createElement('canvas');
+          normA.width = w;
+          normA.height = h;
+          const ctxA = normA.getContext('2d');
+
+          const normB = document.createElement('canvas');
+          normB.width = w;
+          normB.height = h;
+          const ctxB = normB.getContext('2d');
+
+          const diffCanvas = document.createElement('canvas');
+          diffCanvas.width = w;
+          diffCanvas.height = h;
+          const ctxD = diffCanvas.getContext('2d');
+
+          if (ctxA && ctxB && ctxD) {
+            ctxA.fillStyle = '#ffffff';
+            ctxA.fillRect(0, 0, w, h);
+            ctxA.drawImage(canvasA, 0, 0);
+            ctxB.fillStyle = '#ffffff';
+            ctxB.fillRect(0, 0, w, h);
+            ctxB.drawImage(canvasB, 0, 0);
+
+            const dataA = ctxA.getImageData(0, 0, w, h).data;
+            const dataB = ctxB.getImageData(0, 0, w, h).data;
+            const diffImg = ctxD.createImageData(w, h);
+            const out = diffImg.data;
+
+            for (let i = 0; i < dataA.length; i += 4) {
+              const delta =
+                Math.abs(dataA[i] - dataB[i]) +
+                Math.abs(dataA[i + 1] - dataB[i + 1]) +
+                Math.abs(dataA[i + 2] - dataB[i + 2]);
+              if (delta > 36) {
+                out[i] = 220;
+                out[i + 1] = 38;
+                out[i + 2] = 38;
+                out[i + 3] = 155;
+              }
+            }
+            ctxD.putImageData(diffImg, 0, 0);
+            diffUrl = diffCanvas.toDataURL('image/png');
+          }
+          normA.width = normB.width = diffCanvas.width = 0;
+        }
+
+        if (canvasA) canvasA.width = 0;
+        if (canvasB) canvasB.width = 0;
+
+        if (!cancelled) {
+          setPagePreviews({ aUrl, bUrl, diffUrl });
+        }
+      } catch {
+        if (!cancelled) {
+          setPagePreviews({ aUrl: null, bUrl: null, diffUrl: null });
+        }
+      } finally {
+        if (!cancelled) {
+          setIsRenderingPreviews(false);
+        }
+      }
+    };
+
+    void renderComparisonVisuals();
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen, result, activePdfBytes, secondaryBytes, activePageIndex, activeFileName, secondaryFileName]);
 
   const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -63,9 +180,44 @@ export const ComparePdfModal: React.FC<ComparePdfModalProps> = ({
   const handleLoadSample = async () => {
     try {
       const sample = await generateSamplePdf();
-      setSecondaryBytes(sample.bytes);
-      setSecondaryFileName(sample.fileName);
-      runComparison(sample.bytes, sample.fileName);
+      const { PDFDocument, rgb, StandardFonts } = await import('pdf-lib');
+      const doc = await PDFDocument.load(sample.bytes.slice());
+      const fontBold = await doc.embedFont(StandardFonts.HelveticaBold);
+      const p0 = doc.getPage(0);
+      if (p0) {
+        const { width, height } = p0.getSize();
+        p0.drawRectangle({
+          x: 40,
+          y: height - 92,
+          width: width - 80,
+          height: 28,
+          color: rgb(0.99, 0.94, 0.85),
+          borderColor: rgb(0.77, 0.23, 0.15),
+          borderWidth: 1.5,
+        });
+        p0.drawText('REVISED v2: Extended warranty clause + 14-day SLA update', {
+          x: 50,
+          y: height - 82,
+          size: 11,
+          font: fontBold,
+          color: rgb(0.77, 0.23, 0.15),
+        });
+      }
+      if (doc.getPageCount() > 1) {
+        const p1 = doc.getPage(1);
+        p1.drawText('Addendum Section 4.2: Client data remains 100% local.', {
+          x: 50,
+          y: 120,
+          size: 11,
+          font: fontBold,
+          color: rgb(0.08, 0.5, 0.24),
+        });
+      }
+      const revisedBytes = await doc.save();
+      const revisedName = 'revised-sample-contract.pdf';
+      setSecondaryBytes(revisedBytes);
+      setSecondaryFileName(revisedName);
+      runComparison(revisedBytes, revisedName);
     } catch {
       onNotify?.('Could not load sample comparison document', 'error');
     }
@@ -346,50 +498,105 @@ export const ComparePdfModal: React.FC<ComparePdfModalProps> = ({
               )}
 
               {viewMode === 'side-by-side' && (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div className="border border-paper-200 dark:border-paper-700 rounded-lg p-2.5 bg-paper-50 dark:bg-paper-950">
-                    <span className="text-xs font-bold text-paper-500 uppercase block mb-1.5">
-                      Doc A: {activeFileName}
+                <Stack gap="3">
+                  <Row justify="between" align="center" className="text-xs">
+                    <span className="text-paper-500">
+                      Side-by-side visual page renders ({Math.round(currentSummary.visualDeltaPercent * 10) / 10}% pixel change detected)
                     </span>
-                    <div className="text-xs font-sans text-paper-600 dark:text-paper-300 max-h-[200px] overflow-y-auto whitespace-pre-wrap">
-                      {currentSummary.tokens
-                        .filter((t) => t.type !== 'added')
-                        .map((t, i) => (
-                          <span
-                            key={i}
-                            className={t.type === 'deleted' ? 'bg-rose-100 text-rose-800 dark:bg-rose-950 px-0.5' : ''}
-                          >
-                            {t.text}{' '}
-                          </span>
-                        ))}
-                    </div>
-                  </div>
+                    {pagePreviews.diffUrl && (
+                      <button
+                        type="button"
+                        onClick={() => setShowVisualDiffOverlay((v) => !v)}
+                        className={`px-2.5 py-1 rounded-lg border text-[11px] font-semibold flex items-center gap-1 ${
+                          showVisualDiffOverlay
+                            ? 'border-red-500 bg-red-50 dark:bg-red-950 text-red-700 dark:text-red-300'
+                            : 'border-paper-300 dark:border-paper-700 text-paper-600 dark:text-paper-400'
+                        }`}
+                      >
+                        <Eye className="w-3 h-3" />
+                        <span>{showVisualDiffOverlay ? 'Diff Heatmap On' : 'Diff Heatmap Off'}</span>
+                      </button>
+                    )}
+                  </Row>
 
-                  <div className="border border-paper-200 dark:border-paper-700 rounded-lg p-2.5 bg-paper-50 dark:bg-paper-950">
-                    <span className="text-xs font-bold text-paper-500 uppercase block mb-1.5">
-                      Doc B: {result.docBName}
-                    </span>
-                    <div className="text-xs font-sans text-paper-600 dark:text-paper-300 max-h-[200px] overflow-y-auto whitespace-pre-wrap">
-                      {currentSummary.tokens
-                        .filter((t) => t.type !== 'deleted')
-                        .map((t, i) => (
-                          <span
-                            key={i}
-                            className={t.type === 'added' ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 px-0.5' : ''}
-                          >
-                            {t.text}{' '}
-                          </span>
-                        ))}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div className="border border-paper-200 dark:border-paper-700 rounded-lg p-2.5 bg-paper-50 dark:bg-paper-950 space-y-2">
+                      <span className="text-xs font-bold text-paper-500 uppercase block truncate">
+                        Doc A: {activeFileName}
+                      </span>
+                      {pagePreviews.aUrl ? (
+                        <div className="relative w-full rounded border border-paper-200 dark:border-paper-800 bg-white overflow-hidden">
+                          <img src={pagePreviews.aUrl} alt={`Original page ${currentSummary.pageNumber}`} className="w-full h-auto block" style={{ maxHeight: '300px', objectFit: 'contain' }} />
+                          {showVisualDiffOverlay && pagePreviews.diffUrl && (
+                            <img src={pagePreviews.diffUrl} alt="Visual change heatmap" className="absolute inset-0 w-full h-full object-contain pointer-events-none" />
+                          )}
+                        </div>
+                      ) : (
+                        <div className="py-10 text-center text-xs text-paper-400">
+                          {isRenderingPreviews ? 'Rendering page preview...' : 'Page not present in Doc A'}
+                        </div>
+                      )}
+                      <div className="text-[11px] font-sans text-paper-600 dark:text-paper-300 max-h-36 overflow-y-auto whitespace-pre-wrap pt-1 border-t border-paper-200 dark:border-paper-800">
+                        {currentSummary.tokens
+                          .filter((t) => t.type !== 'added')
+                          .map((t, i) => (
+                            <span
+                              key={i}
+                              className={t.type === 'deleted' ? 'bg-rose-100 text-rose-800 dark:bg-rose-950 px-0.5' : ''}
+                            >
+                              {t.text}{' '}
+                            </span>
+                          ))}
+                      </div>
+                    </div>
+
+                    <div className="border border-paper-200 dark:border-paper-700 rounded-lg p-2.5 bg-paper-50 dark:bg-paper-950 space-y-2">
+                      <span className="text-xs font-bold text-paper-500 uppercase block truncate">
+                        Doc B: {result.docBName}
+                      </span>
+                      {pagePreviews.bUrl ? (
+                        <div className="relative w-full rounded border border-paper-200 dark:border-paper-800 bg-white overflow-hidden">
+                          <img src={pagePreviews.bUrl} alt={`Modified page ${currentSummary.pageNumber}`} className="w-full h-auto block" style={{ maxHeight: '300px', objectFit: 'contain' }} />
+                          {showVisualDiffOverlay && pagePreviews.diffUrl && (
+                            <img src={pagePreviews.diffUrl} alt="Visual change heatmap" className="absolute inset-0 w-full h-full object-contain pointer-events-none" />
+                          )}
+                        </div>
+                      ) : (
+                        <div className="py-10 text-center text-xs text-paper-400">
+                          {isRenderingPreviews ? 'Rendering page preview...' : 'Page not present in Doc B'}
+                        </div>
+                      )}
+                      <div className="text-[11px] font-sans text-paper-600 dark:text-paper-300 max-h-36 overflow-y-auto whitespace-pre-wrap pt-1 border-t border-paper-200 dark:border-paper-800">
+                        {currentSummary.tokens
+                          .filter((t) => t.type !== 'deleted')
+                          .map((t, i) => (
+                            <span
+                              key={i}
+                              className={t.type === 'added' ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 px-0.5' : ''}
+                            >
+                              {t.text}{' '}
+                            </span>
+                          ))}
+                      </div>
                     </div>
                   </div>
-                </div>
+                </Stack>
               )}
 
               {viewMode === 'slider' && (
                 <Stack gap="3">
                   <Row justify="between" align="center" className="text-xs text-paper-500">
-                    <span>Original ({sliderPosition}%)</span>
-                    <span>Modified ({100 - sliderPosition}%)</span>
+                    <span>Original Left ({sliderPosition}%)</span>
+                    {pagePreviews.diffUrl && (
+                      <button
+                        type="button"
+                        onClick={() => setShowVisualDiffOverlay((v) => !v)}
+                        className="px-2 py-0.5 rounded border border-paper-300 dark:border-paper-700 text-[11px] font-semibold"
+                      >
+                        {showVisualDiffOverlay ? 'Hide Red Diff' : 'Show Red Diff'}
+                      </button>
+                    )}
+                    <span>Modified Right ({100 - sliderPosition}%)</span>
                   </Row>
                   <input
                     type="range"
@@ -398,14 +605,48 @@ export const ComparePdfModal: React.FC<ComparePdfModalProps> = ({
                     value={sliderPosition}
                     onChange={(e) => setSliderPosition(Number(e.target.value))}
                     className="w-full accent-red-600 cursor-pointer"
+                    aria-label="Compare overlay split slider"
                   />
-                  <div className="p-4 bg-paper-50 dark:bg-paper-950 rounded-lg border border-paper-200 dark:border-paper-800 text-center text-xs text-paper-600 dark:text-paper-400">
-                    {sliderPosition > 50 ? (
-                      <p>Displaying Page {currentSummary.pageNumber} baseline view (Original)</p>
-                    ) : (
-                      <p>Displaying Page {currentSummary.pageNumber} revision view (Modified)</p>
-                    )}
-                  </div>
+                  {pagePreviews.aUrl || pagePreviews.bUrl ? (
+                    <div
+                      className="relative w-full max-w-lg mx-auto rounded-lg border border-paper-300 dark:border-paper-700 bg-white overflow-hidden select-none shadow-sm"
+                      data-testid="compare-slider-stage"
+                    >
+                      {pagePreviews.aUrl && (
+                        <img
+                          src={pagePreviews.aUrl}
+                          alt={`Original page ${currentSummary.pageNumber}`}
+                          className="w-full h-auto block"
+                        />
+                      )}
+                      {pagePreviews.bUrl && (
+                        <img
+                          src={pagePreviews.bUrl}
+                          alt={`Modified page ${currentSummary.pageNumber}`}
+                          className="absolute inset-0 w-full h-full object-contain bg-white"
+                          style={{ clipPath: `inset(0 0 0 ${sliderPosition}%)` }}
+                        />
+                      )}
+                      {showVisualDiffOverlay && pagePreviews.diffUrl && (
+                        <img
+                          src={pagePreviews.diffUrl}
+                          alt="Visual diff highlight"
+                          className="absolute inset-0 w-full h-full object-contain pointer-events-none"
+                        />
+                      )}
+                      <div
+                        className="absolute top-0 bottom-0 w-0.5 bg-red-600 pointer-events-none"
+                        style={{
+                          left: `${sliderPosition}%`,
+                          boxShadow: '0 0 8px rgba(220,38,38,0.8)',
+                        }}
+                      />
+                    </div>
+                  ) : (
+                    <div className="p-6 text-center text-xs text-paper-500">
+                      Rendering comparison preview for page {currentSummary.pageNumber}...
+                    </div>
+                  )}
                 </Stack>
               )}
             </div>

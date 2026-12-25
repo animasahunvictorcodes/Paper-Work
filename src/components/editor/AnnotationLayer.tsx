@@ -18,8 +18,13 @@ import {
   X,
   Check,
   RotateCw,
+  Bold,
+  Italic,
+  Underline as UnderlineIcon,
+  Edit2,
 } from 'lucide-react';
 import { sounds } from '../../services/soundEffects';
+import { useAnnotateStyleStore } from '../../store/annotateStyleStore';
 
 interface AnnotationLayerProps {
   pageIndex: number;
@@ -98,8 +103,28 @@ export const AnnotationLayer: React.FC<AnnotationLayerProps> = ({
     id: string;
     startX: number;
     startY: number;
-    initialAnnos: { id: string; origX: number; origY: number }[];
+    initialAnnos: { id: string; origX: number; origY: number; origPoints?: Point[] }[];
   } | null>(null);
+
+  const [draggingEndpoint, setDraggingEndpoint] = useState<{
+    id: string;
+    end: 'start' | 'end';
+  } | null>(null);
+
+  const [shapeDragEnd, setShapeDragEnd] = useState<{ x: number; y: number } | null>(null);
+  const noteDragMovedRef = useRef(false);
+  const editingOpenedAtRef = useRef<number>(0);
+  const {
+    fontFamily: activeFontFamily,
+    fontWeight: activeFontWeight,
+    fontStyle: activeFontStyle,
+    textDecoration: activeTextDecoration,
+    stampPreset: activeStampPreset,
+    customStampText,
+    editingTextId,
+    setEditingTextId,
+  } = useAnnotateStyleStore();
+  const [inlineTextDraft, setInlineTextDraft] = useState('');
 
   // Resizing state
   const [resizingAnno, setResizingAnno] = useState<{
@@ -331,9 +356,45 @@ export const AnnotationLayer: React.FC<AnnotationLayerProps> = ({
         return;
       }
 
+      if (draggingEndpoint) {
+        const target = pageAnnos.find((a) => a.id === draggingEndpoint.id);
+        if (target && !target.isLocked) {
+          const isHoriz = target.type === 'underline' || target.type === 'strikeout';
+          const fallbackStart = {
+            x: target.x,
+            y: target.type === 'strikeout' ? target.y + target.height / 2 : target.y + target.height,
+          };
+          const fallbackEnd = {
+            x: target.x + target.width,
+            y: target.type === 'underline' ? target.y + target.height : target.type === 'strikeout' ? target.y + target.height / 2 : target.y,
+          };
+          let p0 = target.points?.[0] || fallbackStart;
+          let p1 = target.points?.[1] || fallbackEnd;
+
+          if (draggingEndpoint.end === 'start') {
+            p0 = { x: curX, y: curY };
+            if (isHoriz) p1 = { ...p1, y: curY };
+          } else {
+            p1 = isHoriz ? { x: curX, y: p0.y } : { x: curX, y: curY };
+          }
+
+          updateAnnotation(target.id, {
+            points: [p0, p1],
+            x: Math.min(p0.x, p1.x),
+            y: isHoriz ? p0.y - 0.005 : Math.min(p0.y, p1.y),
+            width: Math.max(0.01, Math.abs(p1.x - p0.x)),
+            height: isHoriz ? 0.01 : Math.max(0.008, Math.abs(p1.y - p0.y)),
+          });
+        }
+        return;
+      }
+
       if (draggingAnno) {
         const dx = curX - draggingAnno.startX;
         const dy = curY - draggingAnno.startY;
+        if (Math.hypot(dx, dy) > 0.004) {
+          noteDragMovedRef.current = true;
+        }
 
         // Snapping guides calculation
         const guides: { vertical?: number; horizontal?: number } = {};
@@ -346,9 +407,22 @@ export const AnnotationLayer: React.FC<AnnotationLayerProps> = ({
         setActiveGuides(guides);
 
         for (const item of draggingAnno.initialAnnos) {
-          const newX = Math.max(0, Math.min(0.96, item.origX + dx));
-          const newY = Math.max(0, Math.min(0.96, item.origY + dy));
-          updateAnnotation(item.id, { x: newX, y: newY });
+          if (item.origPoints && item.origPoints.length > 0) {
+            const shiftedPts = item.origPoints.map((pt) => ({
+              ...pt,
+              x: Math.max(0, Math.min(1, pt.x + dx)),
+              y: Math.max(0, Math.min(1, pt.y + dy)),
+            }));
+            updateAnnotation(item.id, {
+              x: Math.max(0, Math.min(0.96, item.origX + dx)),
+              y: Math.max(0, Math.min(0.96, item.origY + dy)),
+              points: shiftedPts,
+            });
+          } else {
+            const newX = Math.max(0, Math.min(0.96, item.origX + dx));
+            const newY = Math.max(0, Math.min(0.96, item.origY + dy));
+            updateAnnotation(item.id, { x: newX, y: newY });
+          }
         }
         return;
       }
@@ -435,6 +509,7 @@ export const AnnotationLayer: React.FC<AnnotationLayerProps> = ({
       }
 
       setDraggingAnno(null);
+      setDraggingEndpoint(null);
       setResizingAnno(null);
       setRotatingAnno(null);
       setActiveGuides({});
@@ -442,7 +517,7 @@ export const AnnotationLayer: React.FC<AnnotationLayerProps> = ({
       pinchStartRef.current = null;
     };
 
-    if (draggingAnno || resizingAnno || rotatingAnno || marqueeBox) {
+    if (draggingAnno || draggingEndpoint || resizingAnno || rotatingAnno || marqueeBox) {
       window.addEventListener('pointermove', handleGlobalPointerMove);
       window.addEventListener('pointerup', handleGlobalPointerUp);
       return () => {
@@ -452,6 +527,7 @@ export const AnnotationLayer: React.FC<AnnotationLayerProps> = ({
     }
   }, [
     draggingAnno,
+    draggingEndpoint,
     resizingAnno,
     rotatingAnno,
     marqueeBox,
@@ -566,21 +642,36 @@ export const AnnotationLayer: React.FC<AnnotationLayerProps> = ({
 
     // Text box Tool (T)
     if (annotationSubTool === 'text') {
+      e.preventDefault();
+      e.stopPropagation();
       sounds.playStamp();
+      const prevIds = new Set((useEditorStore.getState().annotations[pageIndex] || []).map((a) => a.id));
       addAnnotation({
         type: 'text',
         pageIndex,
-        x,
-        y,
-        width: 0.25,
-        height: 0.04,
+        x: Math.max(0.02, Math.min(0.72, x)),
+        y: Math.max(0.02, Math.min(0.92, y)),
+        width: 0.28,
+        height: 0.05,
         color: strokeColor,
+        fillColor: fillColor !== 'transparent' ? fillColor : undefined,
         strokeWidth: 1,
         fontSize,
+        fontFamily: activeFontFamily,
+        fontWeight: activeFontWeight,
+        fontStyle: activeFontStyle,
+        textDecoration: activeTextDecoration,
         text: 'Text',
         opacity,
         textAlign,
       });
+      const added = (useEditorStore.getState().annotations[pageIndex] || []).find((a) => !prevIds.has(a.id));
+      if (added) {
+        selectAnnotations([added.id]);
+        setInlineTextDraft('');
+        editingOpenedAtRef.current = performance.now();
+        setEditingTextId(added.id);
+      }
       setAnnotationSubTool('select');
       return;
     }
@@ -588,6 +679,7 @@ export const AnnotationLayer: React.FC<AnnotationLayerProps> = ({
     // Sticky note Tool
     if (annotationSubTool === 'sticky-note') {
       sounds.playStamp();
+      const prevIds = new Set((useEditorStore.getState().annotations[pageIndex] || []).map((a) => a.id));
       addAnnotation({
         type: 'sticky-note',
         pageIndex,
@@ -597,9 +689,14 @@ export const AnnotationLayer: React.FC<AnnotationLayerProps> = ({
         height: 0.04,
         color: '#eab308',
         strokeWidth: 1,
-        comment: 'Note',
+        comment: '',
         opacity: 1,
       });
+      const added = (useEditorStore.getState().annotations[pageIndex] || []).find((a) => !prevIds.has(a.id));
+      if (added) {
+        setActiveCommentId(added.id);
+        setCommentDraft('');
+      }
       setAnnotationSubTool('select');
       return;
     }
@@ -607,16 +704,29 @@ export const AnnotationLayer: React.FC<AnnotationLayerProps> = ({
     // Preset Stamps
     if (annotationSubTool === 'stamp') {
       sounds.playStamp();
+      const stampLabel =
+        activeStampPreset === 'CUSTOM'
+          ? customStampText.trim().toUpperCase() || 'STAMP'
+          : activeStampPreset;
       addAnnotation({
         type: 'stamp',
         pageIndex,
-        x,
-        y,
-        width: 0.2,
-        height: 0.06,
+        x: Math.max(0.02, Math.min(0.75, x)),
+        y: Math.max(0.02, Math.min(0.90, y)),
+        width: 0.22,
+        height: 0.065,
         color: strokeColor,
         strokeWidth: 3,
-        stampText: 'APPROVED',
+        stampPreset:
+          activeStampPreset === 'APPROVED' ||
+          activeStampPreset === 'DRAFT' ||
+          activeStampPreset === 'CONFIDENTIAL' ||
+          activeStampPreset === 'FINAL' ||
+          activeStampPreset === 'CUSTOM'
+            ? activeStampPreset
+            : 'CUSTOM',
+        stampText: stampLabel,
+        rotation: -6,
         opacity: 0.9,
       });
       setAnnotationSubTool('select');
@@ -707,6 +817,9 @@ export const AnnotationLayer: React.FC<AnnotationLayerProps> = ({
       if (newPts.length > 0) {
         setCurrentPoints((prev) => [...prev, ...newPts]);
       }
+    } else if (dragStart) {
+      const coords = getNormalizedCoords(e.clientX, e.clientY);
+      setShapeDragEnd({ x: coords.x, y: coords.y });
     }
   };
 
@@ -752,13 +865,29 @@ export const AnnotationLayer: React.FC<AnnotationLayerProps> = ({
       const h = Math.abs(y - dragStart.y);
 
       if (w > 0.005 || h > 0.005) {
+        const isLine = annotationSubTool === 'line' || annotationSubTool === 'arrow';
+        const isHorizMarkup = annotationSubTool === 'underline' || annotationSubTool === 'strikeout';
+        const horizY = dragStart.y;
+        const endpoints = isLine
+          ? [
+              { x: dragStart.x, y: dragStart.y },
+              { x, y },
+            ]
+          : isHorizMarkup
+          ? [
+              { x: Math.min(dragStart.x, x), y: horizY },
+              { x: Math.max(dragStart.x, x), y: horizY },
+            ]
+          : undefined;
+
         addAnnotation({
           type: annotationSubTool,
           pageIndex,
           x: Math.min(dragStart.x, x),
-          y: Math.min(dragStart.y, y),
+          y: isHorizMarkup ? horizY - 0.005 : Math.min(dragStart.y, y),
           width: Math.max(0.01, w),
-          height: Math.max(0.01, h),
+          height: isHorizMarkup ? 0.01 : Math.max(0.01, h),
+          points: endpoints,
           color: strokeColor,
           fillColor: fillColor !== 'transparent' ? fillColor : undefined,
           strokeWidth,
@@ -768,6 +897,7 @@ export const AnnotationLayer: React.FC<AnnotationLayerProps> = ({
         });
       }
       setDragStart(null);
+      setShapeDragEnd(null);
     }
 
     setIsDrawing(false);
@@ -857,12 +987,8 @@ export const AnnotationLayer: React.FC<AnnotationLayerProps> = ({
             <svg
               key={anno.id}
               data-annotation="true"
-              className="absolute inset-0 w-full h-full pointer-events-auto"
+              className="absolute inset-0 w-full h-full pointer-events-none"
               style={isHighlight ? { mixBlendMode: 'multiply' } : undefined}
-              onClick={(e) => {
-                e.stopPropagation();
-                toggleAnnotationSelection(anno.id, e.shiftKey);
-              }}
             >
               <path
                 d={pathD}
@@ -873,6 +999,40 @@ export const AnnotationLayer: React.FC<AnnotationLayerProps> = ({
                 strokeLinejoin="round"
                 fill="none"
                 className={isSelected ? 'filter drop-shadow-[0_0_2px_var(--color-accent)]' : ''}
+              />
+              <path
+                d={pathD}
+                stroke="transparent"
+                strokeWidth={Math.max(18, (anno.strokeWidth || 3) + 12)}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                fill="none"
+                className="pointer-events-auto cursor-move"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  toggleAnnotationSelection(anno.id, e.shiftKey);
+                }}
+                onPointerDown={(e) => {
+                  if (anno.isLocked) return;
+                  e.stopPropagation();
+                  if (!selectedAnnotationIds.includes(anno.id)) {
+                    toggleAnnotationSelection(anno.id, e.shiftKey);
+                  }
+                  const { x, y } = getNormalizedCoords(e.clientX, e.clientY);
+                  setDraggingAnno({
+                    id: anno.id,
+                    startX: x,
+                    startY: y,
+                    initialAnnos: pageAnnos
+                      .filter((a) => selectedAnnotationIds.includes(a.id) || a.id === anno.id)
+                      .map((a) => ({
+                        id: a.id,
+                        origX: a.x,
+                        origY: a.y,
+                        origPoints: a.points,
+                      })),
+                  });
+                }}
               />
             </svg>
           );
@@ -972,46 +1132,129 @@ export const AnnotationLayer: React.FC<AnnotationLayerProps> = ({
 
         // Lines and Arrows
         if (anno.type === 'line' || anno.type === 'arrow' || anno.type === 'underline' || anno.type === 'strikeout') {
+          const fallbackStart = {
+            x: anno.x,
+            y:
+              anno.type === 'underline'
+                ? anno.y + anno.height
+                : anno.type === 'strikeout'
+                ? anno.y + anno.height / 2
+                : anno.y + anno.height,
+          };
+          const fallbackEnd = {
+            x: anno.x + anno.width,
+            y:
+              anno.type === 'underline'
+                ? anno.y + anno.height
+                : anno.type === 'strikeout'
+                ? anno.y + anno.height / 2
+                : anno.y,
+          };
+          const p0 = anno.points?.[0] || fallbackStart;
+          const p1 = anno.points?.[1] || fallbackEnd;
+
           return (
-            <svg
-              key={anno.id}
-              data-annotation="true"
-              className="absolute inset-0 w-full h-full pointer-events-auto"
-              onClick={(e) => {
-                e.stopPropagation();
-                toggleAnnotationSelection(anno.id, e.shiftKey);
-              }}
-            >
-              <defs>
-                <marker
-                  id={`arrow-${anno.id}`}
-                  viewBox="0 0 10 10"
-                  refX="5"
-                  refY="5"
-                  markerWidth="6"
-                  markerHeight="6"
-                  orient="auto-start-reverse"
-                >
-                  <path d="M 0 0 L 10 5 L 0 10 z" fill={anno.color} />
-                </marker>
-              </defs>
-              <line
-                x1={anno.x * canvasWidth}
-                y1={(anno.y + (anno.type === 'strikeout' ? anno.height / 2 : anno.height)) * canvasHeight}
-                x2={(anno.x + anno.width) * canvasWidth}
-                y2={anno.y * canvasHeight}
-                stroke={anno.color}
-                strokeWidth={anno.strokeWidth || 2}
-                strokeDasharray={anno.lineStyle === 'dashed' ? '6 4' : anno.lineStyle === 'dotted' ? '2 2' : undefined}
-                markerEnd={anno.type === 'arrow' ? `url(#arrow-${anno.id})` : undefined}
-                className={isSelected ? 'filter drop-shadow-[0_0_2px_var(--color-accent)]' : ''}
-              />
-            </svg>
+            <React.Fragment key={anno.id}>
+              <svg
+                data-annotation="true"
+                className="absolute inset-0 w-full h-full pointer-events-none"
+              >
+                <defs>
+                  <marker
+                    id={`arrow-${anno.id}`}
+                    viewBox="0 0 10 10"
+                    refX="6"
+                    refY="5"
+                    markerWidth="6"
+                    markerHeight="6"
+                    orient="auto-start-reverse"
+                  >
+                    <path d="M 0 0 L 10 5 L 0 10 z" fill={anno.color} />
+                  </marker>
+                </defs>
+                <line
+                  x1={p0.x * canvasWidth}
+                  y1={p0.y * canvasHeight}
+                  x2={p1.x * canvasWidth}
+                  y2={p1.y * canvasHeight}
+                  stroke={anno.color}
+                  strokeOpacity={anno.opacity ?? 1}
+                  strokeWidth={anno.strokeWidth || 2}
+                  strokeLinecap="round"
+                  strokeDasharray={anno.lineStyle === 'dashed' ? '6 4' : anno.lineStyle === 'dotted' ? '2 2' : undefined}
+                  markerEnd={anno.type === 'arrow' ? `url(#arrow-${anno.id})` : undefined}
+                  className={isSelected ? 'filter drop-shadow-[0_0_2px_var(--color-accent)]' : ''}
+                />
+                <line
+                  x1={p0.x * canvasWidth}
+                  y1={p0.y * canvasHeight}
+                  x2={p1.x * canvasWidth}
+                  y2={p1.y * canvasHeight}
+                  stroke="transparent"
+                  strokeWidth={Math.max(16, (anno.strokeWidth || 2) + 12)}
+                  className="pointer-events-auto cursor-move"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    toggleAnnotationSelection(anno.id, e.shiftKey);
+                  }}
+                  onPointerDown={(e) => {
+                    if (anno.isLocked) return;
+                    e.stopPropagation();
+                    if (!selectedAnnotationIds.includes(anno.id)) {
+                      toggleAnnotationSelection(anno.id, e.shiftKey);
+                    }
+                    const { x, y } = getNormalizedCoords(e.clientX, e.clientY);
+                    setDraggingAnno({
+                      id: anno.id,
+                      startX: x,
+                      startY: y,
+                      initialAnnos: [
+                        {
+                          id: anno.id,
+                          origX: anno.x,
+                          origY: anno.y,
+                          origPoints: [p0, p1],
+                        },
+                      ],
+                    });
+                  }}
+                />
+              </svg>
+
+              {isSelected && !anno.isLocked && (
+                <>
+                  {(['start', 'end'] as const).map((endKey) => {
+                    const pt = endKey === 'start' ? p0 : p1;
+                    return (
+                      <div
+                        key={endKey}
+                        data-handle="true"
+                        onPointerDown={(e) => {
+                          e.stopPropagation();
+                          setDraggingEndpoint({ id: anno.id, end: endKey });
+                        }}
+                        className="absolute -translate-x-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center cursor-crosshair z-30"
+                        style={{
+                          left: `${pt.x * 100}%`,
+                          top: `${pt.y * 100}%`,
+                        }}
+                        title={`Drag ${endKey} point`}
+                      >
+                        <div className="w-3.5 h-3.5 rounded-full bg-accent border-2 border-white shadow-sm pointer-events-none" />
+                      </div>
+                    );
+                  })}
+                </>
+              )}
+            </React.Fragment>
           );
         }
 
-        // Text box (T)
+        // Text box (T) with inline WYSIWYG editing & resize handles
         if (anno.type === 'text') {
+          const isEditingThis = editingTextId === anno.id;
+          const isSerif = anno.fontFamily === 'serif';
+          const isMono = anno.fontFamily === 'monospace';
           return (
             <div
               key={anno.id}
@@ -1020,8 +1263,14 @@ export const AnnotationLayer: React.FC<AnnotationLayerProps> = ({
                 e.stopPropagation();
                 toggleAnnotationSelection(anno.id, e.shiftKey);
               }}
-              onPointerDown={(e) => {
+              onDoubleClick={(e) => {
+                e.stopPropagation();
                 if (anno.isLocked) return;
+                setInlineTextDraft(anno.text === 'Text' ? '' : anno.text || '');
+                setEditingTextId(anno.id);
+              }}
+              onPointerDown={(e) => {
+                if (anno.isLocked || isEditingThis) return;
                 e.stopPropagation();
                 if (!selectedAnnotationIds.includes(anno.id)) {
                   toggleAnnotationSelection(anno.id, e.shiftKey);
@@ -1037,26 +1286,118 @@ export const AnnotationLayer: React.FC<AnnotationLayerProps> = ({
                 });
               }}
               className={`absolute pointer-events-auto leading-normal cursor-move select-text ${
-                isSelected ? 'ring-2 ring-accent p-1 rounded-sm' : ''
+                isSelected ? 'ring-2 ring-accent p-1 rounded-sm' : 'hover:ring-1 hover:ring-accent p-1 rounded-sm'
               }`}
               style={{
                 left: `${anno.x * 100}%`,
                 top: `${anno.y * 100}%`,
+                minWidth: `${Math.max((anno.width || 0.2) * 100, 12)}%`,
+                width: `${(anno.width || 0.25) * 100}%`,
+                minHeight: `${(anno.height || 0.04) * 100}%`,
                 color: anno.color,
+                backgroundColor:
+                  anno.fillColor && anno.fillColor !== 'transparent'
+                    ? anno.fillColor
+                    : 'transparent',
                 fontSize: `${anno.fontSize || 14}px`,
-                fontFamily: anno.fontFamily || 'sans-serif',
+                fontFamily: isSerif ? 'Georgia, serif' : isMono ? 'monospace' : 'sans-serif',
                 fontWeight: anno.fontWeight || 'normal',
                 fontStyle: anno.fontStyle || 'normal',
+                textDecoration: anno.textDecoration === 'underline' ? 'underline' : 'none',
                 textAlign: anno.textAlign || 'left',
                 opacity: anno.opacity ?? 1,
+                transform: anno.rotation ? `rotate(${anno.rotation}deg)` : undefined,
               }}
+              title="Double-click to edit text"
             >
-              {anno.text}
+              {isEditingThis ? (
+                <textarea
+                  autoFocus
+                  value={inlineTextDraft}
+                  onChange={(e) => setInlineTextDraft(e.target.value)}
+                  onPointerDown={(e) => e.stopPropagation()}
+                  onKeyDown={(e) => {
+                    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                      e.preventDefault();
+                      const committed = inlineTextDraft.trim() || 'Text';
+                      updateAnnotation(anno.id, { text: committed });
+                      setEditingTextId(null);
+                    } else if (e.key === 'Escape') {
+                      e.preventDefault();
+                      setEditingTextId(null);
+                    }
+                  }}
+                  onBlur={() => {
+                    if (performance.now() - editingOpenedAtRef.current < 180) {
+                      return;
+                    }
+                    const trimmed = inlineTextDraft.trim();
+                    if (trimmed) {
+                      updateAnnotation(anno.id, { text: trimmed });
+                    }
+                    setEditingTextId(null);
+                  }}
+                  rows={Math.max(2, (inlineTextDraft || ' ').split('\n').length)}
+                  placeholder="Type text..."
+                  className="w-full h-full bg-white dark:bg-paper-900 outline-none resize-none border border-accent rounded p-0.5 leading-normal"
+                  style={{
+                    fontSize: 'inherit',
+                    fontFamily: 'inherit',
+                    fontWeight: 'inherit',
+                    fontStyle: 'inherit',
+                    textAlign: 'inherit',
+                    color: anno.color,
+                  }}
+                />
+              ) : (
+                <div className="whitespace-pre-wrap break-words">{anno.text}</div>
+              )}
+
+              {isSelected && !anno.isLocked && !isEditingThis && (
+                <>
+                  {(['nw', 'ne', 'se', 'sw'] as const).map((handle) => {
+                    const pos =
+                      handle === 'nw'
+                        ? '-top-3 -left-3'
+                        : handle === 'ne'
+                        ? '-top-3 -right-3'
+                        : handle === 'se'
+                        ? '-bottom-3 -right-3'
+                        : '-bottom-3 -left-3';
+                    const cursor =
+                      handle === 'nw' || handle === 'se' ? 'cursor-nwse-resize' : 'cursor-nesw-resize';
+                    return (
+                      <div
+                        key={handle}
+                        data-handle="true"
+                        onPointerDown={(e) => {
+                          e.stopPropagation();
+                          const { x, y } = getNormalizedCoords(e.clientX, e.clientY);
+                          setResizingAnno({
+                            id: anno.id,
+                            handle,
+                            startX: x,
+                            startY: y,
+                            origX: anno.x,
+                            origY: anno.y,
+                            origW: anno.width || 0.25,
+                            origH: anno.height || 0.05,
+                            aspectRatio: 0,
+                          });
+                        }}
+                        className={`absolute ${pos} h-8 w-8 flex items-center justify-center z-30 ${cursor}`}
+                      >
+                        <div className="w-3 h-3 bg-accent border-2 border-white rounded-full shadow-sm pointer-events-none" />
+                      </div>
+                    );
+                  })}
+                </>
+              )}
             </div>
           );
         }
 
-        // Sticky note (Text annotation)
+        // Sticky note (Text annotation) - draggable
         if (anno.type === 'sticky-note') {
           const isOpen = activeCommentId === anno.id;
           return (
@@ -1072,14 +1413,28 @@ export const AnnotationLayer: React.FC<AnnotationLayerProps> = ({
             >
               <button
                 type="button"
+                onPointerDown={(e) => {
+                  if (anno.isLocked) return;
+                  e.stopPropagation();
+                  noteDragMovedRef.current = false;
+                  const { x, y } = getNormalizedCoords(e.clientX, e.clientY);
+                  setDraggingAnno({
+                    id: anno.id,
+                    startX: x,
+                    startY: y,
+                    initialAnnos: [{ id: anno.id, origX: anno.x, origY: anno.y }],
+                  });
+                }}
                 onClick={() => {
+                  if (noteDragMovedRef.current) return;
+                  toggleAnnotationSelection(anno.id, false);
                   setActiveCommentId(isOpen ? null : anno.id);
                   setCommentDraft(anno.comment || '');
                 }}
-                className={`w-7 h-7 rounded-full bg-amber-400 hover:bg-amber-500 text-amber-950 flex items-center justify-center shadow-md transition-transform active:scale-95 ${
+                className={`w-7 h-7 rounded-full bg-amber-400 hover:bg-amber-500 text-amber-950 flex items-center justify-center shadow-md cursor-move transition-transform active:scale-95 ${
                   isSelected ? 'ring-2 ring-accent' : ''
                 }`}
-                title="Sticky Note (Click to view comment)"
+                title="Sticky Note (Click to view/edit, drag to move)"
               >
                 <MessageSquare className="w-3.5 h-3.5 fill-amber-950" />
               </button>
@@ -1104,7 +1459,17 @@ export const AnnotationLayer: React.FC<AnnotationLayerProps> = ({
                     className="w-full p-1.5 text-xs bg-white/80 dark:bg-black/40 rounded border border-yellow-300 dark:border-yellow-800 outline-none resize-none"
                     placeholder="Type note comment..."
                   />
-                  <div className="flex justify-end gap-1.5">
+                  <div className="flex items-center justify-between gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        deleteAnnotation(anno.id);
+                        setActiveCommentId(null);
+                      }}
+                      className="px-2 py-1 text-red-700 dark:text-red-300 hover:bg-red-100 dark:hover:bg-red-900/40 rounded text-[11px] font-semibold"
+                    >
+                      Delete
+                    </button>
                     <button
                       type="button"
                       onClick={() => {
@@ -1122,11 +1487,13 @@ export const AnnotationLayer: React.FC<AnnotationLayerProps> = ({
           );
         }
 
-        // Stamps: Approved, Draft, Confidential, Final, Custom
+        // Stamps: Approved, Draft, Confidential, Final, Custom (resizable & rotatable)
         if (anno.type === 'stamp') {
+          const rot = anno.rotation ?? -6;
           return (
             <div
               key={anno.id}
+              data-annotation="true"
               onClick={(e) => {
                 e.stopPropagation();
                 toggleAnnotationSelection(anno.id, e.shiftKey);
@@ -1147,18 +1514,62 @@ export const AnnotationLayer: React.FC<AnnotationLayerProps> = ({
                     .map((a) => ({ id: a.id, origX: a.x, origY: a.y })),
                 });
               }}
-              className={`absolute pointer-events-auto cursor-move font-sans font-black uppercase tracking-widest px-3 py-1.5 border-4 rounded-md select-none transform -rotate-6 transition-all ${
+              className={`absolute pointer-events-auto cursor-move font-stamp font-black uppercase tracking-widest border-4 rounded-md select-none flex items-center justify-center text-center transition-shadow ${
                 isSelected ? 'ring-2 ring-accent' : ''
               }`}
               style={{
                 left: `${anno.x * 100}%`,
                 top: `${anno.y * 100}%`,
+                width: `${(anno.width || 0.2) * 100}%`,
+                height: `${(anno.height || 0.06) * 100}%`,
+                fontSize: `${Math.max(10, Math.min(28, (anno.height || 0.06) * canvasHeight * 0.42))}px`,
                 color: anno.color,
                 borderColor: anno.color,
                 opacity: anno.opacity ?? 0.85,
+                transform: `rotate(${rot}deg)`,
               }}
             >
-              {anno.stampText || 'APPROVED'}
+              <span className="truncate px-2">{anno.stampText || 'APPROVED'}</span>
+              {isSelected && !anno.isLocked && (
+                <>
+                  {(['nw', 'ne', 'se', 'sw'] as const).map((handle) => {
+                    const pos =
+                      handle === 'nw'
+                        ? '-top-3 -left-3'
+                        : handle === 'ne'
+                        ? '-top-3 -right-3'
+                        : handle === 'se'
+                        ? '-bottom-3 -right-3'
+                        : '-bottom-3 -left-3';
+                    const cursor =
+                      handle === 'nw' || handle === 'se' ? 'cursor-nwse-resize' : 'cursor-nesw-resize';
+                    return (
+                      <div
+                        key={handle}
+                        data-handle="true"
+                        onPointerDown={(e) => {
+                          e.stopPropagation();
+                          const { x, y } = getNormalizedCoords(e.clientX, e.clientY);
+                          setResizingAnno({
+                            id: anno.id,
+                            handle,
+                            startX: x,
+                            startY: y,
+                            origX: anno.x,
+                            origY: anno.y,
+                            origW: anno.width || 0.2,
+                            origH: anno.height || 0.06,
+                            aspectRatio: (anno.width || 0.2) / (anno.height || 0.06),
+                          });
+                        }}
+                        className={`absolute ${pos} h-8 w-8 flex items-center justify-center z-30 ${cursor}`}
+                      >
+                        <div className="w-3 h-3 bg-accent border-2 border-white rounded-full shadow-sm pointer-events-none" />
+                      </div>
+                    );
+                  })}
+                </>
+              )}
             </div>
           );
         }
@@ -1275,32 +1686,48 @@ export const AnnotationLayer: React.FC<AnnotationLayerProps> = ({
           return (
             <div
               key={anno.id}
+              data-annotation="true"
               onClick={(e) => {
                 e.stopPropagation();
                 toggleAnnotationSelection(anno.id, e.shiftKey);
                 if (onEditTextAnnotation) onEditTextAnnotation(anno);
               }}
-              className={`absolute pointer-events-auto rounded-xs flex items-center z-20 cursor-pointer shadow-xs transition-shadow group ${
-                isSelected ? 'ring-2 ring-blue-500' : 'hover:ring-1 hover:ring-blue-400'
+              className={`absolute pointer-events-auto rounded-xs flex items-center z-20 cursor-pointer transition-shadow group ${
+                isSelected
+                  ? 'ring-2 ring-accent shadow-xs'
+                  : 'hover:ring-1 hover:ring-accent'
               }`}
               style={{
                 left: `${anno.x * 100}%`,
                 top: `${anno.y * 100}%`,
                 transform: `translateX(-${pad}px) translateY(-2px)`,
                 minWidth: `${minW}px`,
+                maxWidth: anno.fitToWidth ? `${minW}px` : undefined,
                 minHeight: `${minH}px`,
                 padding: '2px 8px',
+                justifyContent:
+                  anno.textAlign === 'center'
+                    ? 'center'
+                    : anno.textAlign === 'right'
+                    ? 'flex-end'
+                    : 'flex-start',
                 fontSize: `${anno.fontSize}px`,
                 fontFamily: isSerif ? 'Georgia, serif' : isMono ? 'monospace' : 'sans-serif',
                 fontWeight: anno.fontWeight || 'normal',
                 fontStyle: anno.fontStyle || 'normal',
+                textDecoration: anno.textDecoration === 'underline' ? 'underline' : 'none',
                 color: anno.color,
                 backgroundColor: anno.backgroundColor || '#ffffff',
-                border: '1px solid rgba(59, 130, 246, 0.5)',
+                border: isSelected ? '1px solid var(--color-accent)' : '1px dashed transparent',
               }}
               title="Click to edit text line"
             >
-              <span className="leading-none select-text whitespace-nowrap">{anno.text}</span>
+              <span
+                className="leading-none select-text whitespace-nowrap overflow-hidden"
+                style={{ textOverflow: anno.fitToWidth ? 'ellipsis' : undefined }}
+              >
+                {anno.text}
+              </span>
             </div>
           );
         }
@@ -1308,7 +1735,7 @@ export const AnnotationLayer: React.FC<AnnotationLayerProps> = ({
         return null;
       })}
 
-      {/* In-progress drawing preview */}
+      {/* In-progress drawing / shape rubber-band preview */}
       {isDrawing && currentPoints.length > 1 && (
         <svg
           className="absolute inset-0 w-full h-full pointer-events-none"
@@ -1325,6 +1752,59 @@ export const AnnotationLayer: React.FC<AnnotationLayerProps> = ({
           />
         </svg>
       )}
+      {isDrawing && dragStart && shapeDragEnd && (
+        <svg className="absolute inset-0 w-full h-full pointer-events-none">
+          {(annotationSubTool === 'line' || annotationSubTool === 'arrow') && (
+            <line
+              x1={dragStart.x * canvasWidth}
+              y1={dragStart.y * canvasHeight}
+              x2={shapeDragEnd.x * canvasWidth}
+              y2={shapeDragEnd.y * canvasHeight}
+              stroke={strokeColor}
+              strokeWidth={strokeWidth}
+              strokeOpacity={opacity}
+              strokeDasharray="4 3"
+            />
+          )}
+          {(annotationSubTool === 'underline' || annotationSubTool === 'strikeout') && (
+            <line
+              x1={Math.min(dragStart.x, shapeDragEnd.x) * canvasWidth}
+              y1={dragStart.y * canvasHeight}
+              x2={Math.max(dragStart.x, shapeDragEnd.x) * canvasWidth}
+              y2={dragStart.y * canvasHeight}
+              stroke={strokeColor}
+              strokeWidth={strokeWidth}
+              strokeOpacity={opacity}
+            />
+          )}
+          {annotationSubTool === 'rect' && (
+            <rect
+              x={Math.min(dragStart.x, shapeDragEnd.x) * canvasWidth}
+              y={Math.min(dragStart.y, shapeDragEnd.y) * canvasHeight}
+              width={Math.abs(shapeDragEnd.x - dragStart.x) * canvasWidth}
+              height={Math.abs(shapeDragEnd.y - dragStart.y) * canvasHeight}
+              stroke={strokeColor}
+              strokeWidth={strokeWidth}
+              strokeOpacity={opacity}
+              fill={fillColor !== 'transparent' ? fillColor : 'none'}
+              fillOpacity={0.35}
+            />
+          )}
+          {annotationSubTool === 'circle' && (
+            <ellipse
+              cx={((dragStart.x + shapeDragEnd.x) / 2) * canvasWidth}
+              cy={((dragStart.y + shapeDragEnd.y) / 2) * canvasHeight}
+              rx={(Math.abs(shapeDragEnd.x - dragStart.x) / 2) * canvasWidth}
+              ry={(Math.abs(shapeDragEnd.y - dragStart.y) / 2) * canvasHeight}
+              stroke={strokeColor}
+              strokeWidth={strokeWidth}
+              strokeOpacity={opacity}
+              fill={fillColor !== 'transparent' ? fillColor : 'none'}
+              fillOpacity={0.35}
+            />
+          )}
+        </svg>
+      )}
 
       {/* Floating Contextual Properties Toolbar for Selected Object (Requirement 2.1 - Collision-Aware) */}
       {primarySelectedAnno && (
@@ -1335,7 +1815,9 @@ export const AnnotationLayer: React.FC<AnnotationLayerProps> = ({
           onClick={(e) => e.stopPropagation()}
           className="absolute z-50 flex flex-wrap items-center gap-1.5 max-w-[94%] p-1.5 bg-paper-50 dark:bg-paper-900 border-2 border-paper-900 dark:border-paper-700 rounded-xl shadow-2xl text-xs font-sans select-none animate-float-up"
           style={{
-            left: `${Math.max(0.02, Math.min(0.70, primarySelectedAnno.x)) * 100}%`,
+            ...(primarySelectedAnno.x > 0.4
+              ? { right: '2%' }
+              : { left: `${Math.max(0.02, primarySelectedAnno.x) * 100}%` }),
             top: `${
               primarySelectedAnno.y < 0.12
                 ? (primarySelectedAnno.y + (primarySelectedAnno.height || 0.05) + 0.02) * 100
@@ -1365,6 +1847,114 @@ export const AnnotationLayer: React.FC<AnnotationLayerProps> = ({
               />
             ))}
           </div>
+
+          {/* Text Style Quick Controls */}
+          {(primarySelectedAnno.type === 'text' || primarySelectedAnno.type === 'text-edit') && (
+            <div className="flex items-center gap-1 border-r border-paper-300 dark:border-paper-700 pr-1.5 shrink-0">
+              {primarySelectedAnno.type === 'text' && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setInlineTextDraft(primarySelectedAnno.text || '');
+                    setEditingTextId(primarySelectedAnno.id);
+                  }}
+                  className="p-1 rounded hover:bg-paper-200 dark:hover:bg-paper-800 text-accent"
+                  title="Edit Text"
+                >
+                  <Edit2 className="w-3.5 h-3.5" />
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() =>
+                  updateAnnotation(primarySelectedAnno.id, {
+                    fontSize: Math.max(8, (primarySelectedAnno.fontSize || 14) - 2),
+                  })
+                }
+                className="px-1 h-5 rounded bg-paper-200 dark:bg-paper-800 text-[10px] font-bold"
+                title="Decrease Font Size"
+              >
+                A-
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  updateAnnotation(primarySelectedAnno.id, {
+                    fontSize: Math.min(72, (primarySelectedAnno.fontSize || 14) + 2),
+                  })
+                }
+                className="px-1 h-5 rounded bg-paper-200 dark:bg-paper-800 text-[10px] font-bold"
+                title="Increase Font Size"
+              >
+                A+
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  updateAnnotation(primarySelectedAnno.id, {
+                    fontWeight: primarySelectedAnno.fontWeight === 'bold' ? 'normal' : 'bold',
+                  })
+                }
+                className={`p-1 rounded ${
+                  primarySelectedAnno.fontWeight === 'bold'
+                    ? 'bg-accent text-white'
+                    : 'hover:bg-paper-200 dark:hover:bg-paper-800'
+                }`}
+                title="Toggle Bold"
+              >
+                <Bold className="w-3 h-3" />
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  updateAnnotation(primarySelectedAnno.id, {
+                    fontStyle: primarySelectedAnno.fontStyle === 'italic' ? 'normal' : 'italic',
+                  })
+                }
+                className={`p-1 rounded ${
+                  primarySelectedAnno.fontStyle === 'italic'
+                    ? 'bg-accent text-white'
+                    : 'hover:bg-paper-200 dark:hover:bg-paper-800'
+                }`}
+                title="Toggle Italic"
+              >
+                <Italic className="w-3 h-3" />
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  updateAnnotation(primarySelectedAnno.id, {
+                    textDecoration: primarySelectedAnno.textDecoration === 'underline' ? 'none' : 'underline',
+                  })
+                }
+                className={`p-1 rounded ${
+                  primarySelectedAnno.textDecoration === 'underline'
+                    ? 'bg-accent text-white'
+                    : 'hover:bg-paper-200 dark:hover:bg-paper-800'
+                }`}
+                title="Toggle Underline"
+              >
+                <UnderlineIcon className="w-3 h-3" />
+              </button>
+            </div>
+          )}
+
+          {/* Stamp Rotation Quick Step */}
+          {primarySelectedAnno.type === 'stamp' && (
+            <button
+              type="button"
+              onClick={() =>
+                updateAnnotation(primarySelectedAnno.id, {
+                  rotation: ((primarySelectedAnno.rotation ?? -6) + 15) % 360,
+                })
+              }
+              className="px-1.5 h-5 rounded bg-paper-200 dark:bg-paper-800 text-[10px] font-bold flex items-center gap-0.5"
+              title="Rotate Stamp +15°"
+            >
+              <RotateCw className="w-3 h-3" />
+              <span>15&deg;</span>
+            </button>
+          )}
 
           {/* Stroke Width Selector */}
           <div className="flex items-center gap-1 border-r border-paper-300 dark:border-paper-700 pr-1.5 shrink-0">

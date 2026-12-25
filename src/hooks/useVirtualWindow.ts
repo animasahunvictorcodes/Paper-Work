@@ -114,9 +114,13 @@ export function useVirtualWindow({
       }
     };
 
+    let prevWidth = el.clientWidth;
     const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => {
       updateViewport();
-      resetMeasurements();
+      if (el && Math.abs(el.clientWidth - prevWidth) > 2) {
+        prevWidth = el.clientWidth;
+        resetMeasurements();
+      }
     }) : null;
     if (ro) ro.observe(el);
 

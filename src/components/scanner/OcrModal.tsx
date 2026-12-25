@@ -126,14 +126,19 @@ export const OcrModal: React.FC<OcrModalProps> = ({ isOpen, onClose }) => {
   };
 
   const handleMakeSearchable = async () => {
-    if (!ocrResults) return;
-    const firstPage = pages[0];
-    const sourceBytes = firstPage ? sourceDocs[firstPage.sourceDocId] : null;
-    if (!sourceBytes) return;
+    if (!ocrResults || pages.length === 0) return;
 
     setIsGeneratingSearchable(true);
     try {
-      const res = await searchablePdfService.makeSearchable(sourceBytes, {
+      const { PdfExporter } = await import('../../services/pdfExporter');
+      const arrangedBytes = await PdfExporter.exportPdf({
+        pages,
+        sourceDocs,
+        annotations: {},
+        redactions: {},
+      });
+
+      const res = await searchablePdfService.makeSearchable(arrangedBytes, {
         ocrResults,
       });
 

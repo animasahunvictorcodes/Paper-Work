@@ -1,9 +1,59 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link, useParams, Navigate, useNavigate } from 'react-router-dom';
 import { getToolBySlug, toolsData, ToolItem } from '../data/tools';
 import { StampBadge } from '../components/brand/StampBadge';
 import { useEditorStore } from '../store/editorStore';
 import { ToolMiniDemo } from '../components/brand/ToolMiniDemo';
+
+const MergeQuickFlow = React.lazy(() =>
+  import('../components/tools/MergeQuickFlow').then((m) => ({ default: m.MergeQuickFlow }))
+);
+const SplitQuickFlow = React.lazy(() =>
+  import('../components/tools/SplitQuickFlow').then((m) => ({ default: m.SplitQuickFlow }))
+);
+const OrganizeQuickFlow = React.lazy(() =>
+  import('../components/tools/OrganizeQuickFlows').then((m) => ({ default: m.OrganizeQuickFlow }))
+);
+const CompressQuickFlow = React.lazy(() =>
+  import('../components/tools/CompressQuickFlow').then((m) => ({ default: m.CompressQuickFlow }))
+);
+const ImagesToPdfQuickFlow = React.lazy(() =>
+  import('../components/tools/ImagesToPdfQuickFlow').then((m) => ({ default: m.ImagesToPdfQuickFlow }))
+);
+const TextToPdfQuickFlow = React.lazy(() =>
+  import('../components/tools/TextToPdfQuickFlow').then((m) => ({ default: m.TextToPdfQuickFlow }))
+);
+const PdfToImageQuickFlow = React.lazy(() =>
+  import('../components/tools/PdfToImageQuickFlow').then((m) => ({ default: m.PdfToImageQuickFlow }))
+);
+const PdfToTextQuickFlow = React.lazy(() =>
+  import('../components/tools/PdfToTextQuickFlow').then((m) => ({ default: m.PdfToTextQuickFlow }))
+);
+const WatermarkQuickFlow = React.lazy(() =>
+  import('../components/tools/WatermarkQuickFlow').then((m) => ({ default: m.WatermarkQuickFlow }))
+);
+const SecurityQuickFlow = React.lazy(() =>
+  import('../components/tools/SecurityQuickFlows').then((m) => ({ default: m.SecurityQuickFlow }))
+);
+
+const QUICK_FLOW_SLUGS = new Set([
+  'merge-pdf',
+  'split-pdf',
+  'delete-pdf-pages',
+  'extract-pdf-pages',
+  'rotate-pdf',
+  'crop-pdf',
+  'add-page-numbers',
+  'flatten-pdf',
+  'compress-pdf',
+  'image-to-pdf',
+  'txt-to-pdf',
+  'pdf-to-image',
+  'pdf-to-text',
+  'watermark-pdf',
+  'protect-pdf',
+  'unlock-pdf',
+]);
 import { clipCopy } from '../copy';
 import { updateClipSituation } from '../clip/situationStore';
 import {
@@ -80,6 +130,11 @@ export const ToolPage: React.FC<ToolPageProps> = ({ tool: propTool }) => {
   const [isDragOver, setIsDragOver] = useState(false);
   const [isReading, setIsReading] = useState(false);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null);
+  const [isHydrated, setIsHydrated] = useState(false);
+
+  useEffect(() => {
+    setIsHydrated(true);
+  }, []);
 
   if (!tool) {
     return <Navigate to="/404" replace />;
@@ -219,68 +274,97 @@ export const ToolPage: React.FC<ToolPageProps> = ({ tool: propTool }) => {
           {/* 3-Second Looping Mini Demo with Clip holding tool prop */}
           <ToolMiniDemo slug={tool.slug} toolName={tool.name} />
 
-          {/* Primary Tool Dropzone: Always accessible and prominent */}
-          <div
-            onDragOver={(e) => {
-              e.preventDefault();
-              setIsDragOver(true);
-            }}
-            onDragLeave={() => setIsDragOver(false)}
-            onDrop={(e) => {
-              e.preventDefault();
-              setIsDragOver(false);
-              if (e.dataTransfer.files) handleFileDrop(e.dataTransfer.files);
-            }}
-            onClick={() => fileInputRef.current?.click()}
-            className={`p-8 sm:p-12 rounded-xl border-2 border-dashed transition-all cursor-pointer flex flex-col items-center justify-center text-center ${
-              isDragOver
-                ? 'border-accent bg-accent/5 dark:bg-accent/10 scale-[1.01]'
-                : 'border-paper-400 dark:border-paper-700 hover:border-paper-900 dark:hover:border-paper-400 bg-paper-100/50 dark:bg-paper-900/50'
-            }`}
-          >
-            <div className="w-12 h-12 rounded bg-paper-200 dark:bg-paper-800 flex items-center justify-center mb-3">
-              <Upload className="w-6 h-6 text-accent" />
-            </div>
-            <h3 className="text-base sm:text-lg font-black text-paper-900 dark:text-paper-100 mb-1">
-              {isReading
-                ? tool.slug === 'image-to-pdf'
-                  ? 'Converting images to PDF...'
-                  : 'Reading PDF...'
-                : tool.slug === 'image-to-pdf'
-                ? 'Drop images to convert to PDF (PNG, JPG, WebP), or browse'
-                : `Drop a PDF to ${tool.name.toLowerCase()} here, or browse`}
-            </h3>
-            <p className="text-xs text-paper-500 max-w-sm mb-4">
-              {tool.slug === 'image-to-pdf'
-                ? 'Creates a multi-page PDF directly on your device. Zero server uploads.'
-                : 'Runs 100% inside your browser. Your document is never uploaded to any server.'}
-            </p>
-            <span className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-bold text-white bg-accent hover:bg-accent-hover rounded shadow-flat-sm active:translate-x-0.5 active:translate-y-0.5 transition-all">
-              <span>{tool.slug === 'image-to-pdf' ? 'Select Images' : 'Select PDF File'}</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </span>
-          </div>
+          {/* Primary Tool Dropzone: Lazy inline quick-flow for migrated tools, drop-to-editor otherwise */}
+          {isHydrated && QUICK_FLOW_SLUGS.has(tool.slug) ? (
+            <React.Suspense
+              fallback={
+                <div className="p-8 rounded-xl border-2 border-dashed border-paper-300 dark:border-paper-700 text-center text-xs text-paper-500">
+                  Loading local tool...
+                </div>
+              }
+            >
+              {tool.slug === 'merge-pdf' && <MergeQuickFlow />}
+              {tool.slug === 'split-pdf' && <SplitQuickFlow />}
+              {tool.slug === 'delete-pdf-pages' && <OrganizeQuickFlow kind="delete" />}
+              {tool.slug === 'extract-pdf-pages' && <OrganizeQuickFlow kind="extract" />}
+              {tool.slug === 'rotate-pdf' && <OrganizeQuickFlow kind="rotate" />}
+              {tool.slug === 'crop-pdf' && <OrganizeQuickFlow kind="crop" />}
+              {tool.slug === 'add-page-numbers' && <OrganizeQuickFlow kind="page-numbers" />}
+              {tool.slug === 'flatten-pdf' && <OrganizeQuickFlow kind="flatten" />}
+              {tool.slug === 'compress-pdf' && <CompressQuickFlow />}
+              {tool.slug === 'image-to-pdf' && <ImagesToPdfQuickFlow />}
+              {tool.slug === 'txt-to-pdf' && <TextToPdfQuickFlow />}
+              {tool.slug === 'pdf-to-image' && <PdfToImageQuickFlow />}
+              {tool.slug === 'pdf-to-text' && <PdfToTextQuickFlow />}
+              {tool.slug === 'watermark-pdf' && <WatermarkQuickFlow />}
+              {tool.slug === 'protect-pdf' && <SecurityQuickFlow mode="protect" />}
+              {tool.slug === 'unlock-pdf' && <SecurityQuickFlow mode="unlock" />}
+            </React.Suspense>
+          ) : (
+            <>
+              <div
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  setIsDragOver(true);
+                }}
+                onDragLeave={() => setIsDragOver(false)}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  setIsDragOver(false);
+                  if (e.dataTransfer.files) handleFileDrop(e.dataTransfer.files);
+                }}
+                onClick={() => fileInputRef.current?.click()}
+                className={`p-8 sm:p-12 rounded-xl border-2 border-dashed transition-all cursor-pointer flex flex-col items-center justify-center text-center ${
+                  isDragOver
+                    ? 'border-accent bg-accent/5 dark:bg-accent/10 scale-[1.01]'
+                    : 'border-paper-400 dark:border-paper-700 hover:border-paper-900 dark:hover:border-paper-400 bg-paper-100/50 dark:bg-paper-900/50'
+                }`}
+              >
+                <div className="w-12 h-12 rounded bg-paper-200 dark:bg-paper-800 flex items-center justify-center mb-3">
+                  <Upload className="w-6 h-6 text-accent" />
+                </div>
+                <h3 className="text-base sm:text-lg font-black text-paper-900 dark:text-paper-100 mb-1">
+                  {isReading
+                    ? tool.slug === 'image-to-pdf'
+                      ? 'Converting images to PDF...'
+                      : 'Reading PDF...'
+                    : tool.slug === 'image-to-pdf'
+                    ? 'Drop images to convert to PDF (PNG, JPG, WebP), or browse'
+                    : `Drop a PDF to ${tool.name.toLowerCase()} here, or browse`}
+                </h3>
+                <p className="text-xs text-paper-500 max-w-sm mb-4">
+                  {tool.slug === 'image-to-pdf'
+                    ? 'Creates a multi-page PDF directly on your device. Zero server uploads.'
+                    : 'Runs 100% inside your browser. Your document is never uploaded to any server.'}
+                </p>
+                <span className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-bold text-white bg-accent hover:bg-accent-hover rounded shadow-flat-sm active:translate-x-0.5 active:translate-y-0.5 transition-all">
+                  <span>{tool.slug === 'image-to-pdf' ? 'Select Images' : 'Select PDF File'}</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </span>
+              </div>
 
-          {/* Hidden file input */}
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept={
-              tool.slug === 'image-to-pdf'
-                ? 'image/png,image/jpeg,image/webp,image/avif,image/bmp,application/pdf'
-                : 'application/pdf,image/jpeg,image/png,image/webp'
-            }
-            multiple={tool.slug === 'image-to-pdf' || tool.slug === 'merge-pdf'}
-            className="hidden"
-            onChange={(e) => {
-              if (e.target.files) handleFileDrop(e.target.files);
-            }}
-          />
+              {/* Hidden file input */}
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept={
+                  tool.slug === 'image-to-pdf'
+                    ? 'image/png,image/jpeg,image/webp,image/avif,image/bmp,application/pdf'
+                    : 'application/pdf,image/jpeg,image/png,image/webp'
+                }
+                multiple={tool.slug === 'image-to-pdf' || tool.slug === 'merge-pdf'}
+                className="hidden"
+                onChange={(e) => {
+                  if (e.target.files) handleFileDrop(e.target.files);
+                }}
+              />
 
-          <div className="text-xs font-sans text-paper-500 flex items-center gap-2 pt-1">
-            <ShieldCheck className="w-4 h-4 text-accent" />
-            <span>Files stay in your browser. No server uploads.</span>
-          </div>
+              <div className="text-xs font-sans text-paper-500 flex items-center gap-2 pt-1">
+                <ShieldCheck className="w-4 h-4 text-accent" />
+                <span>Files stay in your browser. No server uploads.</span>
+              </div>
+            </>
+          )}
         </div>
       </section>
 

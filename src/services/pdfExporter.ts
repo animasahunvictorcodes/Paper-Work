@@ -245,23 +245,28 @@ export class PdfExporter {
           const currentRot = page.getRotation().angle;
           page.setRotation(degrees((currentRot + pageItem.rotation) % 360));
         }
-
-        // CropBox
-        if (pageItem.crop) {
-          const { width, height } = page.getSize();
-          page.setCropBox(
-            pageItem.crop.x * width,
-            pageItem.crop.y * height,
-            pageItem.crop.width * width,
-            pageItem.crop.height * height
-          );
-        }
       }
 
-      // Apply vector annotations, signatures, and text edits
+      // Apply vector annotations, signatures, and text edits BEFORE cropping
+      // so coordinates stay aligned with the canvas page frame.
       const pageAnnos = (annotations[i] || []).filter((a) => a.type !== 'redact');
       if (pageAnnos.length > 0) {
         await this.applyAnnotations(targetDoc, page, pageAnnos, fontManager, flattenAnnotations);
+      }
+
+      // Apply CropBox AFTER annotations using visual-rotation-aware coordinate mapping
+      if (pageItem.crop) {
+        const curCrop = page.getCropBox() || { x: 0, y: 0, width: page.getWidth(), height: page.getHeight() };
+        const curMedia = page.getMediaBox() || { x: 0, y: 0, width: page.getWidth(), height: page.getHeight() };
+        const cropGeom: PageGeometry = {
+          width: curCrop.width || page.getWidth(),
+          height: curCrop.height || page.getHeight(),
+          originX: curCrop.x || curMedia.x || 0,
+          originY: curCrop.y || curMedia.y || 0,
+          rotation: page.getRotation().angle || 0,
+        };
+        const pdfCrop = CoordinateService.screenToPdfRect(pageItem.crop, cropGeom);
+        page.setCropBox(pdfCrop.x, pdfCrop.y, pdfCrop.width, pdfCrop.height);
       }
 
       // Apply watermark
@@ -631,17 +636,70 @@ export class PdfExporter {
       rotation,
     };
 
-    // Helper to build Form XObject appearance stream
-    const createAppearance = (width: number, height: number, ops: string) => {
+    // Helper to build Form XObject appearance stream (with optional Font Resources)
+    const createAppearance = (width: number, height: number, ops: string, fontRef?: any) => {
       const w = Math.max(1, Math.round(width));
       const h = Math.max(1, Math.round(height));
-      const stream = pdfDoc.context.stream(ops, {
+      const dict: Record<string, any> = {
         Type: PDFName.of('XObject'),
         Subtype: PDFName.of('Form'),
         BBox: [0, 0, w, h],
-      });
+      };
+      if (fontRef) {
+        dict.Resources = pdfDoc.context.obj({
+          Font: pdfDoc.context.obj({ F1: fontRef }),
+        });
+      }
+      const stream = pdfDoc.context.stream(ops, dict);
       const apRef = pdfDoc.context.register(stream);
       return pdfDoc.context.obj({ N: apRef });
+    };
+
+    const escapePdfText = (input: string): string => {
+      return input
+        .replace(/[^\x20-\x7E]/g, ' ')
+        .replace(/\\/g, '\\\\')
+        .replace(/\(/g, '\\(')
+        .replace(/\)/g, '\\)');
+    };
+
+    const wrapTextLines = (raw: string, font: any, size: number, maxW: number): string[] => {
+      const paragraphs = (raw || '').split(/\r?\n/);
+      const lines: string[] = [];
+      for (const para of paragraphs) {
+        const words = para.split(/\s+/);
+        let cur = '';
+        for (const word of words) {
+          if (!cur) {
+            cur = word;
+          } else {
+            const candidate = `${cur} ${word}`;
+            if (font.widthOfTextAtSize(candidate, size) <= Math.max(size * 2, maxW)) {
+              cur = candidate;
+            } else {
+              lines.push(cur);
+              cur = word;
+            }
+          }
+        }
+        lines.push(cur);
+      }
+      return lines.length > 0 ? lines : [''];
+    };
+
+    const getDashStreamOp = (style?: 'solid' | 'dashed' | 'dotted') => {
+      if (style === 'dashed') return '[6 4] 0 d ';
+      if (style === 'dotted') return '[2 2] 0 d ';
+      return '';
+    };
+
+    const hasSolidFill = (fill?: string) =>
+      Boolean(fill && fill !== 'transparent' && fill !== 'none');
+
+    const getDashArray = (style?: 'solid' | 'dashed' | 'dotted') => {
+      if (style === 'dashed') return [6, 4];
+      if (style === 'dotted') return [2, 2];
+      return undefined;
     };
 
     for (const a of annos) {
@@ -696,21 +754,46 @@ export class PdfExporter {
         });
 
         if (textStr) {
+          let effectiveSize = fontSz;
+          const maxLineW = Math.max(16, (a.pdfWidth || maskWidth - extraPad * 2));
+          if (a.fitToWidth) {
+            const measured = font.widthOfTextAtSize(textStr, fontSz);
+            if (measured > maxLineW && measured > 0) {
+              effectiveSize = Math.max(6, fontSz * (maxLineW / measured));
+            }
+          }
+
           let targetX = maskX + extraPad;
-          let targetY = maskY + extraPad + fontSz * 0.2;
+          let targetY = maskY + extraPad + effectiveSize * 0.2;
           if (a.pdfX !== undefined && a.pdfY !== undefined && rotation === 0) {
             targetX = a.pdfX;
             targetY = a.pdfY;
           }
 
+          const drawnWidth = font.widthOfTextAtSize(textStr, effectiveSize);
+          if (a.textAlign === 'center') {
+            targetX = maskX + Math.max(extraPad, (maskWidth - drawnWidth) / 2);
+          } else if (a.textAlign === 'right') {
+            targetX = maskX + Math.max(extraPad, maskWidth - extraPad - drawnWidth);
+          }
+
           page.drawText(textStr, {
             x: targetX,
             y: targetY,
-            size: fontSz,
+            size: effectiveSize,
             font,
             color: rgbColor,
             rotate: degrees(rotation),
           });
+
+          if (a.textDecoration === 'underline') {
+            page.drawLine({
+              start: { x: targetX, y: targetY - Math.max(1, effectiveSize * 0.12) },
+              end: { x: targetX + drawnWidth, y: targetY - Math.max(1, effectiveSize * 0.12) },
+              color: rgbColor,
+              thickness: Math.max(0.75, effectiveSize * 0.06),
+            });
+          }
         }
       } else if (a.type === 'signature' || a.type === 'image') {
         if (a.imageDataUrl) {
@@ -725,19 +808,40 @@ export class PdfExporter {
               { x: a.x, y: a.y, width: a.width, height: a.height },
               geom
             );
-            page.drawImage(img, {
-              x: pdfRect.x,
-              y: pdfRect.y,
-              width: pdfRect.width,
-              height: pdfRect.height,
-              opacity: a.opacity ?? 1,
-            });
+            const rotDeg = -(a.rotation || 0);
+            if (rotDeg !== 0) {
+              const rad = (rotDeg * Math.PI) / 180;
+              const cx = pdfRect.x + pdfRect.width / 2;
+              const cy = pdfRect.y + pdfRect.height / 2;
+              const drawX = cx - (pdfRect.width / 2) * Math.cos(rad) + (pdfRect.height / 2) * Math.sin(rad);
+              const drawY = cy - (pdfRect.width / 2) * Math.sin(rad) - (pdfRect.height / 2) * Math.cos(rad);
+              page.drawImage(img, {
+                x: drawX,
+                y: drawY,
+                width: pdfRect.width,
+                height: pdfRect.height,
+                opacity: a.opacity ?? 1,
+                rotate: degrees(rotDeg),
+              });
+            } else {
+              page.drawImage(img, {
+                x: pdfRect.x,
+                y: pdfRect.y,
+                width: pdfRect.width,
+                height: pdfRect.height,
+                opacity: a.opacity ?? 1,
+              });
+            }
           } catch (err) {
             console.warn('Could not embed signature/image:', err);
           }
         }
       } else if (flattenAnnotations) {
         // FLATTENED EXPORT: Bake vector annotations directly into page content
+        const fillRgb = hasSolidFill(a.fillColor) ? this.hexToRgb(a.fillColor!) : undefined;
+        const dashArr = getDashArray(a.lineStyle);
+        const alpha = a.opacity ?? 1;
+
         if (a.type === 'rect') {
           const pdfRect = CoordinateService.screenToPdfRect(
             { x: a.x, y: a.y, width: a.width, height: a.height },
@@ -748,8 +852,12 @@ export class PdfExporter {
             y: pdfRect.y,
             width: pdfRect.width,
             height: pdfRect.height,
+            color: fillRgb,
+            opacity: fillRgb ? alpha : undefined,
             borderColor: rgbColor,
             borderWidth: a.strokeWidth || 2,
+            borderOpacity: alpha,
+            borderDashArray: dashArr,
           });
         } else if (a.type === 'circle') {
           const pdfRect = CoordinateService.screenToPdfRect(
@@ -761,22 +869,29 @@ export class PdfExporter {
             y: pdfRect.y + pdfRect.height / 2,
             xScale: pdfRect.width / 2,
             yScale: pdfRect.height / 2,
+            color: fillRgb,
+            opacity: fillRgb ? alpha : undefined,
             borderColor: rgbColor,
             borderWidth: a.strokeWidth || 2,
+            borderOpacity: alpha,
+            borderDashArray: dashArr,
           });
         } else if (a.type === 'line' || a.type === 'arrow') {
-          const startPt = CoordinateService.screenToPdfPoint({ u: a.x, v: a.y + a.height }, geom);
-          const endPt = CoordinateService.screenToPdfPoint({ u: a.x + a.width, v: a.y }, geom);
+          const p0Norm = a.points?.[0] || { x: a.x, y: a.y + a.height };
+          const p1Norm = a.points?.[1] || { x: a.x + a.width, y: a.y };
+          const startPt = CoordinateService.screenToPdfPoint({ u: p0Norm.x, v: p0Norm.y }, geom);
+          const endPt = CoordinateService.screenToPdfPoint({ u: p1Norm.x, v: p1Norm.y }, geom);
           page.drawLine({
             start: startPt,
             end: endPt,
             color: rgbColor,
             thickness: a.strokeWidth || 2,
-            opacity: a.opacity ?? 1,
+            opacity: alpha,
+            dashArray: dashArr,
           });
           if (a.type === 'arrow' || a.arrowHeadEnd === 'arrow') {
             const angle = Math.atan2(endPt.y - startPt.y, endPt.x - startPt.x);
-            const headLen = 10;
+            const headLen = Math.max(8, (a.strokeWidth || 2) * 3.5);
             page.drawLine({
               start: endPt,
               end: {
@@ -785,6 +900,7 @@ export class PdfExporter {
               },
               color: rgbColor,
               thickness: a.strokeWidth || 2,
+              opacity: alpha,
             });
             page.drawLine({
               start: endPt,
@@ -794,44 +910,130 @@ export class PdfExporter {
               },
               color: rgbColor,
               thickness: a.strokeWidth || 2,
+              opacity: alpha,
             });
           }
         } else if (a.type === 'text') {
           if (a.text) {
-            const font = await fontManager.getFont(a.fontFamily || 'sans-serif');
+            const font = await fontManager.getFont(
+              a.fontFamily || 'sans-serif',
+              a.fontWeight || 'normal',
+              a.fontStyle || 'normal'
+            );
             const pdfRect = CoordinateService.screenToPdfRect(
-              { x: a.x, y: a.y, width: a.width, height: a.height },
+              { x: a.x, y: a.y, width: a.width || 0.25, height: a.height || 0.05 },
               geom
             );
-            page.drawText(a.text, {
-              x: pdfRect.x,
-              y: pdfRect.y,
-              size: a.fontSize || 14,
-              font,
-              color: rgbColor,
-              opacity: a.opacity ?? 1,
-              rotate: degrees(rotation),
-            });
+            if (fillRgb) {
+              page.drawRectangle({
+                x: pdfRect.x,
+                y: pdfRect.y,
+                width: pdfRect.width,
+                height: pdfRect.height,
+                color: fillRgb,
+                opacity: alpha,
+              });
+            }
+            const fz = a.fontSize || 14;
+            const lines = wrapTextLines(a.text, font, fz, pdfRect.width - 8);
+            const lineHeight = fz * 1.3;
+            let cursorY = pdfRect.y + Math.max(fz, pdfRect.height - fz - 2);
+            for (const line of lines) {
+              const lw = font.widthOfTextAtSize(line, fz);
+              let drawX = pdfRect.x + 4;
+              if (a.textAlign === 'center') drawX = pdfRect.x + Math.max(4, (pdfRect.width - lw) / 2);
+              else if (a.textAlign === 'right') drawX = pdfRect.x + Math.max(4, pdfRect.width - lw - 4);
+              page.drawText(line, {
+                x: drawX,
+                y: cursorY,
+                size: fz,
+                font,
+                color: rgbColor,
+                opacity: alpha,
+                rotate: degrees(rotation),
+              });
+              if (a.textDecoration === 'underline' && lw > 0) {
+                page.drawLine({
+                  start: { x: drawX, y: cursorY - 2 },
+                  end: { x: drawX + lw, y: cursorY - 2 },
+                  color: rgbColor,
+                  thickness: Math.max(0.8, fz * 0.06),
+                  opacity: alpha,
+                });
+              }
+              cursorY -= lineHeight;
+            }
           }
+        } else if (a.type === 'stamp') {
+          const font = await fontManager.getFont('sans-serif', 'bold', 'normal');
+          const pdfRect = CoordinateService.screenToPdfRect(
+            { x: a.x, y: a.y, width: a.width || 0.2, height: a.height || 0.06 },
+            geom
+          );
+          const label = (a.stampText || 'APPROVED').toUpperCase();
+          const stSize = Math.max(10, Math.min(26, pdfRect.height * 0.45));
+          const tw = font.widthOfTextAtSize(label, stSize);
+          page.drawRectangle({
+            x: pdfRect.x,
+            y: pdfRect.y,
+            width: pdfRect.width,
+            height: pdfRect.height,
+            borderColor: rgbColor,
+            borderWidth: 2.5,
+            borderOpacity: alpha,
+          });
+          page.drawText(label, {
+            x: pdfRect.x + Math.max(4, (pdfRect.width - tw) / 2),
+            y: pdfRect.y + Math.max(4, (pdfRect.height - stSize) / 2 + 2),
+            size: stSize,
+            font,
+            color: rgbColor,
+            opacity: alpha,
+          });
+        } else if (a.type === 'sticky-note') {
+          const pt = CoordinateService.screenToPdfPoint({ u: a.x, v: a.y }, geom);
+          page.drawRectangle({
+            x: pt.x,
+            y: pt.y - 18,
+            width: 18,
+            height: 18,
+            color: rgb(0.96, 0.78, 0.14),
+            borderColor: rgb(0.65, 0.45, 0.05),
+            borderWidth: 1,
+          });
         } else if (a.type === 'draw' || a.type === 'highlight' || a.type === 'underline' || a.type === 'strikeout') {
-          if (a.points && a.points.length > 1) {
-            const isHighlight = a.type === 'highlight';
-            const pdfPts = CoordinateService.screenPointsToPdf(a.points, geom);
+          const isHighlight = a.type === 'highlight';
+          const fallbackPts =
+            a.type === 'underline'
+              ? [
+                  { x: a.x, y: a.y + a.height },
+                  { x: a.x + a.width, y: a.y + a.height },
+                ]
+              : a.type === 'strikeout'
+              ? [
+                  { x: a.x, y: a.y + a.height / 2 },
+                  { x: a.x + a.width, y: a.y + a.height / 2 },
+                ]
+              : [];
+          const rawPts = a.points && a.points.length > 1 ? a.points : fallbackPts;
+          if (rawPts.length > 1) {
+            const pdfPts = CoordinateService.screenPointsToPdf(rawPts, geom);
             for (let p = 0; p < pdfPts.length - 1; p++) {
               page.drawLine({
                 start: pdfPts[p],
                 end: pdfPts[p + 1],
                 color: rgbColor,
                 thickness: isHighlight ? 12 : a.strokeWidth || 3,
-                opacity: isHighlight ? 0.35 : a.opacity ?? 1,
+                opacity: isHighlight ? 0.35 : alpha,
+                dashArray: dashArr,
               });
             }
           }
         }
       } else {
-        // STANDARD PDF ANNOTATIONS (Requirement P3.3): Write real annotations with appearance streams into /Annots
+        // STANDARD PDF ANNOTATIONS (Requirement P3.3): Write real annotations with rich /AP Form XObject appearance streams
         const pdfRect = CoordinateService.screenToPdfRect(
-          { x: a.x, y: a.y, width: a.width, height: a.height },
+          { x: a.x, y: a.y, width: a.width || 0.15, height: a.height || 0.05 },
           geom
         );
         const minX = Math.round(pdfRect.x);
@@ -840,41 +1042,102 @@ export class PdfExporter {
         const maxY = Math.round(pdfRect.y + pdfRect.height);
         const w = Math.max(1, maxX - minX);
         const h = Math.max(1, maxY - minY);
+        const dashOp = getDashStreamOp(a.lineStyle);
+        const hasFill = hasSolidFill(a.fillColor);
+        const fillRgb = hasFill ? this.hexToRgb(a.fillColor!) : null;
+        const fillHeader = fillRgb
+          ? `${fillRgb.red.toFixed(3)} ${fillRgb.green.toFixed(3)} ${fillRgb.blue.toFixed(3)} rg `
+          : '';
+        const paintOp = hasFill ? 'B' : 'S';
 
         if (a.type === 'rect') {
           const sw = a.strokeWidth || 2;
-          const apOps = `${r} ${g} ${b} RG ${sw} w ${sw / 2} ${sw / 2} ${w - sw} ${h - sw} re S`;
-          const annotDict = pdfDoc.context.obj({
+          const apOps = `q ${dashOp}${fillHeader}${r} ${g} ${b} RG ${sw} w ${sw / 2} ${sw / 2} ${Math.max(1, w - sw)} ${Math.max(1, h - sw)} re ${paintOp} Q`;
+          const bsObj: Record<string, any> = { W: sw };
+          if (a.lineStyle === 'dashed') {
+            bsObj.S = PDFName.of('D');
+            bsObj.D = [6, 4];
+          } else if (a.lineStyle === 'dotted') {
+            bsObj.S = PDFName.of('D');
+            bsObj.D = [2, 2];
+          }
+          const annotObj: Record<string, any> = {
             Type: PDFName.of('Annot'),
             Subtype: PDFName.of('Square'),
             Rect: [minX, minY, maxX, maxY],
             C: [rgbColor.red, rgbColor.green, rgbColor.blue],
-            BS: pdfDoc.context.obj({ W: sw }),
+            BS: pdfDoc.context.obj(bsObj),
+            CA: a.opacity ?? 1,
             F: 4,
             AP: createAppearance(w, h, apOps),
-          });
-          page.node.addAnnot(pdfDoc.context.register(annotDict));
+          };
+          if (fillRgb) {
+            annotObj.IC = [fillRgb.red, fillRgb.green, fillRgb.blue];
+          }
+          page.node.addAnnot(pdfDoc.context.register(pdfDoc.context.obj(annotObj)));
         } else if (a.type === 'circle') {
           const sw = a.strokeWidth || 2;
-          const apOps = `${r} ${g} ${b} RG ${sw} w ${w / 2} 0 m ${w} ${h / 2} l ${w / 2} ${h} l 0 ${h / 2} l s`;
-          const annotDict = pdfDoc.context.obj({
+          // True 4-segment cubic Bezier ellipse inside [sw/2, w - sw/2] x [sw/2, h - sw/2]
+          const rx = Math.max(0.5, (w - sw) / 2);
+          const ry = Math.max(0.5, (h - sw) / 2);
+          const cx = w / 2;
+          const cy = h / 2;
+          const k = 0.55228475;
+          const ox = rx * k;
+          const oy = ry * k;
+          const bezierOps = [
+            `${(cx + rx).toFixed(2)} ${cy.toFixed(2)} m`,
+            `${(cx + rx).toFixed(2)} ${(cy + oy).toFixed(2)} ${(cx + ox).toFixed(2)} ${(cy + ry).toFixed(2)} ${cx.toFixed(2)} ${(cy + ry).toFixed(2)} c`,
+            `${(cx - ox).toFixed(2)} ${(cy + ry).toFixed(2)} ${(cx - rx).toFixed(2)} ${(cy + oy).toFixed(2)} ${(cx - rx).toFixed(2)} ${cy.toFixed(2)} c`,
+            `${(cx - rx).toFixed(2)} ${(cy - oy).toFixed(2)} ${(cx - ox).toFixed(2)} ${(cy - ry).toFixed(2)} ${cx.toFixed(2)} ${(cy - ry).toFixed(2)} c`,
+            `${(cx + ox).toFixed(2)} ${(cy - ry).toFixed(2)} ${(cx + rx).toFixed(2)} ${(cy - oy).toFixed(2)} ${(cx + rx).toFixed(2)} ${cy.toFixed(2)} c h`,
+          ].join(' ');
+          const apOps = `q ${dashOp}${fillHeader}${r} ${g} ${b} RG ${sw} w ${bezierOps} ${paintOp} Q`;
+          const annotObj: Record<string, any> = {
             Type: PDFName.of('Annot'),
             Subtype: PDFName.of('Circle'),
             Rect: [minX, minY, maxX, maxY],
             C: [rgbColor.red, rgbColor.green, rgbColor.blue],
             BS: pdfDoc.context.obj({ W: sw }),
+            CA: a.opacity ?? 1,
             F: 4,
             AP: createAppearance(w, h, apOps),
-          });
-          page.node.addAnnot(pdfDoc.context.register(annotDict));
+          };
+          if (fillRgb) {
+            annotObj.IC = [fillRgb.red, fillRgb.green, fillRgb.blue];
+          }
+          page.node.addAnnot(pdfDoc.context.register(pdfDoc.context.obj(annotObj)));
         } else if (a.type === 'line' || a.type === 'arrow') {
-          const startPt = CoordinateService.screenToPdfPoint({ u: a.x, v: a.y + a.height }, geom);
-          const endPt = CoordinateService.screenToPdfPoint({ u: a.x + a.width, v: a.y }, geom);
+          const p0Norm = a.points?.[0] || { x: a.x, y: a.y + a.height };
+          const p1Norm = a.points?.[1] || { x: a.x + a.width, y: a.y };
+          const startPt = CoordinateService.screenToPdfPoint({ u: p0Norm.x, v: p0Norm.y }, geom);
+          const endPt = CoordinateService.screenToPdfPoint({ u: p1Norm.x, v: p1Norm.y }, geom);
           const isArrow = a.type === 'arrow' || a.arrowHeadEnd === 'arrow';
-          const lineMinX = Math.min(startPt.x, endPt.x) - 4;
-          const lineMinY = Math.min(startPt.y, endPt.y) - 4;
-          const lineMaxX = Math.max(startPt.x, endPt.x) + 4;
-          const lineMaxY = Math.max(startPt.y, endPt.y) + 4;
+          const sw = a.strokeWidth || 2;
+          const padLine = Math.max(8, sw * 3);
+          const lineMinX = Math.floor(Math.min(startPt.x, endPt.x) - padLine);
+          const lineMinY = Math.floor(Math.min(startPt.y, endPt.y) - padLine);
+          const lineMaxX = Math.ceil(Math.max(startPt.x, endPt.x) + padLine);
+          const lineMaxY = Math.ceil(Math.max(startPt.y, endPt.y) + padLine);
+          const lw = Math.max(1, lineMaxX - lineMinX);
+          const lh = Math.max(1, lineMaxY - lineMinY);
+
+          const lx1 = startPt.x - lineMinX;
+          const ly1 = startPt.y - lineMinY;
+          const lx2 = endPt.x - lineMinX;
+          const ly2 = endPt.y - lineMinY;
+          let arrowOps = '';
+          if (isArrow) {
+            const ang = Math.atan2(ly2 - ly1, lx2 - lx1);
+            const hl = Math.max(7, sw * 3.2);
+            const ax1 = (lx2 - hl * Math.cos(ang - Math.PI / 6)).toFixed(2);
+            const ay1 = (ly2 - hl * Math.sin(ang - Math.PI / 6)).toFixed(2);
+            const ax2 = (lx2 - hl * Math.cos(ang + Math.PI / 6)).toFixed(2);
+            const ay2 = (ly2 - hl * Math.sin(ang + Math.PI / 6)).toFixed(2);
+            arrowOps = ` ${ax1} ${ay1} m ${lx2.toFixed(2)} ${ly2.toFixed(2)} l ${ax2} ${ay2} l S`;
+          }
+          const lineApOps = `q ${dashOp}${r} ${g} ${b} RG ${sw} w 1 J ${lx1.toFixed(2)} ${ly1.toFixed(2)} m ${lx2.toFixed(2)} ${ly2.toFixed(2)} l S${arrowOps} Q`;
+
           const annotDict = pdfDoc.context.obj({
             Type: PDFName.of('Annot'),
             Subtype: PDFName.of('Line'),
@@ -882,8 +1145,10 @@ export class PdfExporter {
             L: [startPt.x, startPt.y, endPt.x, endPt.y],
             LE: [PDFName.of('None'), PDFName.of(isArrow ? 'OpenArrow' : 'None')],
             C: [rgbColor.red, rgbColor.green, rgbColor.blue],
-            BS: pdfDoc.context.obj({ W: a.strokeWidth || 2 }),
+            BS: pdfDoc.context.obj({ W: sw }),
+            CA: a.opacity ?? 1,
             F: 4,
+            AP: createAppearance(lw, lh, lineApOps),
           });
           page.node.addAnnot(pdfDoc.context.register(annotDict));
         } else if (a.type === 'highlight') {
@@ -908,7 +1173,8 @@ export class PdfExporter {
             minX, maxY, maxX, maxY,
             minX, minY, maxX, minY,
           ];
-          const apOps = `${r} ${g} ${b} RG 2 w 0 1 m ${w} 1 l S`;
+          const sw = a.strokeWidth || 2;
+          const apOps = `${r} ${g} ${b} RG ${sw} w 0 ${(sw / 2 + 1).toFixed(2)} m ${w} ${(sw / 2 + 1).toFixed(2)} l S`;
           const annotDict = pdfDoc.context.obj({
             Type: PDFName.of('Annot'),
             Subtype: PDFName.of('Underline'),
@@ -924,7 +1190,8 @@ export class PdfExporter {
             minX, maxY, maxX, maxY,
             minX, minY, maxX, minY,
           ];
-          const apOps = `${r} ${g} ${b} RG 2 w 0 ${h / 2} m ${w} ${h / 2} l S`;
+          const sw = a.strokeWidth || 2;
+          const apOps = `${r} ${g} ${b} RG ${sw} w 0 ${(h / 2).toFixed(2)} m ${w} ${(h / 2).toFixed(2)} l S`;
           const annotDict = pdfDoc.context.obj({
             Type: PDFName.of('Annot'),
             Subtype: PDFName.of('StrikeOut'),
@@ -948,29 +1215,76 @@ export class PdfExporter {
               if (pt.y > iMaxY) iMaxY = pt.y;
             }
             const sw = a.strokeWidth || 3;
+            const padInk = Math.ceil(sw) + 2;
+            const bMinX = Math.floor(iMinX - padInk);
+            const bMinY = Math.floor(iMinY - padInk);
+            const bMaxX = Math.ceil(iMaxX + padInk);
+            const bMaxY = Math.ceil(iMaxY + padInk);
+            const bw = Math.max(1, bMaxX - bMinX);
+            const bh = Math.max(1, bMaxY - bMinY);
+
+            const pathCommands = pdfPts
+              .map((pt, idx) => `${(pt.x - bMinX).toFixed(2)} ${(pt.y - bMinY).toFixed(2)} ${idx === 0 ? 'm' : 'l'}`)
+              .join(' ');
+            const inkApOps = `q ${r} ${g} ${b} RG ${sw} w 1 J 1 j ${pathCommands} S Q`;
+
             const annotDict = pdfDoc.context.obj({
               Type: PDFName.of('Annot'),
               Subtype: PDFName.of('Ink'),
-              Rect: [iMinX - 2, iMinY - 2, iMaxX + 2, iMaxY + 2],
+              Rect: [bMinX, bMinY, bMaxX, bMaxY],
               InkList: [flatList],
               C: [rgbColor.red, rgbColor.green, rgbColor.blue],
               BS: pdfDoc.context.obj({ W: sw }),
+              CA: a.opacity ?? 1,
               F: 4,
+              AP: createAppearance(bw, bh, inkApOps),
             });
             page.node.addAnnot(pdfDoc.context.register(annotDict));
           }
         } else if (a.type === 'text') {
+          const fz = a.fontSize || 14;
+          const font = await fontManager.getFont(
+            a.fontFamily || 'sans-serif',
+            a.fontWeight || 'normal',
+            a.fontStyle || 'normal'
+          );
+          const lines = wrapTextLines(a.text || '', font, fz, Math.max(60, w - 8));
+          const lineHeight = fz * 1.3;
+          const totalH = Math.max(h, Math.ceil(lines.length * lineHeight + 8));
+          const totalW = Math.max(w, 60);
+          let ops = 'q ';
+          if (fillRgb) {
+            ops += `${fillRgb.red.toFixed(3)} ${fillRgb.green.toFixed(3)} ${fillRgb.blue.toFixed(3)} rg 0 0 ${totalW} ${totalH} re f `;
+          }
+          ops += `${r} ${g} ${b} rg `;
+          let curY = totalH - fz - 2;
+          for (const line of lines) {
+            const lw = font.widthOfTextAtSize(line, fz);
+            let tx = 4;
+            if (a.textAlign === 'center') tx = Math.max(4, (totalW - lw) / 2);
+            else if (a.textAlign === 'right') tx = Math.max(4, totalW - lw - 4);
+            ops += `BT /F1 ${fz} Tf ${tx.toFixed(2)} ${curY.toFixed(2)} Td (${escapePdfText(line)}) Tj ET `;
+            if (a.textDecoration === 'underline' && lw > 0) {
+              ops += `${r} ${g} ${b} RG ${Math.max(0.8, fz * 0.06).toFixed(2)} w ${tx.toFixed(2)} ${(curY - 2).toFixed(2)} m ${(tx + lw).toFixed(2)} ${(curY - 2).toFixed(2)} l S `;
+            }
+            curY -= lineHeight;
+          }
+          ops += 'Q';
+
           const annotDict = pdfDoc.context.obj({
             Type: PDFName.of('Annot'),
             Subtype: PDFName.of('FreeText'),
-            Rect: [minX, minY, maxX, maxY],
+            Rect: [minX, minY, minX + totalW, minY + totalH],
             Contents: a.text || '',
-            DA: `/Helv ${a.fontSize || 12} Tf ${r} ${g} ${b} rg`,
-            C: [rgbColor.red, rgbColor.green, rgbColor.blue],
+            DA: `/F1 ${fz} Tf ${r} ${g} ${b} rg`,
+            C: fillRgb ? [fillRgb.red, fillRgb.green, fillRgb.blue] : [rgbColor.red, rgbColor.green, rgbColor.blue],
+            CA: a.opacity ?? 1,
             F: 4,
+            AP: createAppearance(totalW, totalH, ops, font.ref),
           });
           page.node.addAnnot(pdfDoc.context.register(annotDict));
         } else if (a.type === 'sticky-note') {
+          const noteApOps = 'q 0.96 0.78 0.14 rg 0.65 0.45 0.05 RG 1.2 w 1 1 22 22 re B 5 15 m 19 15 l S 5 11 m 19 11 l S 5 7 m 14 7 l S Q';
           const annotDict = pdfDoc.context.obj({
             Type: PDFName.of('Annot'),
             Subtype: PDFName.of('Text'),
@@ -979,16 +1293,30 @@ export class PdfExporter {
             Name: PDFName.of('Comment'),
             C: [1, 0.8, 0],
             F: 4,
+            AP: createAppearance(24, 24, noteApOps),
           });
           page.node.addAnnot(pdfDoc.context.register(annotDict));
         } else if (a.type === 'stamp') {
+          const stampLabel = (a.stampText || 'Approved').toUpperCase();
+          const font = await fontManager.getFont('sans-serif', 'bold', 'normal');
+          const stSize = Math.max(10, Math.min(24, h * 0.45));
+          const tw = font.widthOfTextAtSize(stampLabel, stSize);
+          const swBoxW = Math.max(w, tw + 24);
+          const swBoxH = Math.max(h, stSize + 14);
+          const tx = Math.max(8, (swBoxW - tw) / 2);
+          const ty = Math.max(6, (swBoxH - stSize) / 2 + 2);
+          const stampApOps = `q ${r} ${g} ${b} RG 2.5 w 1.25 1.25 ${(swBoxW - 2.5).toFixed(2)} ${(swBoxH - 2.5).toFixed(2)} re S ${r} ${g} ${b} rg BT /F1 ${stSize.toFixed(1)} Tf ${tx.toFixed(2)} ${ty.toFixed(2)} Td (${escapePdfText(stampLabel)}) Tj ET Q`;
+
           const annotDict = pdfDoc.context.obj({
             Type: PDFName.of('Annot'),
             Subtype: PDFName.of('Stamp'),
-            Rect: [minX, minY, maxX, maxY],
-            Name: PDFName.of(a.stampText || 'Approved'),
+            Rect: [minX, minY, minX + swBoxW, minY + swBoxH],
+            Name: PDFName.of(stampLabel.replace(/\s+/g, '') || 'Approved'),
+            Contents: stampLabel,
             C: [rgbColor.red, rgbColor.green, rgbColor.blue],
+            CA: a.opacity ?? 0.9,
             F: 4,
+            AP: createAppearance(swBoxW, swBoxH, stampApOps, font.ref),
           });
           page.node.addAnnot(pdfDoc.context.register(annotDict));
         }

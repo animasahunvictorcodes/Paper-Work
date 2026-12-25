@@ -14,6 +14,9 @@ import {
   Sliders,
   ShieldAlert,
   ExternalLink,
+  Lock,
+  Eye,
+  EyeOff,
 } from 'lucide-react';
 import { Mascot } from '../brand/Mascot';
 import { useEditorStore } from '../../store/editorStore';
@@ -61,6 +64,9 @@ export const ExportModal: React.FC<ExportModalProps> = ({ isOpen, onClose }) => 
   const [exportedBytes, setExportedBytes] = useState<Uint8Array | null>(null);
   const [diagnostics, setDiagnostics] = useState<ExportDiagnostics | null>(null);
   const [showDiagDetails, setShowDiagDetails] = useState(false);
+  const [encryptOnExport, setEncryptOnExport] = useState(false);
+  const [exportPassword, setExportPassword] = useState('');
+  const [showExportPassword, setShowExportPassword] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [exportFileName, setExportFileName] = useState(() => {
     const base = (fileName || 'document.pdf').replace(/\.pdf$/i, '');
@@ -96,14 +102,19 @@ export const ExportModal: React.FC<ExportModalProps> = ({ isOpen, onClose }) => 
     .flat()
     .filter((a) => a.type !== 'text-edit' && a.type !== 'signature').length;
 
+  const hasActivePageNumbers = Boolean(
+    pageNumbers?.enabled ||
+    pageNumbers?.headerText?.trim() ||
+    pageNumbers?.footerText?.trim()
+  );
   const totalChanges =
     textEditCount +
     rotationCount +
     signatureCount +
     redactionCount +
     otherAnnoCount +
-    (watermark?.text ? 1 : 0) +
-    (pageNumbers ? 1 : 0);
+    (watermark?.text?.trim() || (watermark?.type === 'image' && watermark?.imageDataUrl) ? 1 : 0) +
+    (hasActivePageNumbers ? 1 : 0);
 
   // Original size in MB
   const origBytes = Object.values(sourceDocs).reduce((acc, b) => acc + b.byteLength, 0);
@@ -128,6 +139,9 @@ export const ExportModal: React.FC<ExportModalProps> = ({ isOpen, onClose }) => 
       setDiagnostics(null);
       setShowDiagDetails(false);
       setDestinationNotice(null);
+      setEncryptOnExport(false);
+      setExportPassword('');
+      setShowExportPassword(false);
       const base = (fileName || 'document.pdf').replace(/\.pdf$/i, '');
       setExportFileName(base.toLowerCase().endsWith('-edited') ? `${base}.pdf` : `${base}-edited.pdf`);
     }
@@ -161,7 +175,25 @@ export const ExportModal: React.FC<ExportModalProps> = ({ isOpen, onClose }) => 
         },
       });
 
-      setExportedBytes(bytes);
+      let finalBytes = bytes;
+      if (encryptOnExport && exportPassword.trim().length > 0) {
+        setProgressMessage('Encrypting PDF with AES-256...');
+        const { passwordProtectService } = await import('../../services/passwordProtectService');
+        finalBytes = await passwordProtectService.encryptPdf(bytes, {
+          userPassword: exportPassword.trim(),
+          ownerPassword: exportPassword.trim(),
+          permissions: {
+            allowPrinting: 'high',
+            allowCopying: true,
+            allowModifying: false,
+            allowAnnotating: true,
+            allowAccessibility: true,
+          },
+          algorithm: 'aes-256',
+        });
+      }
+
+      setExportedBytes(finalBytes);
       const diag = getLastExportDiagnostics();
       setDiagnostics(diag);
 
@@ -174,7 +206,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({ isOpen, onClose }) => 
 
       // Automatically trigger file save according to platform preference
       try {
-        const res = await PdfExporter.saveExportedBytes(bytes, cleanTargetName, 'auto');
+        const res = await PdfExporter.saveExportedBytes(finalBytes, cleanTargetName, 'auto');
         if (res.destinationMessage) {
           setDestinationNotice(res.destinationMessage);
         }
@@ -287,8 +319,8 @@ export const ExportModal: React.FC<ExportModalProps> = ({ isOpen, onClose }) => 
                 {signatureCount > 0 && <span>• {signatureCount} signature{signatureCount === 1 ? '' : 's'}</span>}
                 {redactionCount > 0 && <span>• {redactionCount} redaction{redactionCount === 1 ? '' : 's'}</span>}
                 {otherAnnoCount > 0 && <span>• {otherAnnoCount} annotation{otherAnnoCount === 1 ? '' : 's'}</span>}
-                {watermark?.text && <span>• Watermark</span>}
-                {pageNumbers && <span>• Page numbers</span>}
+                {(watermark?.text?.trim() || (watermark?.type === 'image' && watermark?.imageDataUrl)) && <span>• Watermark</span>}
+                {hasActivePageNumbers && <span>• Page numbers</span>}
                 {totalChanges === 0 && <span>• No page modifications (pure save)</span>}
               </div>
 
@@ -380,21 +412,59 @@ export const ExportModal: React.FC<ExportModalProps> = ({ isOpen, onClose }) => 
               </div>
             </div>
 
-            {/* Flatten Annotations Option (Requirement P3.3) */}
-            <div className="p-3 rounded-lg border border-paper-200 dark:border-paper-800 bg-white dark:bg-paper-950/60 flex items-start gap-3">
-              <input
-                type="checkbox"
-                id="flattenAnnotationsCheckbox"
-                checked={flattenAnnotationsOnExport}
-                onChange={(e) => setFlattenAnnotationsOnExport(e.target.checked)}
-                className="mt-0.5 w-4 h-4 text-accent border-paper-400 rounded-sm focus:ring-accent"
-              />
-              <label htmlFor="flattenAnnotationsCheckbox" className="text-xs cursor-pointer select-none">
-                <div className="font-bold text-paper-900 dark:text-paper-100">Flatten annotations into page</div>
-                <div className="text-[11px] text-paper-600 dark:text-paper-400 leading-normal">
-                  Permanently bake shapes, ink, and text marks into page content so other readers cannot edit or move them.
+            {/* Flatten Annotations & Optional Password Encryption */}
+            <div className="space-y-2.5">
+              <div className="p-3 rounded-lg border border-paper-200 dark:border-paper-800 bg-white dark:bg-paper-950/60 flex items-start gap-3">
+                <input
+                  type="checkbox"
+                  id="flattenAnnotationsCheckbox"
+                  checked={flattenAnnotationsOnExport}
+                  onChange={(e) => setFlattenAnnotationsOnExport(e.target.checked)}
+                  className="mt-0.5 w-4 h-4 text-accent border-paper-400 rounded-sm focus:ring-accent"
+                />
+                <label htmlFor="flattenAnnotationsCheckbox" className="text-xs cursor-pointer select-none">
+                  <div className="font-bold text-paper-900 dark:text-paper-100">Flatten annotations into page</div>
+                  <div className="text-[11px] text-paper-600 dark:text-paper-400 leading-normal">
+                    Permanently bake shapes, ink, and text marks into page content so other readers cannot edit or move them.
+                  </div>
+                </label>
+              </div>
+
+              <div className="p-3 rounded-lg border border-paper-200 dark:border-paper-800 bg-white dark:bg-paper-950/60 space-y-2">
+                <div className="flex items-center gap-3">
+                  <input
+                    type="checkbox"
+                    id="encryptExportCheckbox"
+                    checked={encryptOnExport}
+                    onChange={(e) => setEncryptOnExport(e.target.checked)}
+                    className="w-4 h-4 text-accent border-paper-400 rounded-sm focus:ring-accent"
+                  />
+                  <label htmlFor="encryptExportCheckbox" className="text-xs cursor-pointer select-none flex items-center gap-1.5 font-bold text-paper-900 dark:text-paper-100">
+                    <Lock className="w-3.5 h-3.5 text-accent" />
+                    <span>Protect exported PDF with password (AES-256)</span>
+                  </label>
                 </div>
-              </label>
+                {encryptOnExport && (
+                  <div className="relative" style={{ paddingLeft: '24px' }}>
+                    <input
+                      type={showExportPassword ? 'text' : 'password'}
+                      value={exportPassword}
+                      onChange={(e) => setExportPassword(e.target.value)}
+                      placeholder="Enter open password..."
+                      className="w-full px-3 py-1.5 rounded-lg border border-paper-300 dark:border-paper-700 bg-paper-50 dark:bg-paper-900 text-xs outline-none focus:border-accent"
+                      style={{ paddingRight: '36px' }}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowExportPassword((s) => !s)}
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-paper-500 hover:text-paper-800 dark:hover:text-paper-200"
+                      aria-label={showExportPassword ? 'Hide password' : 'Show password'}
+                    >
+                      {showExportPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                    </button>
+                  </div>
+                )}
+              </div>
             </div>
 
             {/* Action Buttons */}

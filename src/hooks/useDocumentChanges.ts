@@ -123,27 +123,33 @@ export function useDocumentChanges() {
     });
 
     // 4. Global Watermark (if set)
-    if (watermark && watermark.text.trim()) {
+    if (watermark && (watermark.text.trim() || (watermark.type === 'image' && watermark.imageDataUrl))) {
       list.push({
         id: 'global-watermark',
         type: 'watermark',
         typeLabel: 'Watermark',
         pageIndex: 0,
-        summary: `Watermark "${watermark.text.slice(0, 20)}"`,
-        onRemove: () => updateWatermark({ text: '' }),
+        summary:
+          watermark.type === 'image'
+            ? 'Image watermark'
+            : `Watermark "${watermark.text.slice(0, 20)}"`,
+        onRemove: () => updateWatermark({ text: '', imageDataUrl: undefined, type: 'text' }),
         onJump: () => setCurrentPageIndex(0),
       });
     }
 
     // 5. Global Page Numbers (if enabled)
-    if (pageNumbers && pageNumbers.format) {
+    if (
+      pageNumbers &&
+      (pageNumbers.enabled || pageNumbers.headerText?.trim() || pageNumbers.footerText?.trim())
+    ) {
       list.push({
         id: 'global-page-numbers',
         type: 'page-numbers',
         typeLabel: 'Page Numbers',
         pageIndex: 0,
         summary: `Format "${pageNumbers.format}" (${pageNumbers.position})`,
-        onRemove: () => updatePageNumbers({ format: '' as any }),
+        onRemove: () => updatePageNumbers({ enabled: false, headerText: '', footerText: '' }),
         onJump: () => setCurrentPageIndex(0),
       });
     }

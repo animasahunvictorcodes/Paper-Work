@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef, useCallback, memo } from 'react';
+import React, { useEffect, useLayoutEffect, useState, useRef, useCallback, memo } from 'react';
 import {
   RotateCw,
   RotateCcw,
@@ -133,7 +133,7 @@ const ThumbnailCard = memo(
 
     const cardRef = useRef<HTMLDivElement>(null);
 
-    useEffect(() => {
+    useLayoutEffect(() => {
       const el = cardRef.current;
       if (!el || !onMeasure) return;
       const measure = () => {
@@ -146,7 +146,7 @@ const ThumbnailCard = memo(
         ro.observe(el);
         return () => ro.disconnect();
       }
-    }, [index, thumbUrl, thumbSize, page.rotation, isCurrent, isBatchSelected, onMeasure]);
+    }, [index, thumbUrl, thumbSize, page.rotation, page.crop, isCurrent, isBatchSelected, onMeasure]);
 
     return (
       <div ref={cardRef} className="relative pb-2" style={{ contain: 'content' }}>
@@ -211,12 +211,12 @@ const ThumbnailCard = memo(
               </span>
             </div>
 
-            <div className="flex items-center gap-0.5 min-w-0 shrink-0">
+            <div className="flex items-center gap-0.5 min-w-0">
               <span
-                className="text-[10px] font-sans px-1.5 py-0.5 rounded bg-paper-200 dark:bg-paper-800 text-paper-700 dark:text-paper-300 font-semibold whitespace-nowrap shrink-0"
-                title={`${orientLabel}, ${page.rotation}° rotation`}
+                className="text-[10px] font-sans px-1.5 py-0.5 rounded bg-paper-200 dark:bg-paper-800 text-paper-700 dark:text-paper-300 font-semibold whitespace-nowrap truncate"
+                title={`${orientLabel}, ${page.rotation}° rotation${page.crop ? ', cropped' : ''}`}
               >
-                {orientLabel[0]} · {page.rotation}&deg;
+                {orientLabel[0]} &middot; {page.rotation}&deg;
               </span>
 
               {/* Accessible Move up / Move down buttons */}
@@ -253,15 +253,42 @@ const ThumbnailCard = memo(
 
           {/* Thumbnail Preview Area */}
           <div
-            className={`mx-auto ${isLandscape ? 'aspect-[1.414/1]' : 'aspect-[1/1.414]'} bg-paper-200/60 dark:bg-paper-800/60 rounded flex items-center justify-center overflow-hidden border border-paper-200 dark:border-paper-800 transition-all ${
-              thumbSize === 'S' ? 'max-w-[100px]' : thumbSize === 'L' ? 'w-full' : 'max-w-[150px]'
-            }`}
+            className={`relative mx-auto w-full ${page.crop ? '' : isLandscape ? 'aspect-[1.414/1]' : 'aspect-[1/1.414]'} bg-paper-200/60 dark:bg-paper-800/60 rounded flex items-center justify-center overflow-hidden border border-paper-200 dark:border-paper-800 transition-colors`}
+            style={{
+              maxWidth:
+                thumbSize === 'S'
+                  ? '92px'
+                  : thumbSize === 'L'
+                  ? '100%'
+                  : 'clamp(112px, 68%, 172px)',
+              ...(page.crop
+                ? {
+                    aspectRatio: `${Math.max(0.25, ((isLandscape ? 1.414 : 1 / 1.414) * page.crop.width) / page.crop.height)}`,
+                  }
+                : {}),
+            }}
           >
+            {page.crop && (
+              <span className="absolute top-1 right-1 z-10 px-1 py-0.5 rounded bg-accent text-white text-[9px] font-bold shadow-xs pointer-events-none">
+                Crop
+              </span>
+            )}
             {thumbUrl ? (
               <img
                 src={thumbUrl}
                 alt={`Thumbnail of page ${index + 1}`}
-                className="w-full h-full object-contain"
+                className={page.crop ? 'block max-w-none' : 'w-full h-full object-contain'}
+                style={
+                  page.crop
+                    ? {
+                        position: 'absolute',
+                        width: `${100 / page.crop.width}%`,
+                        height: `${100 / page.crop.height}%`,
+                        left: `${-(page.crop.x / page.crop.width) * 100}%`,
+                        top: `${-(page.crop.y / page.crop.height) * 100}%`,
+                      }
+                    : undefined
+                }
                 loading="lazy"
                 decoding="async"
               />
@@ -418,9 +445,17 @@ export const PageThumbnails: React.FC<PageThumbnailsProps> = ({
     (index: number) => {
       const p = pages[index];
       const isLandscape = p?.rotation === 90 || p?.rotation === 270;
-      if (thumbSize === 'S') return isLandscape ? 165 : 215;
-      if (thumbSize === 'L') return isLandscape ? 260 : 385;
-      return isLandscape ? 215 : 295;
+      const baseH =
+        thumbSize === 'S'
+          ? isLandscape ? 156 : 210
+          : thumbSize === 'L'
+          ? isLandscape ? 236 : 365
+          : isLandscape ? 196 : 276;
+      if (!p?.crop) return baseH;
+      const chromeH = 92;
+      const imgH = Math.max(40, baseH - chromeH);
+      const cropScale = Math.max(0.35, Math.min(1.4, p.crop.height / Math.max(0.1, p.crop.width)));
+      return Math.round(chromeH + imgH * cropScale);
     },
     [pages, thumbSize]
   );
@@ -432,10 +467,10 @@ export const PageThumbnails: React.FC<PageThumbnailsProps> = ({
     containerRef,
   });
 
-  // Re-measure on S/M/L, sidebar width change, and window resize (P2.5)
+  // Re-measure cleanly on S/M/L change (ResizeObserver handles sidebar width drags without wiping existing cards)
   useEffect(() => {
     resetMeasurements();
-  }, [thumbSize, width, resetMeasurements]);
+  }, [thumbSize, resetMeasurements]);
 
   // Sidebar follows current page (smooth when near, instant when far) with 3-second manual scroll pause (P2.5)
   const isManualScrolling = useRef(false);

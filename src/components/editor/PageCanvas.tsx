@@ -3,6 +3,7 @@ import { useEditorStore } from '../../store/editorStore';
 import { pdfRenderer, TextItemInfo } from '../../services/pdfRenderer';
 import { AnnotationLayer } from './AnnotationLayer';
 import { CropOverlay } from './CropOverlay';
+import { useCropStore } from '../../store/cropStore';
 import { TextEditModal, TextEditItemData } from './TextEditModal';
 import { ContinuousPage } from './ContinuousPage';
 import { DocumentSearchBar } from './DocumentSearchBar';
@@ -68,6 +69,9 @@ export const PageCanvas: React.FC = () => {
 
   const activePage = pages[currentPageIndex];
   const pageRedactions = redactions[currentPageIndex] || [];
+  const cropDraft = useCropStore((s) => s.drafts[currentPageIndex]);
+  const isCroppingActive = activeTool === 'crop' && (Boolean(cropDraft) || !activePage?.crop);
+  const appliedCrop = !isCroppingActive && activePage?.crop ? activePage.crop : null;
   const initialFitDoneRef = useRef(false);
   const renderSeqRef = useRef(0);
 
@@ -139,21 +143,34 @@ export const PageCanvas: React.FC = () => {
     initialTouchDistanceRef.current = null;
   };
 
+  const currentBaseWidthRef = useRef<number>(918);
+
   // Recompute Fit width on document load and whenever a panel opens, closes, or resizes (C4)
   const recomputeFitWidth = useCallback(() => {
     const parent = scrollContainerRef.current || containerRef.current?.parentElement;
     if (!parent) return;
 
-    const availWidth = parent.clientWidth - 48; // Account for container padding
+    const pad = viewMode === 'continuous'
+      ? (parent.clientWidth >= 640 ? 92 : 44)
+      : (parent.clientWidth >= 640 ? 84 : 40);
+    const availWidth = parent.clientWidth - pad;
+    const baseW = Math.max(400, currentBaseWidthRef.current || 918);
     if (availWidth > 0) {
-      const idealZoom = Math.max(0.45, Math.min(2.5, availWidth / 918));
+      const idealZoom = Math.max(0.45, Math.min(2.5, availWidth / baseW));
       setZoom(parseFloat(idealZoom.toFixed(2)));
     }
-  }, [setZoom]);
+  }, [setZoom, viewMode]);
 
   useEffect(() => {
-    if (!pages.length) return;
-    recomputeFitWidth();
+    if (!pages.length) {
+      initialFitDoneRef.current = false;
+      currentBaseWidthRef.current = 918;
+      return;
+    }
+    if (!initialFitDoneRef.current) {
+      initialFitDoneRef.current = true;
+      recomputeFitWidth();
+    }
   }, [pages.length, recomputeFitWidth]);
 
   useEffect(() => {
@@ -171,7 +188,8 @@ export const PageCanvas: React.FC = () => {
       observer = new ResizeObserver((entries) => {
         for (const entry of entries) {
           const width = entry.contentRect.width;
-          if (Math.abs(width - prevWidth) > 8) {
+          // Ignore scrollbar appearance/disappearance deltas (~17px) to keep manual zoom stable
+          if (Math.abs(width - prevWidth) > 24) {
             prevWidth = width;
             recomputeFitWidth();
           }
@@ -184,14 +202,137 @@ export const PageCanvas: React.FC = () => {
       window.removeEventListener('recompute-fit-width', handleRecompute);
       observer?.disconnect();
     };
-  }, [recomputeFitWidth]);
+  }, [recomputeFitWidth, viewMode, pages.length]);
 
-  // When changing pages in single-page mode, scroll back to top-left to avoid viewing empty scroll space
-  useEffect(() => {
-    if (viewMode === 'single' && scrollContainerRef.current) {
-      scrollContainerRef.current.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  const lastScrollPageRef = useRef<number | null>(null);
+  const directContinuousClickRef = useRef<number | null>(null);
+  const suppressScrollSyncUntilRef = useRef<number>(0);
+  const prevViewModeRef = useRef(viewMode);
+  const prevZoomRef = useRef(debouncedZoom);
+  const pendingScrollTargetRef = useRef<{ pageIndex: number; expiresAt: number } | null>(null);
+  const scrollRafRef = useRef<number | null>(null);
+
+  const scrollContinuousToPage = useCallback((targetIndex: number) => {
+    const container = scrollContainerRef.current;
+    if (!container) return;
+    const targetEl = container.querySelector(`[data-continuous-page="${targetIndex}"]`) as HTMLElement | null;
+    if (!targetEl) return;
+    const cRect = container.getBoundingClientRect();
+    const tRect = targetEl.getBoundingClientRect();
+    const nextTop = container.scrollTop + (tRect.top - cRect.top) - 16;
+    container.scrollTop = Math.max(0, nextTop);
+  }, []);
+
+  const handleContinuousUserInteract = useCallback(() => {
+    pendingScrollTargetRef.current = null;
+  }, []);
+
+  const handleContinuousScroll = useCallback(() => {
+    if (scrollRafRef.current !== null) {
+      cancelAnimationFrame(scrollRafRef.current);
     }
-  }, [currentPageIndex, viewMode]);
+    scrollRafRef.current = requestAnimationFrame(() => {
+      scrollRafRef.current = null;
+      if (Date.now() < suppressScrollSyncUntilRef.current) return;
+      const container = scrollContainerRef.current;
+      if (!container) return;
+      const cRect = container.getBoundingClientRect();
+      if (cRect.height <= 0) return;
+
+      const pageEls = container.querySelectorAll<HTMLElement>('[data-continuous-page]');
+      let bestIdx: number | null = null;
+      let bestScore = -1;
+
+      pageEls.forEach((el) => {
+        const idxAttr = el.getAttribute('data-continuous-page');
+        if (idxAttr === null) return;
+        const idx = Number(idxAttr);
+        const r = el.getBoundingClientRect();
+        const visibleH = Math.min(r.bottom, cRect.bottom) - Math.max(r.top, cRect.top);
+        if (visibleH <= 0) return;
+        const anchorBonus = r.top <= cRect.top + cRect.height * 0.35 && r.bottom >= cRect.top + cRect.height * 0.2 ? 40 : 0;
+        const score = visibleH + anchorBonus;
+        if (score > bestScore) {
+          bestScore = score;
+          bestIdx = idx;
+        }
+      });
+
+      if (bestIdx !== null && bestIdx !== currentPageIndex) {
+        lastScrollPageRef.current = bestIdx;
+        setCurrentPageIndex(bestIdx);
+      }
+    });
+  }, [currentPageIndex, setCurrentPageIndex]);
+
+  const handleSelectContinuousPage = useCallback(
+    (index: number) => {
+      if (index !== currentPageIndex) {
+        directContinuousClickRef.current = index;
+        setCurrentPageIndex(index);
+      }
+    },
+    [currentPageIndex, setCurrentPageIndex]
+  );
+
+  const handleContinuousDimensionsMeasured = useCallback(
+    (measuredIdx: number, unzoomedWidth?: number) => {
+      if (measuredIdx === currentPageIndex && unzoomedWidth && unzoomedWidth > 0) {
+        currentBaseWidthRef.current = unzoomedWidth;
+      }
+      const pending = pendingScrollTargetRef.current;
+      if (!pending || Date.now() >= pending.expiresAt) return;
+      if (measuredIdx <= pending.pageIndex) {
+        requestAnimationFrame(() => scrollContinuousToPage(pending.pageIndex));
+      }
+    },
+    [currentPageIndex, scrollContinuousToPage]
+  );
+
+  useEffect(() => {
+    return () => {
+      if (scrollRafRef.current !== null) {
+        cancelAnimationFrame(scrollRafRef.current);
+      }
+    };
+  }, []);
+
+  // Sync viewport position on page navigation, zoom, or view-mode switch without fighting manual scrolling
+  useEffect(() => {
+    const switchedToContinuous = prevViewModeRef.current !== 'continuous' && viewMode === 'continuous';
+    const zoomChanged = prevZoomRef.current !== debouncedZoom;
+    prevViewModeRef.current = viewMode;
+    prevZoomRef.current = debouncedZoom;
+
+    if (viewMode === 'single') {
+      pendingScrollTargetRef.current = null;
+      lastScrollPageRef.current = null;
+      directContinuousClickRef.current = null;
+      if (scrollContainerRef.current) {
+        scrollContainerRef.current.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+      }
+      return;
+    }
+
+    if (viewMode === 'continuous') {
+      if (lastScrollPageRef.current === currentPageIndex && !switchedToContinuous && !zoomChanged) {
+        lastScrollPageRef.current = null;
+        return;
+      }
+      if (directContinuousClickRef.current === currentPageIndex && !switchedToContinuous && !zoomChanged) {
+        directContinuousClickRef.current = null;
+        return;
+      }
+      lastScrollPageRef.current = null;
+      directContinuousClickRef.current = null;
+      suppressScrollSyncUntilRef.current = Date.now() + 280;
+      pendingScrollTargetRef.current = { pageIndex: currentPageIndex, expiresAt: Date.now() + 700 };
+      const frame = requestAnimationFrame(() => {
+        scrollContinuousToPage(currentPageIndex);
+      });
+      return () => cancelAnimationFrame(frame);
+    }
+  }, [currentPageIndex, viewMode, pages.length, debouncedZoom, scrollContinuousToPage]);
 
   // Keyboard shortcut to delete selected redaction box
   useEffect(() => {
@@ -267,7 +408,7 @@ export const PageCanvas: React.FC = () => {
     setRenderError(null);
 
     const render = async () => {
-      if (!activePage || !canvasRef.current) return;
+      if (viewMode === 'continuous' || !activePage || !canvasRef.current) return;
       const pdfBytes = sourceDocs[activePage.sourceDocId];
       if (!pdfBytes) return;
 
@@ -285,6 +426,9 @@ export const PageCanvas: React.FC = () => {
         );
 
         if (seq === renderSeqRef.current) {
+          if (debouncedZoom > 0 && result.viewportWidth > 0) {
+            currentBaseWidthRef.current = result.viewportWidth / debouncedZoom;
+          }
           setCanvasDimensions({
             width: result.viewportWidth,
             height: result.viewportHeight,
@@ -353,7 +497,7 @@ export const PageCanvas: React.FC = () => {
     };
 
     render();
-  }, [activePage, currentPageIndex, sourceDocs, debouncedZoom, activeTool]);
+  }, [activePage, currentPageIndex, sourceDocs, debouncedZoom, activeTool, viewMode]);
 
   // Redaction mouse handlers
   const handleRedactMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -774,28 +918,23 @@ export const PageCanvas: React.FC = () => {
     );
   }
 
-  // Continuous multi-page vertical scroll mode (Item 5: at most 3 mounted pages)
+  // Continuous multi-page vertical scroll mode with lazy viewport rendering & synced scroll-to-page
   if (viewMode === 'continuous') {
-    const mountedStart = Math.max(0, currentPageIndex - 1);
-    const mountedEnd = Math.min(pages.length - 1, currentPageIndex + 1);
-    const estPageH = (canvasDimensions.height || Math.round(842 * zoom)) + 32;
-    const topSpacerH = mountedStart * estPageH;
-    const bottomSpacerH = (pages.length - 1 - mountedEnd) * estPageH;
-
     return (
       <div
+        ref={scrollContainerRef}
+        onScroll={handleContinuousScroll}
+        onWheel={handleContinuousUserInteract}
+        onPointerDown={handleContinuousUserInteract}
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
         className="pw-workspace-surface flex-1 overflow-auto bg-paper-200/50 dark:bg-paper-950/70 select-none touch-pan-x touch-pan-y relative"
       >
         <DocumentSearchBar />
-        <div className="min-w-full w-max min-h-full flex flex-col items-center p-4 sm:p-8">
-          {topSpacerH > 0 && <div style={{ height: `${topSpacerH}px`, width: '100%' }} />}
-
+        <div className="min-w-full min-h-full flex flex-col items-center p-4 sm:p-8" style={{ width: 'fit-content' }}>
           <div className="flex flex-col items-center gap-8 w-full">
-            {pages.slice(mountedStart, mountedEnd + 1).map((p, offsetIdx) => {
-              const idx = mountedStart + offsetIdx;
+            {pages.map((p, idx) => {
               const pdfBytes = sourceDocs[p.sourceDocId];
               if (!pdfBytes) return null;
               return (
@@ -804,23 +943,22 @@ export const PageCanvas: React.FC = () => {
                   page={p}
                   pageIndex={idx}
                   isCurrent={idx === currentPageIndex}
-                  zoom={zoom}
+                  isNearCurrent={Math.abs(idx - currentPageIndex) <= 2}
+                  zoom={debouncedZoom}
                   pdfBytes={pdfBytes}
                   activeTool={activeTool}
                   watermark={watermark}
                   pageNumbers={pageNumbers}
                   totalPages={pages.length}
                   redactions={redactions[idx] || []}
-                  onSelect={(i) => setCurrentPageIndex(i)}
-                  onInView={(i) => setCurrentPageIndex(i)}
+                  onSelect={handleSelectContinuousPage}
+                  onDimensionsMeasured={handleContinuousDimensionsMeasured}
                   onTextClick={handleContinuousTextClick}
                   onOpenExistingTextEdit={handleOpenExistingTextEdit}
                 />
               );
             })}
           </div>
-
-          {bottomSpacerH > 0 && <div style={{ height: `${bottomSpacerH}px`, width: '100%' }} />}
 
           {editingItem && (
             <TextEditModal
@@ -886,7 +1024,7 @@ export const PageCanvas: React.FC = () => {
         </div>
       )}
 
-      <div className="min-w-full w-max min-h-full flex items-start justify-center p-3 sm:p-6 md:p-8">
+      <div className="min-w-full min-h-full flex items-start justify-center p-3 sm:p-6 md:p-8" style={{ width: 'fit-content' }}>
         {renderError ? (
           <div className="p-6 rounded-xl bg-white dark:bg-paper-900 border-2 border-red-500 shadow-xl max-w-md text-center space-y-3 m-auto">
             <div className="text-sm font-bold text-red-600 dark:text-red-400">{renderError}</div>
@@ -904,26 +1042,56 @@ export const PageCanvas: React.FC = () => {
             </button>
           </div>
         ) : (
-          <div
-            ref={containerRef}
-            onContextMenu={(e) => {
-              if (e.shiftKey) return;
-              const tag = (e.target as HTMLElement)?.tagName;
-              if (tag === 'INPUT' || tag === 'TEXTAREA') return;
-              e.preventDefault();
-              setContextMenu({ x: e.clientX, y: e.clientY });
-            }}
-            className="relative bg-white shadow-2xl transition-all border border-paper-300 dark:border-paper-700 min-w-[280px] min-h-[380px] shrink-0"
-            style={{
-              width: canvasDimensions.width > 0 ? `${canvasDimensions.width}px` : undefined,
-              height: canvasDimensions.height > 0 ? `${canvasDimensions.height}px` : undefined,
-            }}
-            onMouseDown={handleRedactMouseDown}
-            onMouseMove={handleRedactMouseMove}
-            onMouseUp={handleRedactMouseUp}
-            onPointerDown={handleCanvasPointerDown}
-            onPointerUp={handleCanvasPointerUp}
-          >
+          <div className="flex flex-col items-center gap-3 shrink-0">
+            <div
+              className={
+                appliedCrop && canvasDimensions.width > 0
+                  ? 'relative overflow-hidden bg-white shadow-2xl border border-paper-300 dark:border-paper-700 shrink-0'
+                  : 'relative shrink-0'
+              }
+              style={
+                appliedCrop && canvasDimensions.width > 0
+                  ? {
+                      width: `${Math.round(canvasDimensions.width * appliedCrop.width)}px`,
+                      height: `${Math.round(canvasDimensions.height * appliedCrop.height)}px`,
+                    }
+                  : undefined
+              }
+              data-testid={appliedCrop ? `cropped-page-frame-${currentPageIndex}` : undefined}
+            >
+              <div
+                ref={containerRef}
+                data-page-index={currentPageIndex}
+                onContextMenu={(e) => {
+                  if (e.shiftKey) return;
+                  const tag = (e.target as HTMLElement)?.tagName;
+                  if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+                  e.preventDefault();
+                  setContextMenu({ x: e.clientX, y: e.clientY });
+                }}
+                className={`relative bg-white transition-colors shrink-0 ${
+                  appliedCrop && canvasDimensions.width > 0
+                    ? ''
+                    : 'shadow-2xl border border-paper-300 dark:border-paper-700 min-w-[280px] min-h-[380px]'
+                }`}
+                style={{
+                  width: canvasDimensions.width > 0 ? `${canvasDimensions.width}px` : undefined,
+                  height: canvasDimensions.height > 0 ? `${canvasDimensions.height}px` : undefined,
+                  marginLeft:
+                    appliedCrop && canvasDimensions.width > 0
+                      ? `${-Math.round(canvasDimensions.width * appliedCrop.x)}px`
+                      : undefined,
+                  marginTop:
+                    appliedCrop && canvasDimensions.height > 0
+                      ? `${-Math.round(canvasDimensions.height * appliedCrop.y)}px`
+                      : undefined,
+                }}
+                onMouseDown={handleRedactMouseDown}
+                onMouseMove={handleRedactMouseMove}
+                onMouseUp={handleRedactMouseUp}
+                onPointerDown={handleCanvasPointerDown}
+                onPointerUp={handleCanvasPointerUp}
+              >
             {/* Render Canvas with guaranteed solid white paper background */}
             <canvas
               ref={canvasRef}
@@ -986,7 +1154,7 @@ export const PageCanvas: React.FC = () => {
         )}
 
         {/* Crop Overlay */}
-        {activeTool === 'crop' && (
+        {isCroppingActive && (
           <CropOverlay
             canvasWidth={canvasDimensions.width}
             canvasHeight={canvasDimensions.height}
@@ -1325,14 +1493,45 @@ export const PageCanvas: React.FC = () => {
             }}
             aria-hidden="true"
           >
-            {pageNumbers.format
-              .replace('{total}', String(pages.length))
-              .replace('1', String(currentPageIndex + 1))}
+              {pageNumbers.format
+                .replace('{total}', String(pages.length))
+                .replace('1', String(currentPageIndex + 1))}
+            </div>
+          )}
+            </div>
+            </div>
+
+            {appliedCrop && (
+              <div className="flex items-center gap-2 px-2.5 py-1 rounded-lg bg-white dark:bg-paper-900 border border-paper-300 dark:border-paper-700 shadow-sm text-xs font-sans">
+                <span className="font-semibold text-accent">
+                  Cropped ({Math.round(appliedCrop.width * 100)}% &times; {Math.round(appliedCrop.height * 100)}%)
+                </span>
+                {activeTool === 'crop' && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => useCropStore.getState().setDraft(currentPageIndex, { ...appliedCrop })}
+                      className="px-2 py-0.5 rounded bg-accent text-white font-semibold hover:bg-accent-hover transition-colors"
+                    >
+                      Adjust Crop
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        useEditorStore.getState().setPageCrop(currentPageIndex, undefined);
+                        useCropStore.getState().clearDraft(currentPageIndex);
+                      }}
+                      className="px-2 py-0.5 rounded border border-paper-300 dark:border-paper-700 text-paper-700 dark:text-paper-300 hover:bg-paper-100 dark:hover:bg-paper-800 transition-colors"
+                    >
+                      Reset
+                    </button>
+                  </>
+                )}
+              </div>
+            )}
           </div>
         )}
       </div>
-      )}
-    </div>
 
       {/* Floating In-Place Text Edit Modal */}
       {editingItem && (

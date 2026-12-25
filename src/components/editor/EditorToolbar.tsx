@@ -314,7 +314,7 @@ export const EditorToolbar: React.FC<EditorToolbarProps> = ({
     }
   }, [isJumpingPage]);
 
-  // Smallpdf-style Fit to Width and Fit to Page handlers
+  // Fit to Width and Fit to Page handlers
   const handleFitToWidth = () => {
     const sidebarWidth = desktopThumbnailsOpen ? 240 : 40;
     const availWidth = window.innerWidth - sidebarWidth - 64;
@@ -986,6 +986,17 @@ export const EditorToolbar: React.FC<EditorToolbarProps> = ({
             </div>
           )}
         </div>
+
+        <button
+          type="button"
+          onClick={() => window.dispatchEvent(new CustomEvent('open-all-tools'))}
+          className="hidden xl:flex items-center gap-1 px-2 py-1 rounded text-xs font-bold text-accent bg-accent/10 hover:bg-accent/20 transition-colors focus-visible:ring-2 focus-visible:ring-accent whitespace-nowrap"
+          title="Browse all 26 PDF studio tools"
+          aria-label="Open all tools directory"
+        >
+          <LayoutGrid className="w-3.5 h-3.5" />
+          <span>All Tools</span>
+        </button>
       </nav>
 
       {/* ─── RIGHT: History, Page Nav, Zoom, Help, Export ─── */}
@@ -1322,7 +1333,7 @@ export const EditorToolbar: React.FC<EditorToolbarProps> = ({
                 className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-accent/10 hover:bg-accent/20 text-left text-accent font-bold"
               >
                 <AppIcon name="organize" className="w-4 h-4 text-accent" />
-                <span>All 24 Tools...</span>
+                <span>All Studio Tools...</span>
               </button>
 
               <div className="border-t border-paper-200 dark:border-paper-800 my-1" />

@@ -70,7 +70,7 @@ export const Dialog: React.FC<DialogProps> = ({
               type="button"
               onClick={onClose}
               aria-label="Close dialog"
-              className="p-1 min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg hover:bg-paper-200 dark:hover:bg-paper-800 text-paper-500 hover:text-paper-950 dark:hover:text-white"
+              className="p-1 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg hover:bg-paper-200 dark:hover:bg-paper-800 text-paper-500 hover:text-paper-950 dark:hover:text-white"
             >
               <X className="w-4 h-4" />
             </button>

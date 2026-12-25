@@ -17,6 +17,8 @@ import {
   ExternalLink,
   ChevronLeft,
   ChevronRight,
+  FilePlus2,
+  ArrowUpDown,
 } from 'lucide-react';
 import { useEditorStore, PageItem } from '../../store/editorStore';
 import { pdfRenderer } from '../../services/pdfRenderer';
@@ -50,6 +52,8 @@ export const PageGridOrganizer: React.FC<PageGridOrganizerProps> = ({ onSplitRan
     batchRotateSelected,
     batchDeleteSelected,
     batchDuplicateSelected,
+    reversePages,
+    insertBlankPage,
     undo,
     isGridOrganizerOpen,
     setIsGridOrganizerOpen,
@@ -301,6 +305,26 @@ export const PageGridOrganizer: React.FC<PageGridOrganizerProps> = ({ onSplitRan
           >
             Even
           </button>
+          <button
+            type="button"
+            onClick={() => void insertBlankPage(currentPageIndex, 'match')}
+            className="px-2 py-1 rounded border border-paper-300 dark:border-paper-700 hover:border-accent hover:text-accent text-paper-800 dark:text-paper-200 font-semibold flex items-center gap-1 transition-colors"
+            title="Insert blank page after current page"
+          >
+            <FilePlus2 className="w-3.5 h-3.5 text-accent" />
+            <span className="hidden sm:inline">Blank Page</span>
+          </button>
+          {pages.length > 1 && (
+            <button
+              type="button"
+              onClick={reversePages}
+              className="px-2 py-1 rounded border border-paper-300 dark:border-paper-700 hover:border-accent text-paper-800 dark:text-paper-200 font-semibold flex items-center gap-1 transition-colors"
+              title="Reverse page order"
+            >
+              <ArrowUpDown className="w-3.5 h-3.5 text-accent" />
+              <span className="hidden sm:inline">Reverse</span>
+            </button>
+          )}
           {selectedPageIndices.length > 0 && (
             <button
               onClick={clearPageSelection}

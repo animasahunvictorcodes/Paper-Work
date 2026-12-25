@@ -284,6 +284,8 @@ export interface EditorState {
   duplicatePage: (index: number) => void;
   reorderPages: (fromIndex: number, toIndex: number) => void;
   reorderBatchPages: (indices: number[], targetIndex: number) => void;
+  reversePages: () => void;
+  insertBlankPage: (afterIndex?: number, preset?: 'match' | 'a4' | 'letter') => Promise<void>;
   setPageCrop: (index: number, crop: { x: number; y: number; width: number; height: number } | undefined) => void;
   setCropAllPages: (crop: { x: number; y: number; width: number; height: number }) => void;
 
@@ -769,6 +771,84 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     });
   },
 
+  reversePages: () => {
+    const { pages, currentPageIndex, annotations, redactions, selectedPageIndices } = get();
+    if (pages.length < 2) return;
+    get().pushHistory();
+    const len = pages.length;
+    const reversed = [...pages].reverse();
+    const nextAnnotations: Record<number, Annotation[]> = {};
+    for (const [k, list] of Object.entries(annotations)) {
+      const idx = Number(k);
+      if (idx >= 0 && idx < len) {
+        const newIdx = len - 1 - idx;
+        nextAnnotations[newIdx] = (list || []).map((a) => ({ ...a, pageIndex: newIdx }));
+      }
+    }
+    const nextRedactions: Record<number, { id: string; x: number; y: number; width: number; height: number; color?: string }[]> = {};
+    for (const [k, list] of Object.entries(redactions)) {
+      const idx = Number(k);
+      if (idx >= 0 && idx < len) {
+        nextRedactions[len - 1 - idx] = list || [];
+      }
+    }
+    set({
+      pages: reversed,
+      annotations: nextAnnotations,
+      redactions: nextRedactions,
+      currentPageIndex: len - 1 - currentPageIndex,
+      selectedPageIndices: selectedPageIndices.map((idx) => len - 1 - idx),
+    });
+  },
+
+  insertBlankPage: async (afterIndex, preset = 'match') => {
+    const { pages, sourceDocs, currentPageIndex, annotations, redactions } = get();
+    const { createBlankPdfPageBytes, resolveBlankPageDimensions } = await import('../services/pageAnalysisService');
+    const targetAfter = afterIndex !== undefined ? afterIndex : currentPageIndex;
+    const insertAt = pages.length === 0 ? 0 : Math.max(0, Math.min(pages.length, targetAfter + 1));
+    const refPage = pages[targetAfter] || pages[currentPageIndex] || pages[0];
+    const dims = await resolveBlankPageDimensions(preset, sourceDocs, refPage);
+    const blankBytes = await createBlankPdfPageBytes(dims.width, dims.height);
+
+    get().pushHistory();
+    const latest = get();
+    const docId = `blank_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+    const newPage: PageItem = {
+      id: `${docId}_p0`,
+      sourceDocId: docId,
+      sourcePageIndex: 0,
+      rotation: 0,
+    };
+
+    const nextPages = [
+      ...latest.pages.slice(0, insertAt),
+      newPage,
+      ...latest.pages.slice(insertAt),
+    ];
+
+    const shiftedAnnotations: Record<number, Annotation[]> = {};
+    for (const [k, list] of Object.entries(latest.annotations)) {
+      const idx = Number(k);
+      const nextIdx = idx >= insertAt ? idx + 1 : idx;
+      shiftedAnnotations[nextIdx] = (list || []).map((a) => ({ ...a, pageIndex: nextIdx }));
+    }
+
+    const shiftedRedactions: Record<number, { id: string; x: number; y: number; width: number; height: number; color?: string }[]> = {};
+    for (const [k, list] of Object.entries(latest.redactions)) {
+      const idx = Number(k);
+      shiftedRedactions[idx >= insertAt ? idx + 1 : idx] = list || [];
+    }
+
+    set({
+      sourceDocs: { ...latest.sourceDocs, [docId]: blankBytes },
+      pages: nextPages,
+      annotations: shiftedAnnotations,
+      redactions: shiftedRedactions,
+      currentPageIndex: insertAt,
+      selectedPageIndices: [],
+    });
+  },
+
   setPageCrop: (index, crop) => {
     get().pushHistory();
     const { pages } = get();
@@ -1159,12 +1239,16 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   saveSignature: (dataUrl) => {
     const { savedSignatures } = get();
     if (!savedSignatures.includes(dataUrl)) {
-      set({ savedSignatures: [...savedSignatures, dataUrl] });
+      const next = [...savedSignatures, dataUrl];
+      set({ savedSignatures: next });
+      void import('../services/autosave').then((m) => m.persistSavedSignatures(next));
     }
   },
   deleteSavedSignature: (dataUrl) => {
     const { savedSignatures } = get();
-    set({ savedSignatures: savedSignatures.filter((s) => s !== dataUrl) });
+    const next = savedSignatures.filter((s) => s !== dataUrl);
+    set({ savedSignatures: next });
+    void import('../services/autosave').then((m) => m.persistSavedSignatures(next));
   },
   setPendingSignature: (dataUrl) => {
     set({ pendingSignature: dataUrl });
@@ -1299,3 +1383,18 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     });
   },
 }));
+
+if (typeof window !== 'undefined' && typeof indexedDB !== 'undefined') {
+  void import('../services/autosave')
+    .then((m) => m.loadSavedSignatures())
+    .then((stored) => {
+      if (stored.length > 0) {
+        const current = useEditorStore.getState().savedSignatures;
+        const merged = Array.from(new Set([...current, ...stored]));
+        if (merged.length !== current.length) {
+          useEditorStore.setState({ savedSignatures: merged });
+        }
+      }
+    })
+    .catch(() => {});
+}

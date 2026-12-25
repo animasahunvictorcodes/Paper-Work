@@ -5,6 +5,7 @@ import { pdfRenderer, RenderPageResult } from '../../services/pdfRenderer';
 import { renderScheduler } from '../../services/renderScheduler';
 import { AnnotationLayer } from '../editor/AnnotationLayer';
 import { CropOverlay } from '../editor/CropOverlay';
+import { useCropStore } from '../../store/cropStore';
 import { FloatingObjectToolbar } from './FloatingObjectToolbar';
 import { PhonePageNavigator } from './PhonePageNavigator';
 import { Maximize2, RefreshCw, AlertCircle, Clock, ChevronLeft, ChevronRight } from 'lucide-react';
@@ -82,6 +83,9 @@ export const PhoneCanvasViewport: React.FC<PhoneCanvasViewportProps> = ({
   const redactDragRef = useRef<{ startX: number; startY: number; origBox?: any } | null>(null);
 
   const activePage = pages[currentPageIndex];
+  const cropDraft = useCropStore((s) => s.drafts[currentPageIndex]);
+  const isCroppingActive = activeTool === 'crop' && (Boolean(cropDraft) || !activePage?.crop);
+  const appliedCrop = !isCroppingActive && activePage?.crop ? activePage.crop : null;
   const renderSeqRef = useRef(0);
   const renderTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastTapRef = useRef<{ time: number; x: number; y: number } | null>(null);
@@ -771,8 +775,33 @@ export const PhoneCanvasViewport: React.FC<PhoneCanvasViewportProps> = ({
         }}
       >
         <div
+          className={
+            appliedCrop && canvasDims.width > 0
+              ? 'relative overflow-hidden shadow-2xl bg-white border border-paper-300 dark:border-paper-800'
+              : 'relative shadow-2xl bg-white border border-paper-300 dark:border-paper-800'
+          }
+          style={
+            appliedCrop && canvasDims.width > 0
+              ? {
+                  width: `${Math.round(canvasDims.width * appliedCrop.width)}px`,
+                  height: `${Math.round(canvasDims.height * appliedCrop.height)}px`,
+                }
+              : undefined
+          }
+        >
+        <div
           onClick={handlePageClick}
-          className="relative shadow-2xl bg-white border border-paper-300 dark:border-paper-800"
+          className="relative bg-white"
+          style={
+            appliedCrop && canvasDims.width > 0
+              ? {
+                  width: `${canvasDims.width}px`,
+                  height: `${canvasDims.height}px`,
+                  marginLeft: `${-Math.round(canvasDims.width * appliedCrop.x)}px`,
+                  marginTop: `${-Math.round(canvasDims.height * appliedCrop.y)}px`,
+                }
+              : undefined
+          }
         >
           {/* Base PDF Canvas */}
           <canvas
@@ -796,7 +825,7 @@ export const PhoneCanvasViewport: React.FC<PhoneCanvasViewportProps> = ({
           )}
 
           {/* Crop Overlay */}
-          {activeTool === 'crop' && canvasDims.width > 0 && (
+          {isCroppingActive && canvasDims.width > 0 && (
             <CropOverlay
               canvasWidth={canvasDims.width}
               canvasHeight={canvasDims.height}
@@ -943,6 +972,7 @@ export const PhoneCanvasViewport: React.FC<PhoneCanvasViewportProps> = ({
                 .replace('1', String(currentPageIndex + 1))}
             </div>
           )}
+        </div>
         </div>
       </div>
 

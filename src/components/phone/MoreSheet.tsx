@@ -3,7 +3,7 @@ import { useEditorStore, EditorTool } from '../../store/editorStore';
 import { useTheme } from '../../context/ThemeContext';
 import { useMascot } from '../../context/MascotContext';
 import { Mascot } from '../brand/Mascot';
-import { clearIndexedDBSession } from '../../services/autosave';
+import { clearIndexedDBSession, clearAllLocalData } from '../../services/autosave';
 import { toastManager } from '../../services/toastManager';
 import { PhoneBottomSheet } from './PhoneBottomSheet';
 import {
@@ -56,6 +56,7 @@ export const MoreSheet: React.FC<MoreSheetProps> = ({
   const handleClearData = async () => {
     try {
       await clearIndexedDBSession();
+      await clearAllLocalData();
       localStorage.clear();
       resetEditor();
       toastManager.show({ message: 'All local edits and saved sessions cleared.', type: 'info' });

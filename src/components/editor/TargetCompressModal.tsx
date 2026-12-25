@@ -229,12 +229,20 @@ export const TargetCompressModal: React.FC<TargetCompressModalProps> = ({
     toastManager.show('Compressed PDF downloaded.', 'success');
   };
 
-  const handleApplyToEditor = () => {
+  const handleApplyToEditor = async () => {
     if (!compressResult?.compressedBytes) return;
+    let pageCount = useEditorStore.getState().pages.length || 1;
+    try {
+      const { PDFDocument } = await import('pdf-lib');
+      const doc = await PDFDocument.load(compressResult.compressedBytes, { ignoreEncryption: true });
+      pageCount = doc.getPageCount() || pageCount;
+    } catch {
+      // fallback to store page count
+    }
     setDocument(
       fileName.replace(/\.pdf$/i, '') + '-compressed.pdf',
       compressResult.compressedBytes,
-      1
+      pageCount
     );
     toastManager.show('Applied compressed document to editor.', 'success');
     onClose();

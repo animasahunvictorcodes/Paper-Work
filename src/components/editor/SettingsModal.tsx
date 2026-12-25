@@ -7,6 +7,7 @@ import { storageManager, OcrLanguageInfo, StorageEstimateInfo } from '../../serv
 import { pwaShareService, OfflineStatusReport } from '../../services/pwaShareService';
 import { deviceTierService, PerformanceModePreference } from '../../services/deviceTier';
 import { Mascot } from '../brand/Mascot';
+import { ConfirmDialog } from '../ui/ConfirmDialog';
 import {
   CursorStyle,
   INK_PALETTES,
@@ -235,10 +236,14 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, d
     setOcrLangs(storageManager.getOcrLanguages());
   };
 
-  const handleClearLocalData = async () => {
-    if (!window.confirm('Clear all local workspace data (autosaved drafts, recent actions, and cached previews)? Your exported PDFs will not be affected.')) {
-      return;
-    }
+  const [confirmClearOpen, setConfirmClearOpen] = useState(false);
+
+  const handleClearLocalData = () => {
+    setConfirmClearOpen(true);
+  };
+
+  const executeClearLocalData = async () => {
+    setConfirmClearOpen(false);
     setClearingData(true);
     try {
       await clearIndexedDBSession();
@@ -1193,6 +1198,18 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, d
           </button>
         </div>
       </div>
+
+      <ConfirmDialog
+        isOpen={confirmClearOpen}
+        title="Clear local workspace data"
+        message="Clear all local workspace data (autosaved drafts, recent actions, and cached previews)? Your exported PDFs will not be affected."
+        confirmLabel="Clear data"
+        cancelLabel="Cancel"
+        destructive
+        historyKey="confirmClearSettingsData"
+        onConfirm={executeClearLocalData}
+        onCancel={() => setConfirmClearOpen(false)}
+      />
     </div>
   );
 };

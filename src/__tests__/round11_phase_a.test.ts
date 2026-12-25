@@ -231,7 +231,7 @@ describe('Round 11 Phase A: One Clip, Visible and Alive on Touch', () => {
       expect(quickActionsSrc).toContain('Danger Zone');
       expect(quickActionsSrc).toContain('Close document');
       expect(quickActionsSrc).toContain('Clear local data');
-      expect(quickActionsSrc).toContain('confirm(');
+      expect(quickActionsSrc).toContain('ConfirmDialog');
     });
   });
 

@@ -154,10 +154,19 @@ export const CleanDocumentModal: React.FC<CleanDocumentModalProps> = ({
     const res = await executeSanitize();
     if (!res) return;
 
+    let pageCount = useEditorStore.getState().pages.length || 1;
+    try {
+      const { PDFDocument } = await import('pdf-lib');
+      const doc = await PDFDocument.load(res.sanitizedBytes, { ignoreEncryption: true });
+      pageCount = doc.getPageCount() || pageCount;
+    } catch {
+      // fallback to store page count
+    }
+
     setDocument(
       fileName.replace(/\.pdf$/i, '') + '-clean.pdf',
       res.sanitizedBytes,
-      1
+      pageCount
     );
     toastManager.show('Clean document loaded into editor.', 'success');
     onClose();

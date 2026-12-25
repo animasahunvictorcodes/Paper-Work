@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { Sheet, Dialog, Stack, Row, Banner, Chip } from '../ui';
 import { formBuilderService, FormFieldDefinition, FormFieldType } from '../../services/formBuilderService';
-import { Shield, Edit3, AlignLeft, Check, CheckCircle, ChevronDown, PenLine, Trash2, Download } from 'lucide-react';
+import { Shield, Edit3, AlignLeft, Check, CheckCircle, ChevronDown, PenLine, Trash2, Download, Upload } from 'lucide-react';
 
 interface FormBuilderModalProps {
   isOpen: boolean;
@@ -158,6 +158,33 @@ export const FormBuilderModal: React.FC<FormBuilderModalProps> = ({
       onNotify?.('Form data CSV exported successfully', 'success');
     } catch {
       onNotify?.('Failed to export form data', 'error');
+    }
+  };
+
+  const importJsonRef = useRef<HTMLInputElement>(null);
+
+  const handleImportJson = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !activePdfBytes) return;
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text);
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+        onNotify?.('JSON file must contain key-value pairs mapping field names to values.', 'warning');
+        return;
+      }
+      const normalized: Record<string, string | boolean> = {};
+      for (const [k, v] of Object.entries(parsed)) {
+        if (typeof v === 'boolean') normalized[k] = v;
+        else if (v !== null && v !== undefined) normalized[k] = String(v);
+      }
+      const updatedPdf = await formBuilderService.importFormData(activePdfBytes, normalized);
+      onApplyFields(updatedPdf, `Populated form fields from ${file.name}`);
+      onClose();
+    } catch {
+      onNotify?.('Could not parse JSON form data or populate fields.', 'error');
+    } finally {
+      e.target.value = '';
     }
   };
 
@@ -412,6 +439,22 @@ export const FormBuilderModal: React.FC<FormBuilderModalProps> = ({
               <span>Export Form Data as CSV</span>
             </button>
           </div>
+
+          <input
+            ref={importJsonRef}
+            type="file"
+            accept=".json,application/json"
+            className="hidden"
+            onChange={handleImportJson}
+          />
+          <button
+            type="button"
+            className="w-full px-4 py-2.5 rounded-xl border-2 border-dashed border-paper-300 dark:border-paper-600 font-semibold text-xs hover:border-accent hover:text-accent flex items-center justify-center gap-2 min-h-[44px]"
+            onClick={() => importJsonRef.current?.click()}
+          >
+            <Upload className="w-4 h-4 text-accent" />
+            <span>Import Saved Form Data (.json)</span>
+          </button>
         </Stack>
       )}
     </Stack>

@@ -19,6 +19,9 @@ import JSZip from 'jszip';
 import { PDFDocument, rgb, StandardFonts } from 'pdf-lib';
 import { pdfRenderer } from '../../services/pdfRenderer';
 import { convertImagesToPdf } from '../../services/imageToPdf';
+import { generateDocxBytes, buildColumnAlignedCsv, DocxPageInput, PositionedCsvItem } from '../../services/docxExporter';
+import { parsePageRangeExpression } from '../../services/pageAnalysisService';
+import { toastManager } from '../../services/toastManager';
 
 const triggerBlobDownload = (blob: Blob, downloadName: string) => {
   const url = URL.createObjectURL(blob);
@@ -49,6 +52,7 @@ export const ConvertPanel: React.FC = () => {
   const [searchParams] = useSearchParams();
   const [mode, setMode] = useState<'to-image' | 'to-pdf' | 'text' | 'csv' | 'flatten'>('to-image');
   const [imageFormat, setImageFormat] = useState<'png' | 'jpeg'>('png');
+  const [imageRangeInput, setImageRangeInput] = useState<string>('');
   const [dpi, setDpi] = useState<number>(150);
   const [pageSize, setPageSize] = useState<'fit' | 'a4' | 'letter'>('fit');
   const [margin, setMargin] = useState<number>(0);
@@ -116,15 +120,28 @@ export const ConvertPanel: React.FC = () => {
     }
   };
 
-  // Convert all pages to ZIP of images
+  // Convert all (or custom range) pages to ZIP of images
   const handleExportAllImagesZip = async () => {
+    const trimmedRange = imageRangeInput.trim();
+    const targetIndices = trimmedRange
+      ? parsePageRangeExpression(trimmedRange, pages.length)
+      : pages.map((_, i) => i);
+
+    if (targetIndices.length === 0) {
+      toastManager.show({
+        message: `Enter valid page numbers between 1 and ${pages.length} (e.g. 1-3, 5).`,
+        type: 'warning',
+      });
+      return;
+    }
+
     setIsProcessing(true);
-    setStatusMessage('Converting all pages...');
+    setStatusMessage(`Converting ${targetIndices.length} ${targetIndices.length === 1 ? 'page' : 'pages'}...`);
     try {
       const zip = new JSZip();
       const scale = dpi / 72;
 
-      for (let i = 0; i < pages.length; i++) {
+      for (const i of targetIndices) {
         const page = pages[i];
         const bytes = sourceDocs[page.sourceDocId];
         const docProxy = await pdfRenderer.loadDocument(bytes, page.sourceDocId);
@@ -195,6 +212,54 @@ export const ConvertPanel: React.FC = () => {
       triggerBlobDownload(blob, `${fileName ? fileName.replace('.pdf', '') : 'document'}_text.txt`);
     } catch (err) {
       console.warn('Export text error:', err);
+    } finally {
+      setIsProcessing(false);
+      setStatusMessage(null);
+    }
+  };
+
+  // Real OOXML Word (.docx) Exporter
+  const handleExportDocx = async () => {
+    if (pages.length === 0) return;
+    setIsProcessing(true);
+    setStatusMessage('Building Office Word (.docx) package...');
+    try {
+      const docxPages: DocxPageInput[] = [];
+      for (let i = 0; i < pages.length; i++) {
+        const page = pages[i];
+        const bytes = sourceDocs[page.sourceDocId];
+        const docProxy = await pdfRenderer.loadDocument(bytes, page.sourceDocId);
+        const textItems = await pdfRenderer.extractTextLayer(
+          docProxy,
+          page.sourcePageIndex + 1,
+          1.0,
+          page.rotation
+        );
+        docxPages.push({
+          pageNumber: i + 1,
+          lines: textItems.map((it) => ({
+            str: it.str,
+            x: it.x,
+            y: it.y,
+            width: it.width,
+            height: it.height,
+            fontName: it.fontName,
+          })),
+        });
+      }
+
+      const cleanTitle = (fileName || 'Document').replace(/\.pdf$/i, '');
+      const docxBytes = await generateDocxBytes(cleanTitle, docxPages);
+      const blob = new Blob([docxBytes as unknown as BlobPart], {
+        type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      });
+      triggerBlobDownload(blob, `${cleanTitle}.docx`);
+      toastManager.show({
+        message: 'Exported editable Word (.docx) document.',
+        type: 'success',
+      });
+    } catch (err) {
+      console.warn('Export DOCX error:', err);
     } finally {
       setIsProcessing(false);
       setStatusMessage(null);
@@ -316,32 +381,25 @@ export const ConvertPanel: React.FC = () => {
   const handleExportPdfTablesToCsv = async () => {
     if (pages.length === 0) return;
     setIsProcessing(true);
-    setStatusMessage('Scanning PDF pages for tabular rows...');
+    setStatusMessage('Aligning tabular columns across PDF pages...');
     try {
-      let csvContent = '';
+      const pagesItems: PositionedCsvItem[][] = [];
       for (let i = 0; i < pages.length; i++) {
         const page = pages[i];
         const bytes = sourceDocs[page.sourceDocId];
         const docProxy = await pdfRenderer.loadDocument(bytes, page.sourceDocId);
         const textItems = await pdfRenderer.extractTextLayer(docProxy, page.sourcePageIndex + 1, 1.0, page.rotation);
-        
-        // Group by horizontal bands (lines)
-        const rowMap = new Map<number, typeof textItems>();
-        for (const item of textItems) {
-          // Snap Y to nearest 6pt grid
-          const snappedY = Math.round(item.y / 6) * 6;
-          if (!rowMap.has(snappedY)) rowMap.set(snappedY, []);
-          rowMap.get(snappedY)!.push(item);
-        }
-
-        const sortedYs = Array.from(rowMap.keys()).sort((a, b) => a - b);
-        for (const y of sortedYs) {
-          const cells = rowMap.get(y)!.sort((a, b) => a.x - b.x);
-          const escapedRow = cells.map(c => `"${c.str.replace(/"/g, '""')}"`).join(',');
-          csvContent += `${escapedRow}\n`;
-        }
+        pagesItems.push(
+          textItems.map((t) => ({
+            str: t.str,
+            x: t.x,
+            y: t.y,
+            width: t.width,
+          }))
+        );
       }
 
+      const csvContent = buildColumnAlignedCsv(pagesItems);
       const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8' });
       triggerBlobDownload(blob, `${fileName ? fileName.replace('.pdf', '') : 'document'}_data.csv`);
     } catch (err) {
@@ -417,7 +475,7 @@ export const ConvertPanel: React.FC = () => {
     }
   };
 
-  // Smallpdf-style CSV to PDF Table Converter (100% In-Browser, Zero Network Egress)
+  // CSV to PDF Table Converter (100% In-Browser, Zero Network Egress)
   const handleCsvToPdf = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -593,7 +651,7 @@ export const ConvertPanel: React.FC = () => {
     }
   };
 
-  // Smallpdf-style Flatten PDF (bakes all annotations and form fields into static high-res images)
+  // Flatten PDF (bakes all annotations and form fields into static high-res images)
   const handleFlattenPdf = async () => {
     if (pages.length === 0) return;
     setIsProcessing(true);
@@ -778,6 +836,19 @@ export const ConvertPanel: React.FC = () => {
             </select>
           </div>
 
+          <div>
+            <label className="block text-xs font-sans text-paper-500 mb-1">
+              Page Range (optional)
+            </label>
+            <input
+              type="text"
+              value={imageRangeInput}
+              onChange={(e) => setImageRangeInput(e.target.value)}
+              placeholder={`All (${pages.length} pages) e.g. 1-3, 5`}
+              className="w-full px-2.5 py-1.5 text-xs rounded border border-paper-300 dark:border-paper-700 bg-white dark:bg-paper-950 font-sans"
+            />
+          </div>
+
           <div className="space-y-2 pt-2">
             <button
               onClick={handleExportSingleImage}
@@ -858,30 +929,36 @@ export const ConvertPanel: React.FC = () => {
             </p>
             <div className="space-y-1.5">
               <button
-                onClick={handleExportWord}
+                onClick={handleExportDocx}
                 disabled={isProcessing || pages.length === 0}
                 className="w-full py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold font-sans rounded shadow-flat-sm flex items-center justify-center gap-1.5 disabled:opacity-40"
-                title="Export as Microsoft Word / Google Docs document (.doc)"
+                title="Export genuine Office Open XML (.docx) document"
               >
                 <Download className="w-3.5 h-3.5" />
-                <span>Export Word (.doc)</span>
+                <span>Export Word (.docx)</span>
               </button>
-              <div className="grid grid-cols-2 gap-1.5">
+              <div className="grid grid-cols-3 gap-1.5">
+                <button
+                  onClick={handleExportWord}
+                  disabled={isProcessing || pages.length === 0}
+                  className="w-full py-1.5 bg-paper-200 dark:bg-paper-800 hover:bg-paper-300 dark:hover:bg-paper-700 text-paper-900 dark:text-paper-100 text-[11px] font-bold font-sans rounded border border-paper-300 dark:border-paper-700 flex items-center justify-center gap-1 disabled:opacity-40"
+                  title="Legacy Word HTML (.doc)"
+                >
+                  <span>.doc</span>
+                </button>
                 <button
                   onClick={handleExportText}
                   disabled={isProcessing || pages.length === 0}
-                  className="w-full py-1.5 bg-paper-200 dark:bg-paper-800 hover:bg-paper-300 dark:hover:bg-paper-700 text-paper-900 dark:text-paper-100 text-xs font-bold font-sans rounded border border-paper-300 dark:border-paper-700 flex items-center justify-center gap-1 disabled:opacity-40"
+                  className="w-full py-1.5 bg-paper-200 dark:bg-paper-800 hover:bg-paper-300 dark:hover:bg-paper-700 text-paper-900 dark:text-paper-100 text-[11px] font-bold font-sans rounded border border-paper-300 dark:border-paper-700 flex items-center justify-center gap-1 disabled:opacity-40"
                 >
-                  <Download className="w-3 h-3 text-accent" />
-                  <span>Text (.txt)</span>
+                  <span>.txt</span>
                 </button>
                 <button
                   onClick={handleExportMarkdown}
                   disabled={isProcessing || pages.length === 0}
-                  className="w-full py-1.5 bg-paper-200 dark:bg-paper-800 hover:bg-paper-300 dark:hover:bg-paper-700 text-paper-900 dark:text-paper-100 text-xs font-bold font-sans rounded border border-paper-300 dark:border-paper-700 flex items-center justify-center gap-1 disabled:opacity-40"
+                  className="w-full py-1.5 bg-paper-200 dark:bg-paper-800 hover:bg-paper-300 dark:hover:bg-paper-700 text-paper-900 dark:text-paper-100 text-[11px] font-bold font-sans rounded border border-paper-300 dark:border-paper-700 flex items-center justify-center gap-1 disabled:opacity-40"
                 >
-                  <Download className="w-3 h-3 text-accent" />
-                  <span>Markdown (.md)</span>
+                  <span>.md</span>
                 </button>
               </div>
             </div>
@@ -910,7 +987,7 @@ export const ConvertPanel: React.FC = () => {
         </div>
       )}
 
-      {/* Mode 4: Smallpdf-style CSV & Spreadsheet Tools */}
+      {/* Mode 4: CSV & Spreadsheet Tools */}
       {mode === 'csv' && (
         <div className="space-y-4">
           <div className="p-3 rounded-lg border border-paper-300 dark:border-paper-700 bg-white dark:bg-paper-950 space-y-2">
@@ -1006,7 +1083,7 @@ export const ConvertPanel: React.FC = () => {
         </div>
       )}
 
-      {/* Mode 5: Smallpdf-style Flatten PDF */}
+      {/* Mode 5: Flatten PDF */}
       {mode === 'flatten' && (
         <div className="space-y-4">
           <div className="p-3.5 rounded-lg border border-paper-300 dark:border-paper-700 bg-white dark:bg-paper-950 space-y-2.5">

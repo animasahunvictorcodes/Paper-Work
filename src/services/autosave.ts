@@ -9,6 +9,7 @@ import {
 const AUTOSAVE_EDITS_KEY = 'paperwork_autosave_edits';
 const AUTOSAVE_TEMP_KEY = 'paperwork_autosave_temp';
 const AUTOSAVE_ORIGINAL_PREFIX = 'paperwork_orig_';
+const SAVED_SIGNATURES_KEY = 'paperwork_saved_signatures';
 export const CURRENT_SCHEMA_VERSION = 1;
 
 export interface SavedEditsLog {
@@ -180,6 +181,23 @@ export async function clearIndexedDBSession(): Promise<void> {
     await del(AUTOSAVE_EDITS_KEY);
   } catch (err) {
     console.warn('Clearing autosave failed:', err);
+  }
+}
+
+export async function loadSavedSignatures(): Promise<string[]> {
+  try {
+    const stored = await get<string[]>(SAVED_SIGNATURES_KEY);
+    return Array.isArray(stored) ? stored.filter((s) => typeof s === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+export async function persistSavedSignatures(signatures: string[]): Promise<void> {
+  try {
+    await set(SAVED_SIGNATURES_KEY, signatures);
+  } catch {
+    // Non-fatal if storage unavailable
   }
 }
 

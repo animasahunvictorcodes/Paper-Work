@@ -44,6 +44,8 @@ export const SignaturePad: React.FC<SignaturePadProps> = ({
   const [penWidth, setPenWidth] = useState(2.5);
   const [rememberOnDevice, setRememberOnDevice] = useState(false); // OFF by default (Requirement M3.3)
   const [showLearnMore, setShowLearnMore] = useState(false);
+  const [showInitialsInput, setShowInitialsInput] = useState(false);
+  const [initialsValue, setInitialsValue] = useState('JD');
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -357,9 +359,9 @@ export const SignaturePad: React.FC<SignaturePadProps> = ({
     }
   };
 
-  // Add Initials uses the exact same pipeline (Requirement M3.3)
-  const handleAddInitialsStamp = () => {
-    const initials = window.prompt('Enter your initials:', 'JD') || 'JD';
+  // Add Initials uses the exact same pipeline without native prompt (Requirement M3.3)
+  const handleAddInitialsStamp = (rawInitials?: string) => {
+    const initials = (rawInitials ?? initialsValue).trim() || 'JD';
     const offCanvas = document.createElement('canvas');
     offCanvas.width = 140;
     offCanvas.height = 80;
@@ -368,9 +370,44 @@ export const SignaturePad: React.FC<SignaturePadProps> = ({
       ctx.fillStyle = penColor;
       ctx.font = 'italic bold 36px "Caveat", cursive, Georgia';
       ctx.textBaseline = 'middle';
-      ctx.fillText(initials.toUpperCase(), 15, 40);
+      ctx.fillText(initials.toUpperCase().slice(0, 5), 15, 40);
+      setShowInitialsInput(false);
       proceedToPlacement(offCanvas.toDataURL('image/png'));
     }
+  };
+
+  // Quick Form Marks (Checkmark, Cross, Bullet Dot)
+  const handleAddQuickMark = (symbol: 'check' | 'cross' | 'dot') => {
+    const offCanvas = document.createElement('canvas');
+    offCanvas.width = 80;
+    offCanvas.height = 80;
+    const ctx = offCanvas.getContext('2d');
+    if (!ctx) return;
+    ctx.strokeStyle = penColor;
+    ctx.fillStyle = penColor;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = 8;
+
+    if (symbol === 'check') {
+      ctx.beginPath();
+      ctx.moveTo(16, 44);
+      ctx.lineTo(34, 62);
+      ctx.lineTo(66, 20);
+      ctx.stroke();
+    } else if (symbol === 'cross') {
+      ctx.beginPath();
+      ctx.moveTo(20, 20);
+      ctx.lineTo(60, 60);
+      ctx.moveTo(60, 20);
+      ctx.lineTo(20, 60);
+      ctx.stroke();
+    } else {
+      ctx.beginPath();
+      ctx.arc(40, 40, 14, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    proceedToPlacement(offCanvas.toDataURL('image/png'), true);
   };
 
   return (
@@ -390,7 +427,7 @@ export const SignaturePad: React.FC<SignaturePadProps> = ({
         </button>
       </div>
 
-      {/* Date & Initials Quick Marks */}
+      {/* Date, Initials & Quick Form Marks */}
       <div className="grid grid-cols-2 gap-2">
         <button
           type="button"
@@ -402,11 +439,70 @@ export const SignaturePad: React.FC<SignaturePadProps> = ({
         </button>
         <button
           type="button"
-          onClick={handleAddInitialsStamp}
-          className="min-h-[44px] flex items-center justify-center gap-1.5 p-2 bg-paper-100 dark:bg-paper-800 hover:bg-paper-200 dark:hover:bg-paper-700 text-xs font-bold rounded-xl border border-paper-200 dark:border-paper-700"
+          onClick={() => setShowInitialsInput((v) => !v)}
+          className={`min-h-[44px] flex items-center justify-center gap-1.5 p-2 text-xs font-bold rounded-xl border ${
+            showInitialsInput
+              ? 'bg-accent/15 border-accent text-accent'
+              : 'bg-paper-100 dark:bg-paper-800 hover:bg-paper-200 dark:hover:bg-paper-700 border-paper-200 dark:border-paper-700'
+          }`}
         >
           <User className="w-4 h-4 text-accent" />
           <span>Add Initials</span>
+        </button>
+      </div>
+
+      {showInitialsInput && (
+        <div className="p-2.5 rounded-xl bg-paper-100 dark:bg-paper-800 border border-paper-300 dark:border-paper-700 flex items-center gap-2">
+          <input
+            type="text"
+            value={initialsValue}
+            onChange={(e) => setInitialsValue(e.target.value.slice(0, 5))}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') handleAddInitialsStamp();
+            }}
+            placeholder="JD"
+            maxLength={5}
+            aria-label="Enter your initials"
+            className="px-2.5 py-1.5 text-xs font-bold uppercase rounded-lg border border-paper-300 dark:border-paper-600 bg-white dark:bg-paper-900"
+            style={{ width: '76px' }}
+          />
+          <button
+            type="button"
+            onClick={() => handleAddInitialsStamp()}
+            className="flex-1 py-1.5 px-3 rounded-lg bg-accent hover:bg-accent-hover text-white text-xs font-bold"
+          >
+            Place Initials
+          </button>
+        </div>
+      )}
+
+      <div className="grid grid-cols-3 gap-1.5">
+        <button
+          type="button"
+          onClick={() => handleAddQuickMark('check')}
+          className="py-1.5 px-2 bg-paper-50 dark:bg-paper-900 hover:border-accent border border-paper-200 dark:border-paper-700 rounded-lg text-xs font-bold flex items-center justify-center gap-1"
+          title="Tap anywhere on page to place a Checkmark"
+        >
+          <Check className="w-3.5 h-3.5 text-emerald-600" />
+          <span>Check</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => handleAddQuickMark('cross')}
+          className="py-1.5 px-2 bg-paper-50 dark:bg-paper-900 hover:border-accent border border-paper-200 dark:border-paper-700 rounded-lg text-xs font-bold flex items-center justify-center gap-1"
+          title="Tap anywhere on page to place an X Mark"
+        >
+          <X className="w-3.5 h-3.5 text-red-600" />
+          <span>Cross</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => handleAddQuickMark('dot')}
+          className="py-1.5 px-2 bg-paper-50 dark:bg-paper-900 hover:border-accent border border-paper-200 dark:border-paper-700 rounded-lg text-xs font-bold flex items-center justify-center gap-1"
+          title="Tap anywhere on page to place a Bullet Dot"
+        >
+          <span className="w-2.5 h-2.5 rounded-full inline-block" style={{ backgroundColor: 'currentColor' }} />
+          <span>Dot</span>
         </button>
       </div>
 
