@@ -43,13 +43,13 @@ export const Dialog: React.FC<DialogProps> = ({
       role="dialog"
       aria-modal="true"
       aria-label={typeof title === 'string' ? title : 'Dialog'}
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs select-none"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs select-none animate-backdrop-in"
       onClick={onClose}
     >
       <div
         ref={dialogRef}
         onClick={(e) => e.stopPropagation()}
-        className={`w-full ${maxWidth} max-w-[calc(100dvw-32px)] max-h-[calc(100dvh-32px)] bg-paper-50 dark:bg-paper-900 border-2 border-paper-900 dark:border-paper-700 rounded-2xl shadow-2xl flex flex-col font-sans animate-float-up overflow-hidden`}
+        className={`w-full ${maxWidth} max-w-[calc(100dvw-32px)] max-h-[calc(100dvh-32px)] bg-paper-50 dark:bg-paper-900 border-2 border-paper-900 dark:border-paper-700 rounded-2xl shadow-2xl flex flex-col font-sans animate-dialog-in overflow-hidden`}
       >
         {/* Header */}
         {(title || description) && (

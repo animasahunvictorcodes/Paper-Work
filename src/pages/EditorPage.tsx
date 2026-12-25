@@ -535,42 +535,59 @@ export const EditorPage: React.FC = () => {
     };
   }, [desktopThumbnailsOpen, rightPanelOpen, sidebarWidth, rightPanelWidth]);
 
-  // Recompute Fit width whenever a panel opens, closes, or resizes after initial mount (C4)
+  // Recompute Fit width whenever a panel opens, closes, or finishes resizing (C4)
   const panelFitSyncInitRef = useRef(false);
   useEffect(() => {
     if (!panelFitSyncInitRef.current) {
       panelFitSyncInitRef.current = true;
       return;
     }
+    if (isResizingSidebar || isResizingRightPanel) return;
     const frame = requestAnimationFrame(() => {
       window.dispatchEvent(new CustomEvent('recompute-fit-width'));
     });
     return () => cancelAnimationFrame(frame);
-  }, [desktopThumbnailsOpen, rightPanelOpen, sidebarWidth, rightPanelWidth]);
+  }, [desktopThumbnailsOpen, rightPanelOpen, sidebarWidth, rightPanelWidth, isResizingSidebar, isResizingRightPanel]);
 
   const startSidebarResize = (e: React.PointerEvent) => {
     e.preventDefault();
     setIsResizingSidebar(true);
     const startX = e.clientX;
     const startW = sidebarWidth;
+    let latestW = startW;
+    let rafId = 0;
+    const prevCursor = document.body.style.cursor;
+    const prevSelect = document.body.style.userSelect;
+    document.body.style.cursor = 'col-resize';
+    document.body.style.userSelect = 'none';
 
     const onMove = (ev: PointerEvent) => {
       const maxAllowed = Math.max(200, window.innerWidth - (rightPanelOpen ? rightPanelWidth : 0) - 560);
-      const newW = Math.min(maxAllowed, Math.max(200, startW + (ev.clientX - startX)));
-      setSidebarWidth(newW);
-      try {
-        localStorage.setItem('paperwork_sidebar_width', String(newW));
-      } catch {}
+      latestW = Math.min(maxAllowed, Math.max(200, Math.round(startW + (ev.clientX - startX))));
+      if (rafId) return;
+      rafId = requestAnimationFrame(() => {
+        rafId = 0;
+        setSidebarWidth(latestW);
+      });
     };
 
     const onUp = () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      setSidebarWidth(latestW);
       setIsResizingSidebar(false);
+      document.body.style.cursor = prevCursor;
+      document.body.style.userSelect = prevSelect;
+      try {
+        localStorage.setItem('paperwork_sidebar_width', String(latestW));
+      } catch {}
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onUp);
     };
 
     window.addEventListener('pointermove', onMove);
     window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onUp);
   };
 
   const startRightPanelResize = (e: React.PointerEvent) => {
@@ -578,25 +595,41 @@ export const EditorPage: React.FC = () => {
     setIsResizingRightPanel(true);
     const startX = e.clientX;
     const startW = rightPanelWidth;
+    let latestW = startW;
+    let rafId = 0;
+    const prevCursor = document.body.style.cursor;
+    const prevSelect = document.body.style.userSelect;
+    document.body.style.cursor = 'col-resize';
+    document.body.style.userSelect = 'none';
 
     const onMove = (ev: PointerEvent) => {
       // Dragging left increases right panel width, ensuring canvas >= 560px
       const maxAllowed = Math.max(260, window.innerWidth - (desktopThumbnailsOpen ? sidebarWidth : 40) - 560);
-      const newW = Math.min(maxAllowed, Math.max(260, startW - (ev.clientX - startX)));
-      setRightPanelWidth(newW);
-      try {
-        localStorage.setItem('paperwork_right_panel_width', String(newW));
-      } catch {}
+      latestW = Math.min(maxAllowed, Math.max(260, Math.round(startW - (ev.clientX - startX))));
+      if (rafId) return;
+      rafId = requestAnimationFrame(() => {
+        rafId = 0;
+        setRightPanelWidth(latestW);
+      });
     };
 
     const onUp = () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      setRightPanelWidth(latestW);
       setIsResizingRightPanel(false);
+      document.body.style.cursor = prevCursor;
+      document.body.style.userSelect = prevSelect;
+      try {
+        localStorage.setItem('paperwork_right_panel_width', String(latestW));
+      } catch {}
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onUp);
     };
 
     window.addEventListener('pointermove', onMove);
     window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onUp);
   };
 
   // Comprehensive Desktop-Class Keyboard Shortcuts
@@ -1979,7 +2012,11 @@ export const EditorPage: React.FC = () => {
           <div
             data-tour="thumbnails"
             className="hidden md:flex flex-shrink-0 h-full relative"
-            style={{ width: `${sidebarWidth}px` }}
+            style={{
+              width: `${sidebarWidth}px`,
+              transition: isResizingSidebar ? 'none' : 'width 200ms cubic-bezier(0.22, 1, 0.36, 1)',
+              willChange: isResizingSidebar ? 'width' : undefined,
+            }}
           >
             <PageThumbnails
               width={sidebarWidth}
@@ -1991,9 +2028,9 @@ export const EditorPage: React.FC = () => {
             {/* Draggable Divider Splitter Handle */}
             <div
               onPointerDown={startSidebarResize}
-              onDoubleClick={() => setSidebarWidth(240)}
-              className={`absolute top-0 right-0 w-2 h-full cursor-col-resize select-none flex items-center justify-center z-30 transition-colors group ${
-                isResizingSidebar ? 'bg-accent' : 'hover:bg-accent/30'
+              onDoubleClick={() => setSidebarWidth(260)}
+              className={`absolute top-0 right-0 w-3 h-full cursor-col-resize select-none flex items-center justify-center z-30 transition-colors group ${
+                isResizingSidebar ? 'bg-accent/80' : 'hover:bg-accent/25'
               }`}
               title="Drag to resize pages sidebar (double-click to reset to default)"
             >
@@ -2034,14 +2071,18 @@ export const EditorPage: React.FC = () => {
               data-tour="properties-panel"
               data-clip-target="properties-panel"
               className="hidden md:flex flex-col flex-shrink-0 h-full border-l border-paper-300 dark:border-paper-800 bg-paper-50 dark:bg-paper-900 overflow-hidden max-lg:fixed max-lg:inset-y-0 max-lg:right-0 max-lg:z-40 max-lg:shadow-2xl max-lg:!w-[min(340px,88vw)] lg:relative"
-              style={{ width: `${rightPanelWidth}px` }}
+              style={{
+                width: `${rightPanelWidth}px`,
+                transition: isResizingRightPanel ? 'none' : 'width 200ms cubic-bezier(0.22, 1, 0.36, 1)',
+                willChange: isResizingRightPanel ? 'width' : undefined,
+              }}
             >
             {/* Draggable Left Divider Splitter Handle */}
             <div
               onPointerDown={startRightPanelResize}
               onDoubleClick={() => setRightPanelWidth(320)}
-              className={`absolute top-0 left-0 w-2 h-full cursor-col-resize select-none flex items-center justify-center z-30 transition-colors group ${
-                isResizingRightPanel ? 'bg-accent' : 'hover:bg-accent/30'
+              className={`absolute top-0 left-0 w-3 h-full cursor-col-resize select-none flex items-center justify-center z-30 transition-colors group ${
+                isResizingRightPanel ? 'bg-accent/80' : 'hover:bg-accent/25'
               }`}
               title="Drag to resize tool panel (double-click to reset to default)"
             >
