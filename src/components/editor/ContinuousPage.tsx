@@ -195,7 +195,7 @@ export const ContinuousPage: React.FC<ContinuousPageProps> = ({
       <div
         data-testid={`page-canvas-${pageIndex}`}
         data-page-index={pageIndex}
-        className={`relative bg-white shadow-xl transition-colors border border-paper-300 dark:border-paper-700 min-w-0 max-w-full ${
+        className={`relative bg-white shadow-xl transition-colors border border-paper-300 dark:border-paper-700 shrink-0 ${
           appliedCrop ? 'overflow-hidden' : ''
         }`}
         style={{
@@ -214,7 +214,7 @@ export const ContinuousPage: React.FC<ContinuousPageProps> = ({
         >
         <canvas
           ref={canvasRef}
-          className="block max-w-full h-auto"
+          className="block"
           style={{
             width: canvasDimensions.width > 0 ? `${canvasDimensions.width}px` : 'auto',
             height: canvasDimensions.height > 0 ? `${canvasDimensions.height}px` : 'auto',

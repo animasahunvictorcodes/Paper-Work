@@ -933,7 +933,7 @@ export const PageCanvas: React.FC = () => {
       >
         <DocumentSearchBar />
         <div className="min-w-full min-h-full flex flex-col items-center p-4 sm:p-8" style={{ width: 'fit-content' }}>
-          <div className="flex flex-col items-center gap-8 w-full">
+          <div className="flex flex-col items-center gap-8 shrink-0">
             {pages.map((p, idx) => {
               const pdfBytes = sourceDocs[p.sourceDocId];
               if (!pdfBytes) return null;
