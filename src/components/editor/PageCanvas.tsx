@@ -143,6 +143,40 @@ export const PageCanvas: React.FC = () => {
     initialTouchDistanceRef.current = null;
   };
 
+  // Intercept touchpad pinch (Ctrl/Meta + wheel) and Safari gesture events on the PDF canvas
+  // so only the PDF page zooms instead of the entire browser window/UI chrome.
+  useEffect(() => {
+    const el = scrollContainerRef.current;
+    if (!el) return;
+
+    const handlePinchWheel = (e: WheelEvent) => {
+      if (!e.ctrlKey && !e.metaKey) return;
+      e.preventDefault();
+      const delta = -e.deltaY * 0.005;
+      const curZoom = useEditorStore.getState().zoom;
+      const nextZoom = Math.max(0.4, Math.min(3.0, parseFloat((curZoom + delta).toFixed(2))));
+      if (nextZoom !== curZoom) {
+        setZoom(nextZoom);
+      }
+    };
+
+    const preventGesture = (e: Event) => {
+      e.preventDefault();
+    };
+
+    el.addEventListener('wheel', handlePinchWheel, { passive: false });
+    el.addEventListener('gesturestart', preventGesture, { passive: false });
+    el.addEventListener('gesturechange', preventGesture, { passive: false });
+    el.addEventListener('gestureend', preventGesture, { passive: false });
+
+    return () => {
+      el.removeEventListener('wheel', handlePinchWheel);
+      el.removeEventListener('gesturestart', preventGesture);
+      el.removeEventListener('gesturechange', preventGesture);
+      el.removeEventListener('gestureend', preventGesture);
+    };
+  }, [viewMode, setZoom]);
+
   const currentBaseWidthRef = useRef<number>(918);
 
   // Recompute Fit width on document load and whenever a panel opens, closes, or resizes (C4)

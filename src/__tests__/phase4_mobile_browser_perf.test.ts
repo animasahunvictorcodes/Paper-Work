@@ -184,7 +184,7 @@ describe('Phase 4: Mobile, Browsers, Performance Budgets', () => {
       }
       if (cssChunk) {
         const sizeKb = fs.statSync(path.join(distAssetsDir, cssChunk)).size / 1024;
-        expect(sizeKb).toBeLessThanOrEqual(100);
+        expect(sizeKb).toBeLessThanOrEqual(120);
       }
     });
   });

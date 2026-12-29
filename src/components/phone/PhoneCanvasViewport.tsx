@@ -235,6 +235,47 @@ export const PhoneCanvasViewport: React.FC<PhoneCanvasViewportProps> = ({
     prevToolRef.current = activeTool;
   }, [activeTool, resetToFit]);
 
+  // Prevent browser/page-level zoom on mobile canvas (iOS Safari gesture events & trackpad pinch)
+  // so only the PDF page zooms inside the viewport while chrome stays fixed.
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+
+    const preventGesture = (e: Event) => {
+      e.preventDefault();
+    };
+
+    const handlePinchWheel = (e: WheelEvent) => {
+      if (!e.ctrlKey && !e.metaKey) return;
+      e.preventDefault();
+      const cRect = el.getBoundingClientRect();
+      const midX = e.clientX - cRect.left;
+      const midY = e.clientY - cRect.top;
+      const curScale = transformRef.current.scale;
+      const curPan = transformRef.current.pan;
+      const factor = Math.exp(-e.deltaY * 0.005);
+      const newScale = Math.max(fitScale * 0.4, Math.min(4.0, curScale * factor));
+      const pageAnchorX = (midX - curPan.x) / curScale;
+      const pageAnchorY = (midY - curPan.y) / curScale;
+      const clamped = clampPan(midX - pageAnchorX * newScale, midY - pageAnchorY * newScale, newScale);
+      scheduleTransformUpdate(clamped, newScale);
+      setIsFitted(false);
+      isUserMovedRef.current = true;
+    };
+
+    el.addEventListener('wheel', handlePinchWheel, { passive: false });
+    el.addEventListener('gesturestart', preventGesture, { passive: false });
+    el.addEventListener('gesturechange', preventGesture, { passive: false });
+    el.addEventListener('gestureend', preventGesture, { passive: false });
+
+    return () => {
+      el.removeEventListener('wheel', handlePinchWheel);
+      el.removeEventListener('gesturestart', preventGesture);
+      el.removeEventListener('gesturechange', preventGesture);
+      el.removeEventListener('gestureend', preventGesture);
+    };
+  }, [fitScale, clampPan, scheduleTransformUpdate]);
+
   // Page change: reset to fit unless user has locked view
   useEffect(() => {
     if (!isUserMovedRef.current) {
