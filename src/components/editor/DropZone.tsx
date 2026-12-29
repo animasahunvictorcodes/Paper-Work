@@ -89,16 +89,17 @@ export const DropZone: React.FC<DropZoneProps> = ({
 
       {/* Restore session banner: Exactly ONE primary button */}
       {savedSession && (
-        <div className="w-full mb-6 p-4 rounded-xl bg-paper-100 dark:bg-paper-900 border-2 border-paper-900 dark:border-paper-700 shadow-flat-sm flex flex-col sm:flex-row items-center justify-between gap-3 animate-float-up">
-          <div className="flex items-center gap-2.5 text-sm text-paper-900 dark:text-paper-100">
-            <RotateCcw className="w-4 h-4 text-accent shrink-0" />
-            <span>
+        <div className="w-full min-w-0 mb-6 p-4 rounded-xl bg-paper-100 dark:bg-paper-900 border-2 border-paper-900 dark:border-paper-700 shadow-flat-sm flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 animate-float-up overflow-hidden">
+          <div className="flex items-start sm:items-center gap-2.5 text-sm text-paper-900 dark:text-paper-100 min-w-0 flex-1">
+            <RotateCcw className="w-4 h-4 text-accent shrink-0 mt-0.5 sm:mt-0" />
+            <span className="min-w-0 break-words">
               Restore unsaved session:{' '}
-              <strong className="font-sans">{savedSession.fileName}</strong> ({savedSession.pages.length} pages)
+              <strong className="font-sans break-all">{savedSession.fileName}</strong>{' '}
+              <span className="whitespace-nowrap">({savedSession.pages.length} pages)</span>
             </span>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center justify-end gap-2 shrink-0">
             {confirmDiscard ? (
               <div className="flex items-center gap-1.5 bg-red-50 dark:bg-red-950/60 p-1.5 rounded-lg border border-red-300 dark:border-red-800 text-xs font-sans">
                 <AlertCircle className="w-3.5 h-3.5 text-red-600 shrink-0" />

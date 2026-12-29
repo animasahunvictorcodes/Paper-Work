@@ -232,7 +232,7 @@ export const TextEditModal: React.FC<TextEditModalProps> = ({
   const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
 
   const content = (
-    <div className="bg-paper-50 dark:bg-paper-900 border-2 border-paper-900 dark:border-paper-700 rounded-t-2xl md:rounded-lg p-4 sm:p-5 max-w-lg w-full max-h-[88vh] overflow-y-auto shadow-2xl space-y-3.5 select-none text-xs">
+    <div className="bg-paper-50 dark:bg-paper-900 border-2 border-paper-900 dark:border-paper-700 rounded-t-2xl md:rounded-lg p-4 sm:p-5 max-w-lg w-full max-h-[88dvh] overflow-y-auto shadow-2xl space-y-3.5 select-none text-xs">
       {/* Header */}
       <div className="flex items-center justify-between border-b border-paper-200 dark:border-paper-800 pb-2.5">
         <div className="flex items-center gap-2 font-bold text-paper-900 dark:text-paper-100 text-sm">
@@ -241,7 +241,7 @@ export const TextEditModal: React.FC<TextEditModalProps> = ({
         </div>
         <button
           onClick={onClose}
-          className="p-1.5 rounded text-paper-500 hover:text-paper-900 dark:hover:text-paper-100 min-h-[36px] min-w-[36px] flex items-center justify-center"
+          className="p-1.5 rounded text-paper-500 hover:text-paper-900 dark:hover:text-paper-100 min-h-[44px] min-w-[44px] flex items-center justify-center"
           aria-label="Close dialog"
         >
           <X className="w-4 h-4" />
@@ -376,11 +376,11 @@ export const TextEditModal: React.FC<TextEditModalProps> = ({
               <span>Match style</span>
             </button>
           </div>
-          <div className="flex items-center gap-1.5 flex-wrap sm:flex-nowrap">
+          <div className="flex items-center gap-1.5 flex-wrap">
             <select
               value={fontFamily}
               onChange={(e) => setFontFamily(e.target.value as any)}
-              className="flex-1 min-w-[140px] px-2.5 py-2 text-base md:text-xs rounded-lg border border-paper-300 dark:border-paper-700 bg-white dark:bg-paper-950 text-paper-900 dark:text-paper-100 font-mono"
+              className="flex-1 min-w-0 max-w-full px-2.5 py-2 text-base md:text-xs rounded-lg border border-paper-300 dark:border-paper-700 bg-white dark:bg-paper-950 text-paper-900 dark:text-paper-100 font-mono"
             >
               <option value="sans-serif">Sans-serif (Helvetica / Arial / Calibri)</option>
               <option value="serif">Serif (Times / Cambria)</option>
@@ -456,9 +456,9 @@ export const TextEditModal: React.FC<TextEditModalProps> = ({
         </div>
 
         {/* Font Size in PDF points & Text Color */}
-        <div className="grid grid-cols-2 gap-3 items-center">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-start sm:items-center">
           <div>
-            <div className="flex items-center justify-between mb-1">
+            <div className="flex flex-wrap items-center justify-between gap-x-2 mb-1">
               <label className="text-xs font-mono font-semibold text-paper-700 dark:text-paper-300">
                 Font Size (pt)
               </label>
@@ -627,8 +627,8 @@ export const TextEditModal: React.FC<TextEditModalProps> = ({
           </div>
         </div>
 
-        {/* Footer Actions */}
-        <div className="flex items-center justify-between pt-3 border-t border-paper-200 dark:border-paper-800 gap-2 flex-wrap sm:flex-nowrap">
+        {/* Footer Actions (sticky so Apply/Cancel remain reachable above soft keyboard) */}
+        <div className="sticky bottom-0 -mx-4 sm:-mx-5 px-4 sm:px-5 pb-1 pt-3 bg-paper-50 dark:bg-paper-900 flex items-center justify-between border-t border-paper-200 dark:border-paper-800 gap-2 flex-wrap sm:flex-nowrap">
           <div className="flex items-center gap-1.5">
             {onDelete && (
               <button

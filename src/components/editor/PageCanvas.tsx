@@ -101,7 +101,8 @@ export const PageCanvas: React.FC = () => {
     };
   }, []);
 
-  // Debounce canvas re-rendering ~150ms after zoom stops
+  // Debounce heavy PDF.js canvas re-rendering ~200ms after zoom stops;
+  // while zooming, GPU-composited transform: scale(zoom / debouncedZoom) keeps motion 60-120fps.
   const [debouncedZoom, setDebouncedZoom] = useState(zoom);
   const zoomTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -109,11 +110,16 @@ export const PageCanvas: React.FC = () => {
     if (zoomTimerRef.current) clearTimeout(zoomTimerRef.current);
     zoomTimerRef.current = setTimeout(() => {
       setDebouncedZoom(zoom);
-    }, 150);
+    }, 200);
     return () => {
       if (zoomTimerRef.current) clearTimeout(zoomTimerRef.current);
     };
   }, [zoom]);
+
+  const previewScale =
+    debouncedZoom > 0 && Math.abs(zoom - debouncedZoom) > 0.005
+      ? zoom / debouncedZoom
+      : 1;
 
   // Mobile Pinch-to-Zoom Gesture Handlers
   const initialTouchDistanceRef = useRef<number | null>(null);
@@ -149,15 +155,25 @@ export const PageCanvas: React.FC = () => {
     const el = scrollContainerRef.current;
     if (!el) return;
 
+    let pendingDeltaY = 0;
+    let rafZoomId = 0;
+
     const handlePinchWheel = (e: WheelEvent) => {
       if (!e.ctrlKey && !e.metaKey) return;
       e.preventDefault();
-      const delta = -e.deltaY * 0.005;
-      const curZoom = useEditorStore.getState().zoom;
-      const nextZoom = Math.max(0.4, Math.min(3.0, parseFloat((curZoom + delta).toFixed(2))));
-      if (nextZoom !== curZoom) {
-        setZoom(nextZoom);
-      }
+      pendingDeltaY += e.deltaY;
+      if (rafZoomId) return;
+      rafZoomId = requestAnimationFrame(() => {
+        rafZoomId = 0;
+        const dy = pendingDeltaY;
+        pendingDeltaY = 0;
+        const curZoom = useEditorStore.getState().zoom;
+        const factor = Math.exp(-dy * 0.004);
+        const nextZoom = Math.max(0.4, Math.min(3.0, parseFloat((curZoom * factor).toFixed(3))));
+        if (nextZoom !== curZoom) {
+          setZoom(nextZoom);
+        }
+      });
     };
 
     const preventGesture = (e: Event) => {
@@ -170,6 +186,7 @@ export const PageCanvas: React.FC = () => {
     el.addEventListener('gestureend', preventGesture, { passive: false });
 
     return () => {
+      if (rafZoomId) cancelAnimationFrame(rafZoomId);
       el.removeEventListener('wheel', handlePinchWheel);
       el.removeEventListener('gesturestart', preventGesture);
       el.removeEventListener('gesturechange', preventGesture);
@@ -967,7 +984,18 @@ export const PageCanvas: React.FC = () => {
       >
         <DocumentSearchBar />
         <div className="min-w-full min-h-full flex flex-col items-center p-4 sm:p-8" style={{ width: 'fit-content' }}>
-          <div className="flex flex-col items-center gap-8 shrink-0">
+          <div
+            className="flex flex-col items-center gap-8 shrink-0"
+            style={
+              previewScale !== 1
+                ? {
+                    transform: `scale(${previewScale})`,
+                    transformOrigin: 'top center',
+                    willChange: 'transform',
+                  }
+                : undefined
+            }
+          >
             {pages.map((p, idx) => {
               const pdfBytes = sourceDocs[p.sourceDocId];
               if (!pdfBytes) return null;
@@ -1076,7 +1104,18 @@ export const PageCanvas: React.FC = () => {
             </button>
           </div>
         ) : (
-          <div className="flex flex-col items-center gap-3 shrink-0">
+          <div
+            className="flex flex-col items-center gap-3 shrink-0"
+            style={
+              previewScale !== 1
+                ? {
+                    transform: `scale(${previewScale})`,
+                    transformOrigin: 'top center',
+                    willChange: 'transform',
+                  }
+                : undefined
+            }
+          >
             <div
               className={
                 appliedCrop && canvasDimensions.width > 0

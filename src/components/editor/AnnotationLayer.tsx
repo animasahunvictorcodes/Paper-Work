@@ -1723,8 +1723,7 @@ export const AnnotationLayer: React.FC<AnnotationLayerProps> = ({
               title="Click to edit text line"
             >
               <span
-                className="leading-none select-text whitespace-nowrap overflow-hidden"
-                style={{ textOverflow: anno.fitToWidth ? 'ellipsis' : undefined }}
+                className="leading-none select-text whitespace-nowrap overflow-visible"
               >
                 {anno.text}
               </span>
@@ -1813,7 +1812,7 @@ export const AnnotationLayer: React.FC<AnnotationLayerProps> = ({
           onPointerDown={(e) => e.stopPropagation()}
           onPointerUp={(e) => e.stopPropagation()}
           onClick={(e) => e.stopPropagation()}
-          className="absolute z-50 flex flex-wrap items-center gap-1.5 max-w-[94%] p-1.5 bg-paper-50 dark:bg-paper-900 border-2 border-paper-900 dark:border-paper-700 rounded-xl shadow-2xl text-xs font-sans select-none animate-float-up"
+          className="absolute z-50 hidden md:flex flex-wrap items-center gap-1.5 max-w-[94%] p-1.5 bg-paper-50 dark:bg-paper-900 border-2 border-paper-900 dark:border-paper-700 rounded-xl shadow-2xl text-xs font-sans select-none animate-float-up"
           style={{
             ...(primarySelectedAnno.x > 0.4
               ? { right: '2%' }
