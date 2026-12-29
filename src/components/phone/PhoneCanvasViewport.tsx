@@ -881,7 +881,16 @@ export const PhoneCanvasViewport: React.FC<PhoneCanvasViewportProps> = ({
               pageIndex={currentPageIndex}
               canvasWidth={canvasDims.width}
               canvasHeight={canvasDims.height}
-              onEditTextAnnotation={(ann) => onOpenTextEdit?.(ann)}
+              onEditTextAnnotation={(ann) =>
+                onOpenTextEdit?.({
+                  ...ann,
+                  originalText: ann.originalText ?? ann.text ?? '',
+                  currentText: ann.text ?? ann.originalText ?? '',
+                  targetPageIndex: currentPageIndex,
+                  modalCanvasWidth: canvasDims.width || 360,
+                  modalCanvasHeight: canvasDims.height || 500,
+                })
+              }
             />
           )}
 

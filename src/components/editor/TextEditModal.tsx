@@ -92,7 +92,9 @@ export const TextEditModal: React.FC<TextEditModalProps> = ({
   onClose,
   onAddTextBoxInstead,
 }) => {
-  const [text, setText] = useState(item.currentText || item.originalText);
+  const [text, setText] = useState(() =>
+    String(item.currentText ?? (item as { text?: string }).text ?? item.originalText ?? '')
+  );
 
   // Derive initial font size in pt: prefer pdfHeight if present, else fallback
   const detectedPt = Math.max(
@@ -156,7 +158,7 @@ export const TextEditModal: React.FC<TextEditModalProps> = ({
   }, [text]);
 
   // Missing characters check (ASCII / Latin-1 printable range)
-  const missingChars = Array.from(text).filter((char) => {
+  const missingChars = Array.from(text || '').filter((char) => {
     const code = char.charCodeAt(0);
     return code > 255 && !['—', '–', '“', '”', '’', '‘', '•', '…'].includes(char);
   });
@@ -164,7 +166,7 @@ export const TextEditModal: React.FC<TextEditModalProps> = ({
   // Calculate width fit estimate
   const origWidth = item.pdfWidth || item.width * (canvasWidth || 600);
   const charWidth = fontSizePt * (fontFamily === 'monospace' ? 0.6 : 0.52);
-  const newCalculatedWidth = text.length * charWidth;
+  const newCalculatedWidth = (text || '').length * charWidth;
   const widthFitInfo = evaluateWidthFit(origWidth, newCalculatedWidth);
 
   const handleMatchOriginalStyle = () => {
