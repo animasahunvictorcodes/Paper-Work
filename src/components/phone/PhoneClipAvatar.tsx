@@ -46,6 +46,9 @@ export const PhoneClipAvatar: React.FC<PhoneClipAvatarProps> = ({
   });
   const [isDragging, setIsDragging] = useState(false);
   const avatarBtnRef = useRef<HTMLButtonElement>(null);
+  const asideRef = useRef<HTMLElement>(null);
+  const dragRafRef = useRef<number | null>(null);
+  const pendingDragRef = useRef<{ dx: number; dy: number } | null>(null);
   const dragRef = useRef<{
     startX: number;
     startY: number;
@@ -251,30 +254,53 @@ export const PhoneClipAvatar: React.FC<PhoneClipAvatarProps> = ({
 
   const handlePointerMove = (e: React.PointerEvent<HTMLButtonElement>) => {
     if (!isPointerActiveRef.current) return;
-    const dx = e.clientX - dragRef.current.startX;
-    const dy = e.clientY - dragRef.current.startY;
-    const dist = Math.hypot(dx, dy);
+    const rawDx = e.clientX - dragRef.current.startX;
+    const rawDy = e.clientY - dragRef.current.startY;
+    const dist = Math.hypot(rawDx, rawDy);
 
     if (dist > 6 || dragRef.current.hasMoved) {
       if (longPressTimerRef.current) {
         clearTimeout(longPressTimerRef.current);
         longPressTimerRef.current = null;
       }
-      dragRef.current.hasMoved = true;
-      if (!isDragging) setIsDragging(true);
+      if (!dragRef.current.hasMoved) {
+        dragRef.current.hasMoved = true;
+        setIsDragging(true);
+      }
 
       const winW = typeof window !== 'undefined' ? window.innerWidth : 360;
       const winH = typeof window !== 'undefined' ? window.innerHeight : 640;
-      const clampedX = Math.max(8, Math.min(winW - 64, dragRef.current.initialX + dx));
-      const clampedY = Math.max(56, Math.min(winH - 80, dragRef.current.initialY + dy));
+      const clampedX = Math.max(8, Math.min(winW - 64, dragRef.current.initialX + rawDx));
+      const clampedY = Math.max(56, Math.min(winH - 80, dragRef.current.initialY + rawDy));
+      const dx = clampedX - dragRef.current.initialX;
+      const dy = clampedY - dragRef.current.initialY;
 
-      setCustomPos({ x: clampedX, y: clampedY });
+      // GPU-composited transform only (no React re-render or left/top layout thrash while dragging)
+      pendingDragRef.current = { dx, dy };
+      if (dragRafRef.current === null) {
+        dragRafRef.current = requestAnimationFrame(() => {
+          dragRafRef.current = null;
+          if (asideRef.current && pendingDragRef.current) {
+            const { dx: tx, dy: ty } = pendingDragRef.current;
+            asideRef.current.style.transform = `translate3d(${tx}px, ${ty}px, 0)`;
+          }
+        });
+      }
     }
   };
 
   const handlePointerUp = (e: React.PointerEvent<HTMLButtonElement>) => {
     if (!isPointerActiveRef.current) return;
     isPointerActiveRef.current = false;
+
+    if (dragRafRef.current !== null) {
+      cancelAnimationFrame(dragRafRef.current);
+      dragRafRef.current = null;
+    }
+    pendingDragRef.current = null;
+    if (asideRef.current) {
+      asideRef.current.style.transform = '';
+    }
 
     if (longPressTimerRef.current) {
       clearTimeout(longPressTimerRef.current);
@@ -319,6 +345,14 @@ export const PhoneClipAvatar: React.FC<PhoneClipAvatarProps> = ({
 
   const handlePointerCancel = (e: React.PointerEvent<HTMLButtonElement>) => {
     isPointerActiveRef.current = false;
+    if (dragRafRef.current !== null) {
+      cancelAnimationFrame(dragRafRef.current);
+      dragRafRef.current = null;
+    }
+    pendingDragRef.current = null;
+    if (asideRef.current) {
+      asideRef.current.style.transform = '';
+    }
     if (longPressTimerRef.current) {
       clearTimeout(longPressTimerRef.current);
       longPressTimerRef.current = null;
@@ -336,6 +370,7 @@ export const PhoneClipAvatar: React.FC<PhoneClipAvatarProps> = ({
 
   return (
     <aside
+      ref={asideRef}
       data-tour="phone-clip-avatar"
       aria-label="Clip companion"
       style={customPos ? {
@@ -344,6 +379,7 @@ export const PhoneClipAvatar: React.FC<PhoneClipAvatarProps> = ({
         top: `${customPos.y}px`,
         zIndex: 35,
         touchAction: 'none',
+        willChange: isDragging ? 'transform' : undefined,
         transition: isDragging ? 'none' : 'left 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), top 0.25s ease-out',
       } : {
         position: 'fixed',
@@ -351,6 +387,7 @@ export const PhoneClipAvatar: React.FC<PhoneClipAvatarProps> = ({
         [clipSide]: 'calc(env(safe-area-inset-right, 0px) + 12px)',
         zIndex: 35,
         touchAction: 'none',
+        willChange: isDragging ? 'transform' : undefined,
         transition: isDragging ? 'none' : 'transform 0.25s ease-out',
       }}
       className={`select-none transition-opacity duration-200 ${
