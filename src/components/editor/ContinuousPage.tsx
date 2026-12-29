@@ -46,6 +46,9 @@ export const ContinuousPage: React.FC<ContinuousPageProps> = ({
   const [canvasDimensions, setCanvasDimensions] = useState({ width: 0, height: 0 });
   const [textItems, setTextItems] = useState<TextItemInfo[]>([]);
   const [isVisible, setIsVisible] = useState(isNearCurrent);
+  const [isRendering, setIsRendering] = useState(false);
+  const [hasRendered, setHasRendered] = useState(false);
+  const lastRenderedKeyRef = useRef<string>('');
   const isIntersectingRef = useRef(false);
 
   // Immediately render pages near currentPageIndex without waiting for observer callbacks
@@ -58,6 +61,8 @@ export const ContinuousPage: React.FC<ContinuousPageProps> = ({
       if (canvasRef.current) {
         canvasRef.current.width = 0;
         canvasRef.current.height = 0;
+        lastRenderedKeyRef.current = '';
+        setHasRendered(false);
       }
     }
   }, [isNearCurrent, totalPages]);
@@ -91,12 +96,18 @@ export const ContinuousPage: React.FC<ContinuousPageProps> = ({
     return () => observer.disconnect();
   }, [totalPages, isNearCurrent]);
 
-  // Render canvas once visible
+  // Render canvas once visible; prioritize the clicked/current page ahead of neighbors
   useEffect(() => {
     if (!isVisible || !canvasRef.current || !pdfBytes) return;
+    const renderKey = `${page.id}_${page.sourceDocId}_${page.sourcePageIndex}_${zoom}_${page.rotation}_${activeTool === 'edit-text'}`;
+    if (lastRenderedKeyRef.current === renderKey && hasRendered) return;
+
     let isCancelled = false;
+    const canvasEl = canvasRef.current;
 
     const render = async () => {
+      if (isCancelled) return;
+      setIsRendering(true);
       try {
         const docProxy = await pdfRenderer.loadDocument(pdfBytes, page.sourceDocId);
         if (isCancelled || !canvasRef.current) return;
@@ -110,10 +121,12 @@ export const ContinuousPage: React.FC<ContinuousPageProps> = ({
         );
 
         if (!isCancelled) {
+          lastRenderedKeyRef.current = renderKey;
           setCanvasDimensions({
             width: result.viewportWidth,
             height: result.viewportHeight,
           });
+          setHasRendered(true);
           onDimensionsMeasured?.(pageIndex, zoom > 0 ? result.viewportWidth / zoom : undefined);
 
           if (activeTool === 'edit-text') {
@@ -130,15 +143,29 @@ export const ContinuousPage: React.FC<ContinuousPageProps> = ({
         }
       } catch (err) {
         console.warn(`Continuous render failed on page ${pageIndex}:`, err);
+      } finally {
+        if (!isCancelled) {
+          setIsRendering(false);
+        }
       }
     };
 
-    render();
+    // Clicked/current page renders immediately; neighbor pages yield briefly so it wins the worker
+    const timer = isCurrent ? null : setTimeout(() => { void render(); }, 120);
+    if (isCurrent) {
+      void render();
+    }
 
     return () => {
       isCancelled = true;
+      if (timer) clearTimeout(timer);
+      pdfRenderer.cancelCanvasRender(canvasEl);
     };
-  }, [isVisible, page, pdfBytes, zoom, activeTool, pageIndex, onDimensionsMeasured]);
+  }, [isVisible, isCurrent, hasRendered, page, pdfBytes, zoom, activeTool, pageIndex, onDimensionsMeasured]);
+
+  const previewThumbUrl = !hasRendered
+    ? pdfRenderer.getCachedThumbnail(page.sourcePageIndex + 1, page.rotation)
+    : null;
 
   const cropDraft = useCropStore((s) => s.drafts[pageIndex]);
   const isCroppingActive = activeTool === 'crop' && isCurrent && (Boolean(cropDraft) || !page.crop);
@@ -214,12 +241,29 @@ export const ContinuousPage: React.FC<ContinuousPageProps> = ({
         >
         <canvas
           ref={canvasRef}
-          className="block"
+          className={`block relative z-10 transition-opacity duration-150 ${hasRendered ? 'opacity-100' : 'opacity-0'}`}
           style={{
             width: canvasDimensions.width > 0 ? `${canvasDimensions.width}px` : 'auto',
             height: canvasDimensions.height > 0 ? `${canvasDimensions.height}px` : 'auto',
           }}
         />
+
+        {/* Instant low-res preview from cached sidebar thumbnail while full-res photo decodes */}
+        {previewThumbUrl && !hasRendered && (
+          <img
+            src={previewThumbUrl}
+            alt=""
+            aria-hidden="true"
+            className="absolute inset-0 w-full h-full object-fill pointer-events-none select-none z-0"
+          />
+        )}
+
+        {/* Quiet status pill while decoding a heavy page for the first time */}
+        {isRendering && !hasRendered && (
+          <div className="absolute top-3 right-3 z-20 px-2 py-1 rounded bg-paper-900/80 text-paper-100 text-[11px] font-sans font-semibold pointer-events-none select-none">
+            Loading page…
+          </div>
+        )}
 
         {/* Text Layer for Edit-Text Tool */}
         {activeTool === 'edit-text' && canvasRef.current && (

@@ -326,7 +326,7 @@ export const PhoneShell: React.FC<PhoneShellProps> = ({
         )}
 
         {activeTool === 'organize' && (
-          <div className="h-[75vh] flex flex-col">
+          <div className="flex-1 min-h-0 h-full flex flex-col">
             <PhonePagesSheet
               onAddFiles={onOpenNewFile}
               onSplitRange={onSplitRange}

@@ -176,7 +176,7 @@ export const PhoneTopBar: React.FC<PhoneTopBarProps> = ({
         {/* 2. File Chip (Requirement B2: Opens File Menu sheet or Direct Rename) */}
         <div
           data-tour="phone-file-chip"
-          className="min-w-0 flex-1 flex items-center justify-between px-2 py-0.5 bg-paper-200/50 dark:bg-paper-800/50 hover:bg-paper-200 dark:hover:bg-paper-800 rounded text-[11px] font-sans text-paper-800 dark:text-paper-200 transition-colors min-h-[36px]"
+          className="min-w-0 flex-1 flex items-center justify-between px-2 py-0.5 bg-paper-200/50 dark:bg-paper-800/50 hover:bg-paper-200 dark:hover:bg-paper-800 rounded text-[11px] font-sans text-paper-800 dark:text-paper-200 transition-colors min-h-[44px]"
         >
           <button
             type="button"
@@ -198,7 +198,7 @@ export const PhoneTopBar: React.FC<PhoneTopBarProps> = ({
               setRenameValue(fileName || 'document.pdf');
               setRenameModalOpen(true);
             }}
-            className="p-1 text-accent hover:text-accent-hover rounded min-h-[32px] min-w-[32px] flex items-center justify-center shrink-0"
+            className="p-1 text-accent hover:text-accent-hover rounded min-h-[44px] min-w-[44px] flex items-center justify-center shrink-0"
             title="Rename file"
             aria-label="Rename file"
           >
@@ -212,7 +212,7 @@ export const PhoneTopBar: React.FC<PhoneTopBarProps> = ({
           <button
             type="button"
             onClick={onOpenChanges}
-            className={`shrink-0 flex items-center gap-1 px-2 py-1 rounded text-[11px] font-sans font-medium border transition-colors min-h-[36px] ${
+            className={`shrink-0 flex items-center gap-1 px-2 py-1 rounded text-[11px] font-sans font-medium border transition-colors min-h-[44px] ${
               totalChanges > 0
                 ? 'bg-paper-200 dark:bg-paper-800 border-paper-400 dark:border-paper-600 text-paper-900 dark:text-paper-100 font-bold'
                 : 'bg-transparent border-transparent text-paper-500 hover:bg-paper-200/60 dark:hover:bg-paper-800/60'
@@ -479,7 +479,7 @@ export const PhoneTopBar: React.FC<PhoneTopBarProps> = ({
               <button
                 type="button"
                 onClick={() => setFileMenuOpen(false)}
-                className="p-1 -mr-1 text-paper-400 hover:text-paper-900 dark:hover:text-paper-100 rounded-lg min-h-[40px] min-w-[40px] flex items-center justify-center"
+                className="p-1 -mr-1 text-paper-400 hover:text-paper-900 dark:hover:text-paper-100 rounded-lg min-h-[44px] min-w-[44px] flex items-center justify-center"
                 aria-label="Close file menu"
               >
                 <X className="w-4 h-4" />
@@ -508,7 +508,7 @@ export const PhoneTopBar: React.FC<PhoneTopBarProps> = ({
                   <button
                     type="button"
                     onClick={handleCommitRename}
-                    className="min-h-[40px] px-3 bg-accent text-white rounded-lg font-sans text-xs font-bold flex items-center gap-1 shadow-flat-sm active:scale-95"
+                    className="min-h-[44px] px-3 bg-accent text-white rounded-lg font-sans text-xs font-bold flex items-center gap-1 shadow-flat-sm active:scale-95"
                   >
                     <Check className="w-3.5 h-3.5" />
                     <span>Save</span>
@@ -516,7 +516,7 @@ export const PhoneTopBar: React.FC<PhoneTopBarProps> = ({
                   <button
                     type="button"
                     onClick={() => setIsRenaming(false)}
-                    className="min-h-[40px] px-2.5 bg-paper-200 dark:bg-paper-700 rounded-lg text-xs font-sans font-semibold"
+                    className="min-h-[44px] px-2.5 bg-paper-200 dark:bg-paper-700 rounded-lg text-xs font-sans font-semibold"
                   >
                     Cancel
                   </button>
@@ -757,7 +757,7 @@ export const PhoneTopBar: React.FC<PhoneTopBarProps> = ({
               <button
                 type="button"
                 onClick={() => setRenameModalOpen(false)}
-                className="p-1 text-paper-400 hover:text-paper-900 dark:hover:text-paper-100 rounded min-h-[36px] min-w-[36px] flex items-center justify-center"
+                className="p-1 text-paper-400 hover:text-paper-900 dark:hover:text-paper-100 rounded min-h-[44px] min-w-[44px] flex items-center justify-center"
                 aria-label="Close rename dialog"
               >
                 <X className="w-4 h-4" />

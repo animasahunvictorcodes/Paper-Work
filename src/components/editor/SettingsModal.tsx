@@ -635,7 +635,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, d
                   Personalize buttons, active states, and custom cursor ink.
                 </p>
               </div>
-              <div role="radiogroup" aria-label="Studio ink accent" className="flex items-center gap-1 bg-paper-200 dark:bg-paper-900 p-1 rounded-lg">
+              <div role="radiogroup" aria-label="Studio ink accent" className="flex flex-wrap items-center gap-1 bg-paper-200 dark:bg-paper-900 p-1 rounded-lg max-w-full">
                 {(Object.keys(INK_PALETTES) as InkAccent[]).map((key) => {
                   const pal = INK_PALETTES[key];
                   return (

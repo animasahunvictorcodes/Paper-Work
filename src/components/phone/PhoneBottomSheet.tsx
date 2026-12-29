@@ -31,21 +31,29 @@ export const PhoneBottomSheet: React.FC<PhoneBottomSheetProps> = ({
   const [keyboardOffset, setKeyboardOffset] = useState<number>(0);
   const sheetRef = useRef<HTMLDivElement>(null);
   const dragStartY = useRef<number | null>(null);
+  const didDragRef = useRef(false);
+  const wasOpenRef = useRef(false);
   const previousActiveElement = useRef<HTMLElement | null>(null);
+
+  // Reset snap point whenever sheet opens or tool's initialSnap changes
+  useEffect(() => {
+    setSnap(initialSnap);
+  }, [initialSnap, isOpen]);
 
   // History back-gesture interception for Android and iOS
   const historyKey = `phone-sheet-${title.toLowerCase().replace(/[^a-z0-9]/g, '-')}`;
   useModalHistory(isOpen, onClose, historyKey);
 
-  // Focus management: save focus on open, restore on close
+  // Focus management: save focus on open, restore only when transitioning open -> closed
   useEffect(() => {
     if (isOpen) {
+      wasOpenRef.current = true;
       previousActiveElement.current = document.activeElement as HTMLElement | null;
-      // Focus sheet after paint
       requestAnimationFrame(() => {
         sheetRef.current?.focus();
       });
-    } else {
+    } else if (wasOpenRef.current) {
+      wasOpenRef.current = false;
       previousActiveElement.current?.focus();
     }
   }, [isOpen]);
@@ -77,13 +85,20 @@ export const PhoneBottomSheet: React.FC<PhoneBottomSheetProps> = ({
   // Drag handle touch/pointer logic
   const handlePointerDown = (e: React.PointerEvent) => {
     dragStartY.current = e.clientY;
-    (e.target as HTMLElement).setPointerCapture(e.pointerId);
+    didDragRef.current = false;
+    try {
+      (e.target as HTMLElement).setPointerCapture(e.pointerId);
+    } catch {}
   };
 
   const handlePointerUp = (e: React.PointerEvent) => {
     if (dragStartY.current === null) return;
     const deltaY = e.clientY - dragStartY.current;
     dragStartY.current = null;
+
+    if (Math.abs(deltaY) > 10) {
+      didDragRef.current = true;
+    }
 
     if (deltaY < -40) {
       // Swiped UP -> expand to 85% full snap
@@ -100,7 +115,16 @@ export const PhoneBottomSheet: React.FC<PhoneBottomSheetProps> = ({
     }
   };
 
+  const handlePointerCancel = () => {
+    dragStartY.current = null;
+    didDragRef.current = false;
+  };
+
   const toggleSnap = () => {
+    if (didDragRef.current) {
+      didDragRef.current = false;
+      return;
+    }
     setSnap((prev) => (prev === 'half' ? 'full' : 'half'));
   };
 
@@ -142,6 +166,7 @@ export const PhoneBottomSheet: React.FC<PhoneBottomSheetProps> = ({
           onClick={toggleSnap}
           onPointerDown={handlePointerDown}
           onPointerUp={handlePointerUp}
+          onPointerCancel={handlePointerCancel}
           className="w-full flex flex-col items-center justify-center pt-2.5 pb-1 cursor-grab active:cursor-grabbing touch-none shrink-0"
         >
           <div className="w-12 h-1 bg-paper-400 dark:bg-paper-600 rounded-full" />

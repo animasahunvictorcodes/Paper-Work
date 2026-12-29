@@ -233,7 +233,9 @@ class PdfRendererService {
         this.activeCanvasTasks.delete(canvas);
       }
       try {
-        page.cleanup();
+        if (tierProfile.isLiteMode) {
+          page.cleanup();
+        }
       } catch {}
 
       // Requirement A.3: Periodically call doc.cleanup() to evict font glyph caches
@@ -251,6 +253,28 @@ class PdfRendererService {
       viewportWidth: cssViewport.width,
       viewportHeight: cssViewport.height,
     };
+  }
+
+  cancelCanvasRender(canvas: HTMLCanvasElement | null): void {
+    if (!canvas) return;
+    const prevTask = this.activeCanvasTasks.get(canvas);
+    if (prevTask) {
+      try {
+        prevTask.cancel();
+      } catch {
+        // ignore cancellation
+      }
+      this.activeCanvasTasks.delete(canvas);
+    }
+  }
+
+  getCachedThumbnail(pageNumber: number, rotation: number = 0): string | null {
+    const widths = [140, 160, 180, 200, 220, 240, 120, 100];
+    for (const w of widths) {
+      const cached = thumbnailCache.get(`thumb_${pageNumber}_r${rotation}_w${w}`);
+      if (cached?.dataUrl) return cached.dataUrl;
+    }
+    return null;
   }
 
   async generateThumbnail(

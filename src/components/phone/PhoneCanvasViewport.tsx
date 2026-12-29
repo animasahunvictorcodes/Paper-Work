@@ -62,12 +62,19 @@ export const PhoneCanvasViewport: React.FC<PhoneCanvasViewportProps> = ({
     showPageIndicatorBriefly();
   }, [currentPageIndex, showPageIndicatorBriefly]);
 
-  // Transform state (Requirement M1.5)
+  // Transform state (Requirement M1.5) + live mutable ref for stale-free 60-120Hz gestures
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const [scale, setScale] = useState(1);
   const [fitScale, setFitScale] = useState(1);
   const [isFitted, setIsFitted] = useState(true);
   const isUserMovedRef = useRef(false);
+  const transformRef = useRef({ pan: { x: 0, y: 0 }, scale: 1 });
+  const lastViewportWidthRef = useRef<number>(typeof window !== 'undefined' ? window.innerWidth : 0);
+
+  // Keep transformRef in sync whenever state changes externally
+  useEffect(() => {
+    transformRef.current = { pan, scale };
+  }, [pan, scale]);
 
   // Canvas dimension state
   const [canvasDims, setCanvasDims] = useState<{ width: number; height: number }>({ width: 0, height: 0 });
@@ -101,12 +108,13 @@ export const PhoneCanvasViewport: React.FC<PhoneCanvasViewportProps> = ({
   const pendingTransformRef = useRef<{ pan: { x: number; y: number }; scale: number } | null>(null);
 
   const scheduleTransformUpdate = useCallback((newPan: { x: number; y: number }, newScale: number) => {
+    transformRef.current = { pan: newPan, scale: newScale };
     pendingTransformRef.current = { pan: newPan, scale: newScale };
     if (rafMoveRef.current === null) {
       rafMoveRef.current = requestAnimationFrame(() => {
-        if (pendingTransformRef.current) {
-          setPan(pendingTransformRef.current.pan);
-          setScale(pendingTransformRef.current.scale);
+        if (pendingTransformRef.current && pageWrapperRef.current) {
+          const { pan: p, scale: s } = pendingTransformRef.current;
+          pageWrapperRef.current.style.transform = `translate3d(${p.x}px, ${p.y}px, 0) scale(${s})`;
         }
         rafMoveRef.current = null;
       });
@@ -186,24 +194,46 @@ export const PhoneCanvasViewport: React.FC<PhoneCanvasViewportProps> = ({
     }
   }, [computeFit]);
 
-  // Trigger Fit Width on open, orientation change, resize, and page change (if not user moved)
+  // Trigger Fit Width on open, orientation change, and real horizontal resize (ignore soft-keyboard height jumps)
   useEffect(() => {
     const handleResize = () => {
+      const nextWidth = window.innerWidth;
+      if (nextWidth === lastViewportWidthRef.current) {
+        return;
+      }
+      lastViewportWidthRef.current = nextWidth;
       if (!isUserMovedRef.current) {
         resetToFit();
       } else {
-        // Re-clamp current pan to new viewport bounds
-        setPan((prev) => clampPan(prev.x, prev.y, scale));
+        setPan((prev) => clampPan(prev.x, prev.y, transformRef.current.scale));
+      }
+    };
+
+    const handleOrientation = () => {
+      lastViewportWidthRef.current = window.innerWidth;
+      if (!isUserMovedRef.current) {
+        resetToFit();
+      } else {
+        setPan((prev) => clampPan(prev.x, prev.y, transformRef.current.scale));
       }
     };
 
     window.addEventListener('resize', handleResize);
-    window.addEventListener('orientationchange', handleResize);
+    window.addEventListener('orientationchange', handleOrientation);
     return () => {
       window.removeEventListener('resize', handleResize);
-      window.removeEventListener('orientationchange', handleResize);
+      window.removeEventListener('orientationchange', handleOrientation);
     };
-  }, [resetToFit, clampPan, scale]);
+  }, [resetToFit, clampPan]);
+
+  // Track tool switches: restore crisp Fit Width when exiting edit-text mode
+  const prevToolRef = useRef(activeTool);
+  useEffect(() => {
+    if (prevToolRef.current === 'edit-text' && activeTool !== 'edit-text') {
+      resetToFit();
+    }
+    prevToolRef.current = activeTool;
+  }, [activeTool, resetToFit]);
 
   // Page change: reset to fit unless user has locked view
   useEffect(() => {
@@ -292,23 +322,23 @@ export const PhoneCanvasViewport: React.FC<PhoneCanvasViewportProps> = ({
           };
         });
 
-        // Form fields extraction
+        // Form fields extraction (matched to 1.0 canvas scale)
         const fields = await pdfRenderer.extractFormFields(
           docProxy,
           activeSourcePageIndex + 1,
-          1.5,
+          1.0,
           activeRotation
         );
         if (seq === renderSeqRef.current && fields.length > 0) {
           setFormFieldsForPage(currentPageIndex, fields);
         }
 
-        // Text layer extraction for edit-text tool
+        // Text layer extraction for edit-text tool (matched to 1.0 canvas scale so tap targets align)
         if (activeTool === 'edit-text') {
           const texts = await pdfRenderer.extractTextLayer(
             docProxy,
             activeSourcePageIndex + 1,
-            1.5,
+            1.0,
             activeRotation
           );
           if (seq === renderSeqRef.current) {
@@ -319,8 +349,7 @@ export const PhoneCanvasViewport: React.FC<PhoneCanvasViewportProps> = ({
         setIsRendering(false);
         setRenderSlowWarning(false);
         if (!isUserMovedRef.current) {
-          // Auto-fit to newly measured dimensions
-          setTimeout(() => resetToFitRef.current(), 20);
+          requestAnimationFrame(() => resetToFitRef.current());
         }
       }
     } catch (err: any) {
@@ -347,9 +376,11 @@ export const PhoneCanvasViewport: React.FC<PhoneCanvasViewportProps> = ({
   ]);
 
   useEffect(() => {
+    const canvasEl = canvasRef.current;
     loadAndRenderPage();
     return () => {
       if (renderTimeoutRef.current) clearTimeout(renderTimeoutRef.current);
+      pdfRenderer.cancelCanvasRender(canvasEl);
     };
   }, [loadAndRenderPage]);
 
@@ -522,7 +553,7 @@ export const PhoneCanvasViewport: React.FC<PhoneCanvasViewportProps> = ({
     const count = activePointersRef.current.size;
 
     if (count === 2 && prevPinchDistRef.current && prevPinchMidRef.current) {
-      // Pinch Zoom & Two-Finger Pan (Requirement M1.5: 2-finger pan ALWAYS works)
+      // Pinch Zoom & Two-Finger Pan using live mutable transformRef (no stale React state)
       const pts = Array.from(activePointersRef.current.values());
       const curDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
       const curMid = {
@@ -536,12 +567,14 @@ export const PhoneCanvasViewport: React.FC<PhoneCanvasViewportProps> = ({
       const midX = curMid.x - cRect.left;
       const midY = curMid.y - cRect.top;
 
+      const curScale = transformRef.current.scale;
+      const curPan = transformRef.current.pan;
       const ratio = curDist / prevPinchDistRef.current;
-      const newScale = Math.max(fitScale * 0.4, Math.min(4.0, scale * ratio));
+      const newScale = Math.max(fitScale * 0.4, Math.min(4.0, curScale * ratio));
 
       // Anchor point on the page under the pinch center
-      const pageAnchorX = (midX - pan.x) / scale;
-      const pageAnchorY = (midY - pan.y) / scale;
+      const pageAnchorX = (midX - curPan.x) / curScale;
+      const pageAnchorY = (midY - curPan.y) / curScale;
 
       // Pan delta between frames
       const deltaX = curMid.x - prevPinchMidRef.current.x;
@@ -565,11 +598,12 @@ export const PhoneCanvasViewport: React.FC<PhoneCanvasViewportProps> = ({
         return;
       }
 
+      const curScale = transformRef.current.scale;
       const targetPanX = singlePointerStartRef.current.startPanX + deltaX;
       const targetPanY = singlePointerStartRef.current.startPanY + deltaY;
 
-      const clamped = clampPan(targetPanX, targetPanY, scale);
-      scheduleTransformUpdate(clamped, scale);
+      const clamped = clampPan(targetPanX, targetPanY, curScale);
+      scheduleTransformUpdate(clamped, curScale);
       setIsFitted(false);
       isUserMovedRef.current = true;
     }
@@ -595,9 +629,13 @@ export const PhoneCanvasViewport: React.FC<PhoneCanvasViewportProps> = ({
       rafMoveRef.current = null;
     }
     if (pendingTransformRef.current) {
+      transformRef.current = pendingTransformRef.current;
       setPan(pendingTransformRef.current.pan);
       setScale(pendingTransformRef.current.scale);
       pendingTransformRef.current = null;
+    } else if (activePointersRef.current.size <= 1) {
+      setPan(transformRef.current.pan);
+      setScale(transformRef.current.scale);
     }
 
     activePointersRef.current.delete(e.pointerId);
@@ -659,6 +697,7 @@ export const PhoneCanvasViewport: React.FC<PhoneCanvasViewportProps> = ({
       const clamped = clampPan(newPanX, newPanY, targetScale);
       setScale(targetScale);
       setPan(clamped);
+      setIsFitted(false);
       isUserMovedRef.current = true;
     }
 
@@ -696,7 +735,6 @@ export const PhoneCanvasViewport: React.FC<PhoneCanvasViewportProps> = ({
   };
 
   const handlePageClick = (e: React.MouseEvent<HTMLDivElement>) => {
-    const { pendingSignature, setPendingSignature, addAnnotation, selectAnnotation } = useEditorStore.getState();
     if (!canvasRef.current) return;
 
     const rect = canvasRef.current.getBoundingClientRect();
@@ -704,8 +742,8 @@ export const PhoneCanvasViewport: React.FC<PhoneCanvasViewportProps> = ({
 
     // Requirement M3.4: detect near tap on text items and open TextEditModal if tapped cleanly
     if (activeTool === 'edit-text' && textItems.length > 0) {
-      const clickX = (e.clientX - rect.left) / scale;
-      const clickY = (e.clientY - rect.top) / scale;
+      const clickX = (e.clientX - rect.left) / transformRef.current.scale;
+      const clickY = (e.clientY - rect.top) / transformRef.current.scale;
       let closestIdx: number | null = null;
       let minDistance = 36;
       textItems.forEach((t, i) => {
@@ -720,39 +758,8 @@ export const PhoneCanvasViewport: React.FC<PhoneCanvasViewportProps> = ({
       setNearTapIndex(closestIdx);
       if (closestIdx !== null) {
         handleTextItemTap(textItems[closestIdx], closestIdx);
-        return;
       }
     }
-
-    if (!pendingSignature) return;
-
-    const tapNormX = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-    const tapNormY = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
-
-    const sigW = 0.28;
-    const sigH = 0.10;
-
-    addAnnotation({
-      type: 'signature',
-      pageIndex: currentPageIndex,
-      x: Math.max(0, Math.min(1 - sigW, tapNormX - sigW / 2)),
-      y: Math.max(0, Math.min(1 - sigH, tapNormY - sigH / 2)),
-      width: sigW,
-      height: sigH,
-      color: '#000000',
-      strokeWidth: 1,
-      imageDataUrl: pendingSignature,
-    });
-
-    setPendingSignature(null);
-    setActiveTool('annotate');
-    useEditorStore.getState().setAnnotationSubTool('select');
-    emit('signature-placed', { priority: 'success' });
-    toastManager.show({
-      message: 'Signature placed! Drag to move, handles to resize.',
-      type: 'success',
-      durationMs: 3000,
-    });
   };
 
   return (
@@ -803,11 +810,24 @@ export const PhoneCanvasViewport: React.FC<PhoneCanvasViewportProps> = ({
               : undefined
           }
         >
+          {/* Instant cached thumbnail preview behind canvas while decoding */}
+          {isRendering && activeSourcePageIndex !== undefined && (() => {
+            const thumb = pdfRenderer.getCachedThumbnail(activeSourcePageIndex + 1, activeRotation);
+            return thumb ? (
+              <img
+                src={thumb}
+                alt=""
+                aria-hidden="true"
+                className="absolute inset-0 w-full h-full object-fill pointer-events-none select-none z-0"
+              />
+            ) : null;
+          })()}
+
           {/* Base PDF Canvas */}
           <canvas
             ref={canvasRef}
             onContextMenu={(e) => e.preventDefault()}
-            className="block bg-white"
+            className={`block relative z-10 bg-white transition-opacity duration-150 ${isRendering && canvasDims.width === 0 ? 'opacity-0' : 'opacity-100'}`}
             style={{
               width: canvasDims.width > 0 ? `${canvasDims.width}px` : '100%',
               height: canvasDims.height > 0 ? `${canvasDims.height}px` : '100%',
@@ -865,7 +885,7 @@ export const PhoneCanvasViewport: React.FC<PhoneCanvasViewportProps> = ({
                       durationMs: 2000,
                     });
                   }}
-                  className="absolute -top-3.5 -right-3.5 w-7 h-7 rounded-full bg-accent text-white flex items-center justify-center font-bold text-sm shadow-md cursor-pointer z-40 active:scale-95"
+                  className="absolute -top-5 -right-5 w-11 h-11 min-w-[44px] min-h-[44px] rounded-full bg-accent text-white flex items-center justify-center font-bold text-base shadow-md cursor-pointer z-40 active:scale-95"
                   title="Remove redaction"
                   aria-label="Remove redaction"
                 >
